@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="application-version" content="3.9.0" />
+  <title>CINDY PRO — CrossFit WOD Timer & Coach</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: {
+            boxBg: '#090c10', boxCard: '#11161f', boxElevated: '#18202c',
+            volt: '#ccff00', cyanBox: '#00e5ff', amberBox: '#ffaa00', dangerBox: '#ff3b5c'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background-color: #090c10; color: #f8fafc; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes flashVolt { 0% { box-shadow: inset 0 0 0 8px rgba(204,255,0,.9); } 100% { box-shadow: inset 0 0 0 0 rgba(204,255,0,0); } }
+    @keyframes flashDanger { 0% { box-shadow: inset 0 0 0 8px rgba(255,59,92,.9); } 100% { box-shadow: inset 0 0 0 0 rgba(255,59,92,0); } }
+    .screen-flash-volt { animation: flashVolt .55s ease-out; }
+    .screen-flash-danger { animation: flashDanger .55s ease-out; }
+    @keyframes urgentPulse { 0%,100% { transform: scale(1); color: #ff3b5c; } 50% { transform: scale(1.04); color: #fff; } }
+    .clock-urgent-pulse { animation: urgentPulse .8s infinite; }
+    input[type="range"] { -webkit-appearance: none; background: #1e293b; height: 8px; border-radius: 999px; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #ccff00; cursor: pointer; border: 2px solid #090c10; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-boxBg text-slate-100 select-none">
+
+  <div id="screen-flash-overlay" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-boxBg/95 backdrop-blur-md border-b border-slate-800/80 px-3 py-2.5">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-volt text-boxBg font-black text-sm flex items-center justify-center shadow-lg shadow-volt/20">C</div>
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.9.0</span>
+            <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
+            <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🔥 FIREBREATHER</span>
+          </div>
+          <p class="text-[10px] text-slate-400 font-medium">5 Pull-ups · 10 Push-ups · 15 Squats</p>
+        </div>
+      </div>
+      <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 py-1.5 rounded-xl bg-boxCard border border-slate-700/80 text-[11px] font-extrabold text-volt flex items-center gap-1 active:scale-95 transition">
+        <span id="sound-icon">🔊</span><span id="sound-label">AN</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-xl mx-auto px-3 pt-3 pb-24">
+
+    <!-- TAB 1: TIMER -->
+    <section id="tab-timer" class="space-y-3">
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 shadow-2xl relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span id="timer-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+            <span id="timer-mode-badge" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">20:00 AMRAP · ZIEL 55,0s</span>
+          </div>
+          <div id="live-hr-pill" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-dangerBox/15 border border-dangerBox/40 text-[11px] font-mono font-extrabold text-dangerBox">
+            <span class="animate-pulse">❤️</span>
+            <span id="live-hr-bpm">--</span>
+            <span class="text-[9px] text-slate-300">BPM</span>
+            <span id="live-hr-zone" class="px-1.5 py-0.5 rounded bg-dangerBox text-white text-[9px]">Z--</span>
+          </div>
+        </div>
+
+        <div id="hr-coach-banner" class="hidden mb-2 px-3 py-1.5 rounded-xl bg-boxBg border border-slate-800 text-[11px] font-extrabold items-center justify-between">
+          <span id="hr-coach-text" class="text-cyanBox">❤️ Puls optimal im Zielbereich</span>
+          <span id="hr-pct-label" class="font-mono text-[10px] text-slate-400">--% Max</span>
+        </div>
+
+        <div class="relative flex items-center justify-center my-1">
+          <svg class="w-56 h-56 -rotate-90 transform" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="96" stroke="#1e293b" stroke-width="11" fill="none" />
+            <circle id="timer-progress-ring" cx="110" cy="110" r="96" stroke="#ccff00" stroke-width="11"
+              stroke-linecap="round" fill="none" stroke-dasharray="603.19" stroke-dashoffset="0" class="transition-all duration-300" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
+              RUNDE <span id="current-round-display" class="text-volt font-mono text-base">1</span>
+            </div>
+            <div id="hero-clock" class="font-mono font-black text-5xl tracking-tight text-white tabular-nums my-0.5">20:00</div>
+            <div class="flex items-center gap-2 text-[11px] font-mono text-slate-300">
+              <span>Split: <strong id="current-lap-display" class="text-cyanBox">00:00</strong></span>
+              <span class="text-slate-600">|</span>
+              <span>Ø <strong id="avg-pace-display" class="text-white">--</strong></span>
+            </div>
+            <div id="projection-display" class="text-[10px] font-bold text-slate-400 mt-0.5">Hochrechnung: --</div>
+          </div>
+        </div>
+
+        <!-- GHOST-PACER -->
+        <div class="bg-boxBg/90 border border-slate-800/90 rounded-2xl p-2.5 mt-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold mb-1.5">
+            <span class="text-slate-400">👻 GHOST-PACER (VS. ZIEL)</span>
+            <span id="ghost-delta-label" class="font-mono text-slate-300">Bereit</span>
+          </div>
+          <div class="relative h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="ghost-target-bar" class="absolute top-0 left-0 h-full bg-slate-500/50 transition-all duration-300" style="width: 0%"></div>
+            <div id="ghost-you-bar" class="absolute top-0 left-0 h-full bg-volt/90 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="mt-3">
+          <button id="primary-wod-btn" onclick="handlePrimaryWodAction()"
+            class="w-full h-24 rounded-2xl bg-volt hover:bg-lime-300 active:scale-[0.98] text-boxBg font-black text-xl tracking-tight shadow-xl shadow-volt/20 transition-all flex flex-col items-center justify-center">
+            <span id="primary-btn-title">🚀 WOD STARTEN</span>
+            <span id="primary-btn-sub" class="text-xs font-extrabold opacity-80 mt-0.5">3-2-1-GO Countdown · Tippen für Runde 1</span>
+          </button>
+        </div>
+
+        <div id="wod-secondary-bar" class="hidden grid-cols-3 gap-2 mt-2.5">
+          <button onclick="undoLastRound()" class="py-2.5 px-2 rounded-xl bg-boxElevated border border-slate-700 text-xs font-extrabold text-slate-200 active:scale-95">↩️ Runde -1</button>
+          <button id="pause-resume-btn" onclick="togglePauseWod()" class="py-2.5 px-2 rounded-xl bg-boxElevated border border-slate-700 text-xs font-extrabold text-amberBox active:scale-95">⏸️ Pause</button>
+          <button onclick="finishWodEarly()" class="py-2.5 px-2 rounded-xl bg-dangerBox/15 border border-dangerBox/40 text-xs font-extrabold text-dangerBox active:scale-95">🏁 Beenden</button>
+        </div>
+
+        <div id="recent-splits-container" class="hidden mt-3 pt-2.5 border-t border-slate-800/80">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Letzte Runden-Splits</div>
+          <div id="recent-splits-pills" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div id="pre-selfie-bar" class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img id="pre-selfie-thumb" src="" alt="Vorher" class="hidden w-10 h-10 rounded-xl object-cover border border-volt" />
+            <div>
+              <div class="text-[11px] font-extrabold text-slate-200">📸 Vorher-Selfie</div>
+              <div id="pre-selfie-status" class="text-[10px] text-slate-400">Optional vor dem Start knipsen</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="px-3 py-1.5 rounded-xl bg-boxElevated border border-slate-700 hover:border-volt text-[11px] font-extrabold text-volt active:scale-95 transition-all cursor-pointer">
+              <span id="pre-selfie-btn-text">📷 Foto</span>
+              <input type="file" accept="image/*" capture="user" onchange="handleSelfieUpload(event, 'before')" class="hidden" />
+            </label>
+            <button id="pre-selfie-clear-btn" onclick="clearCurrentSelfie('before')" class="hidden px-2 py-1.5 rounded-xl bg-boxBg border border-slate-800 text-[11px] text-slate-400 hover:text-dangerBox">✕</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANALYSE -->
+    <section id="tab-dashboard" class="hidden space-y-4">
+      <div class="grid grid-cols-3 gap-2.5">
+        <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Bestzeit 20 Rnd</div>
+          <div id="pr-best-time" class="font-mono font-black text-xl text-volt mt-0.5">--</div>
+          <div id="pr-best-time-sub" class="text-[10px] text-slate-400">--</div>
+        </div>
+        <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Max Runden</div>
+          <div id="pr-max-rounds" class="font-mono font-black text-xl text-cyanBox mt-0.5">--</div>
+          <div id="pr-max-rounds-sub" class="text-[10px] text-slate-400">--</div>
+        </div>
+        <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Best Split</div>
+          <div id="pr-best-split" class="font-mono font-black text-xl text-amberBox mt-0.5">--</div>
+          <div class="text-[10px] text-slate-400">Schnellste Rnd</div>
+        </div>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-wider text-white">📅 Trainingsfrequenz & Volumen</h2>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+            <div id="stat-last-30d" class="font-mono font-black text-lg text-white">0</div>
+            <div class="text-[10px] text-slate-400">Letzte 30 Tage</div>
+          </div>
+          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+            <div id="stat-this-month" class="font-mono font-black text-lg text-volt">0</div>
+            <div class="text-[10px] text-slate-400">Dieser Monat</div>
+          </div>
+          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+            <div id="stat-total-reps" class="font-mono font-black text-lg text-cyanBox">0</div>
+            <div class="text-[10px] text-slate-400">Gesamt-Reps</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black uppercase tracking-wider text-white">📈 Zeit-Progression (20 Runden)</h2>
+          <span id="progress-delta-label" class="text-[10px] font-bold text-volt"></span>
+        </div>
+        <div class="h-48"><canvas id="progressionChart"></canvas></div>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-black uppercase tracking-wider text-white">⚡ Runden-Splits & Pacing</h2>
+          <select id="split-session-select" onchange="renderSplitChart()" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none"></select>
+        </div>
+        <div class="h-44"><canvas id="splitBarChart"></canvas></div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="bg-boxBg rounded-xl p-2.5 border border-slate-800/80">
+            <div class="text-[10px] text-slate-400 font-bold">Ermüdungs-Index (1. vs 2. Hälfte)</div>
+            <div id="fatigue-index-value" class="font-mono font-black text-sm text-white mt-0.5">--</div>
+          </div>
+          <div class="bg-boxBg rounded-xl p-2.5 border border-slate-800/80">
+            <div class="text-[10px] text-slate-400 font-bold">Pacing-Konstanz</div>
+            <div id="consistency-score-value" class="font-mono font-black text-sm text-cyanBox mt-0.5">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-wider text-white">🏆 Box-Leaderboard & Badges</h2>
+        <div id="box-leaderboard-list" class="space-y-1.5"></div>
+        <div id="achievements-grid" class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COACH -->
+    <section id="tab-coach" class="hidden space-y-4">
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">🔥 3-Minuten Cindy Warm-up</h2>
+            <p id="warmup-phase-label" class="text-[11px] text-slate-300 mt-0.5">Phase 1: 60s Scapular Pull-ups & Schulterkreisen</p>
+          </div>
+          <div id="warmup-clock" class="font-mono font-black text-2xl text-white">03:00</div>
+        </div>
+        <div class="flex gap-2">
+          <button id="warmup-toggle-btn" onclick="toggleWarmupTimer()" class="flex-1 py-2.5 rounded-xl bg-amberBox text-boxBg font-black text-xs active:scale-95">▶ Warm-up starten</button>
+          <button onclick="resetWarmupTimer()" class="px-3.5 py-2.5 rounded-xl bg-boxElevated border border-slate-700 text-xs font-bold text-slate-300">Reset</button>
+        </div>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black uppercase tracking-wider text-volt">🧠 Coach Pacing-Rechner</h2>
+          <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
+            <button id="calc-mode-amrap" onclick="setCalcMode('amrap')" class="px-2.5 py-1 rounded-lg bg-volt text-boxBg">20 Min Ziel</button>
+            <button id="calc-mode-fortime" onclick="setCalcMode('fortime')" class="px-2.5 py-1 rounded-lg text-slate-400">20 Rnd Zeit</button>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold mb-1.5">
+            <span id="calc-slider-label" class="text-slate-300">Ziel-Runden in 20 Min:</span>
+            <span id="calc-target-display" class="font-mono font-black text-volt">22 Runden (54,5s / Rnd)</span>
+          </div>
+          <input id="calc-slider" type="range" min="12" max="30" value="22" oninput="updateCoachCalculator()" class="w-full" />
+        </div>
+        <button onclick="applyCoachPaceToTimer()" class="w-full py-2.5 rounded-xl bg-volt/15 border border-volt/50 text-volt font-extrabold text-xs hover:bg-volt/25 active:scale-95">
+          ⚡ Ziel-Pace direkt in WOD-Timer übernehmen
+        </button>
+      </div>
+
+      <!-- COACH-FAZIT -->
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-black uppercase tracking-wider text-cyanBox">📊 Coach-Fazit zum letzten WOD</h2>
+          <span id="debrief-date" class="text-[10px] font-mono text-slate-400 text-right"></span>
+        </div>
+        <div id="coach-debrief" class="space-y-1.5 text-[12px] text-slate-200"></div>
+      </div>
+
+      <!-- PACING-PLAN -->
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-black uppercase tracking-wider text-volt">🗺️ Pacing-Plan</h2>
+          <select id="plan-strategy" onchange="updateCoachCalculator()" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none">
+            <option value="even">Gleichmäßig</option>
+            <option value="negative">Negative Split</option>
+            <option value="push">Schneller Start (riskant)</option>
+          </select>
+        </div>
+        <p id="pacing-plan-sub" class="text-[10px] text-slate-400"></p>
+        <div id="pacing-plan" class="space-y-1.5"></div>
+      </div>
+
+      <!-- PRE-WOD CHECKLISTE -->
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black uppercase tracking-wider text-white">✅ Pre-WOD Checkliste</h2>
+          <div class="flex items-center gap-2">
+            <span id="checklist-progress" class="font-mono text-[11px] font-bold text-volt">0/0</span>
+            <button onclick="resetChecklist()" class="px-2 py-1 rounded-lg bg-boxBg border border-slate-800 text-[10px] font-bold text-slate-400 active:scale-95">Reset</button>
+          </div>
+        </div>
+        <div id="checklist-items" class="space-y-1.5"></div>
+      </div>
+
+      <!-- MOVEMENT STANDARDS -->
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-wider text-white">📋 Movement Standards &amp; Technik (RX)</h2>
+
+        <details open class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer font-black text-sm text-volt">5 Pull-ups — RX Standard &amp; Cycling</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+            <li><strong class="text-white">RX Standard:</strong> Start im vollen Hang (Ellbogen gestreckt), Kinn deutlich über der Stangen-Oberkante.</li>
+            <li><strong class="text-white">Pro-Cue:</strong> Alle 5 Reps unbroken im Butterfly- oder Kipping-Rhythmus; bei der 5. Rep direkt aktiv abspringen.</li>
+            <li><strong class="text-white">No-Rep Gefahr:</strong> Kinn nicht klar über der Stange oder unvollständige Streckung unten.</li>
+          </ul>
+        </details>
+
+        <details open class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer font-black text-sm text-cyanBox">10 Push-ups — RX Standard &amp; Schulter-Schutz</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+            <li><strong class="text-white">RX Standard:</strong> Körper in gerader Planke, Brust berührt den Boden, volle Ellbogenstreckung oben.</li>
+            <li><strong class="text-white">Pro-Cue:</strong> Ab Runde 10 früh auf <strong class="text-white">6 + 4</strong> splitten (max. 2 Atemzüge Pause), bevor der Trizeps übersäuert.</li>
+            <li><strong class="text-white">No-Rep Gefahr:</strong> Durchhängende Hüfte („Snake“) oder nicht komplett durchgestreckte Arme.</li>
+          </ul>
+        </details>
+
+        <details open class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer font-black text-sm text-amberBox">15 Air Squats — RX Standard &amp; Atmung</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+            <li><strong class="text-white">RX Standard:</strong> Hüftfalte unter Kniehöhe (Below Parallel), volle Hüft- und Kniestreckung oben.</li>
+            <li><strong class="text-white">Pro-Cue:</strong> Hier erholt sich dein Griff – gleichmäßiges Tempo ohne Stopp oben, bei Rep 15 schon Richtung Stange blicken.</li>
+            <li><strong class="text-white">No-Rep Gefahr:</strong> Zu flache Tiefe oder nicht komplett aufgerichtete Hüfte vor der nächsten Rep.</li>
+          </ul>
+        </details>
+
+        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer font-black text-sm text-slate-200">Übergänge &amp; Rhythmus</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+            <li><strong class="text-white">Pull-up → Push-up:</strong> Nach dem Absprung direkt in die Planke – kein Stehenbleiben, Griff lockern.</li>
+            <li><strong class="text-white">Push-up → Squat:</strong> Zügig aufstehen, die Atmung beruhigt sich in den ersten Squats.</li>
+            <li><strong class="text-white">Squat → Pull-up:</strong> Während der letzten Squats Griff und Position an der Stange vorbereiten, damit Runde zu Runde ohne Pause läuft.</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- SKALIERUNG -->
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">🪜 Skalierungs-Guide</h2>
+        <p class="text-[11px] text-slate-400">Wenn RX-Standards nicht sauber über 20 Runden zu halten sind, ist Skalieren besser als No-Reps. Speichere solche Sessions als „Scaled“ – sie zählen dann nicht in deine RX-Bestwerte.</p>
+        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer font-black text-sm text-slate-200">Pull-ups</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+            <li><strong class="text-white">Jumping Pull-ups:</strong> Mit Box oder Absprung – Kinn über die Stange, kontrolliert ablassen.</li>
+            <li><strong class="text-white">Ring Rows:</strong> Körper in einer Linie, Brust zu den Ringen; je flacher der Körper, desto schwerer.</li>
+            <li><strong class="text-white">Band-Pull-ups:</strong> Band so wählen, dass du 5 saubere Reps schaffst.</li>
+          </ul>
+        </details>
+        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer font-black text-sm text-slate-200">Push-ups</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+            <li><strong class="text-white">Erhöhte Push-ups:</strong> Hände auf Box oder Bank, Brust berührt die Unterlage.</li>
+            <li><strong class="text-white">Knie-Push-ups:</strong> Rumpf bleibt gerade, volle Beweglichkeit.</li>
+          </ul>
+        </details>
+        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer font-black text-sm text-slate-200">Air Squats</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+            <li><strong class="text-white">Box-Squats:</strong> Tiefe kontrollieren, kurz antippen, ohne Schwung aufstehen.</li>
+            <li><strong class="text-white">Reduzierte Tiefe:</strong> Nur, wenn die Mobilität es erfordert – Tiefe schrittweise steigern.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- TAB 4: VERLAUF -->
+    <section id="tab-history" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-sm font-black uppercase tracking-wider text-white">📋 Workout-Historie</h2>
+        <span id="history-count-badge" class="px-2.5 py-1 rounded-xl bg-boxCard border border-slate-800 text-[11px] font-bold text-volt">0 Sessions</span>
+      </div>
+      <div id="history-list" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 5: SETUP -->
+    <section id="tab-setup" class="hidden space-y-4">
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black uppercase tracking-wider text-volt">🪪 Athleten-Profil</h2>
+          <span class="text-[10px] text-slate-400">Für Leaderboard & Report</span>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Dein Athleten-Nickname</label>
+          <input id="athlete-nickname-input" type="text" maxlength="24" placeholder="z.B. IronMike, BeastMode" oninput="saveSettings()"
+            class="w-full bg-boxBg border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:border-volt" />
+        </div>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-wider text-white">⏱️ WOD-Timer & Audio-Coach</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="setup-mode-amrap" onclick="setWodMode('amrap')" class="py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs">⏱️ 20:00 AMRAP</button>
+          <button id="setup-mode-fortime" onclick="setWodMode('fortime')" class="py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs">🏁 20 Rnd For Time</button>
+        </div>
+
+        <div class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <div>
+            <div class="text-xs font-extrabold text-white">Ziel-Pace pro Runde</div>
+            <div class="text-[10px] text-slate-400">Basis für Ghost-Pacer & 5s-Reminder</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustTargetPace(-1)" class="w-9 h-9 rounded-xl bg-boxElevated border border-slate-700 font-black text-white">-</button>
+            <span id="setup-target-pace-val" class="font-mono font-black text-sm text-volt w-14 text-center">55,0s</span>
+            <button onclick="adjustTargetPace(1)" class="w-9 h-9 rounded-xl bg-boxElevated border border-slate-700 font-black text-white">+</button>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-white">🗣️ Voice-Coach Sprachansage</div>
+            <div class="text-[10px] text-slate-400">Sagt Rundennummer & Rundenzeit laut an</div>
+          </div>
+          <input id="voice-coach-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
+        </label>
+
+        <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-white">🏁 Meilenstein-Ansagen</div>
+            <div class="text-[10px] text-slate-400">Halbzeit, 5- und 1-Minuten-Warnung, Runden-Check alle 5 Runden (braucht Voice-Coach)</div>
+          </div>
+          <input id="milestone-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
+        </label>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Sensor & Coach</h2>
+            <p id="hr-sensor-status" class="text-[11px] text-slate-400 mt-0.5">Nicht verbunden</p>
+          </div>
+          <button id="hr-connect-btn" onclick="connectHeartRateMonitor()" class="px-3.5 py-2 rounded-xl bg-dangerBox text-white font-black text-xs active:scale-95">❤️ Sensor koppeln</button>
+        </div>
+        <div class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <div>
+            <div class="text-xs font-extrabold text-white">Maximal-Herzfrequenz (MaxHF)</div>
+            <div class="text-[10px] text-slate-400">Steuert Pacing-Warnung (≥92%) & Endspurt (&lt;82%)</div>
+          </div>
+          <input id="max-hr-input" type="number" min="140" max="220" value="190" onchange="saveSettings()"
+            class="w-20 bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1.5 text-center font-mono font-black text-sm text-dangerBox focus:outline-none focus:border-dangerBox" />
+        </div>
+        <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-white">🧠 Intelligentes Puls-Coaching</div>
+            <div class="text-[10px] text-slate-400">Warnt bei zu frühem Überpacen & pusht im Endspurt</div>
+          </div>
+          <input id="hr-coaching-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ff3b5c]" />
+        </label>
+        <ol class="text-[11px] text-slate-300 space-y-1 bg-boxBg border border-slate-800 rounded-2xl p-3 list-decimal pl-7">
+          <li>Brustgurt anlegen (Kontakte leicht anfeuchten).</li>
+          <li>Auf <strong>„❤️ Sensor koppeln“</strong> tippen & Gurt wählen.</li>
+          <li>Live-BPM, Zone & Coach-Hinweise erscheinen im Timer.</li>
+        </ol>
+        <p class="text-[10px] text-slate-500">Hinweis: Web Bluetooth funktioniert in Chrome (Android/Desktop), nicht in Safari auf dem iPhone.</p>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-wider text-cyanBox">⚡ Make.com Webhook</h2>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Webhook-URL</label>
+          <input id="make-webhook-input" type="url" placeholder="https://hook.eu1.make.com/…" onchange="saveSettings()"
+            class="w-full bg-boxBg border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-volt" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Empfänger E-Mail</label>
+          <input id="make-email-input" type="email" placeholder="du@beispiel.de" onchange="saveSettings()"
+            class="w-full bg-boxBg border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-volt" />
+        </div>
+        <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
+          <span class="text-xs font-bold text-slate-200">Nach jedem WOD automatisch senden</span>
+          <input id="make-autosend-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
+        </label>
+        <button onclick="sendTestWebhook()" class="w-full py-2.5 rounded-xl bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-xs hover:bg-cyanBox/25 active:scale-95">🧪 Test-Daten senden</button>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">💾 Backup &amp; Wiederherstellung</h2>
+        <p class="text-[11px] text-slate-400">Exportiert Workouts (inkl. Fotos) und Einstellungen als JSON-Datei. Webhook-URL und E-Mail werden bewusst nicht exportiert. Beim Import werden nur neue Sessions hinzugefügt, nichts wird überschrieben.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportBackup()" class="py-2.5 rounded-xl bg-amberBox/15 border border-amberBox/40 text-amberBox font-extrabold text-xs hover:bg-amberBox/25 active:scale-95">⬇️ Backup exportieren</button>
+          <label class="py-2.5 rounded-xl bg-boxElevated border border-slate-700 text-slate-200 font-extrabold text-xs text-center cursor-pointer active:scale-95">
+            ⬆️ Backup importieren
+            <input type="file" accept="application/json,.json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black uppercase tracking-wider text-white">🏷️ Version &amp; Änderungen</h2>
+          <span id="version-current" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox"></span>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">Installationsverlauf auf diesem Gerät</div>
+          <div id="version-history" class="space-y-1"></div>
+        </div>
+        <div>
+          <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">Changelog</div>
+          <div id="changelog-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-boxBg/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5">
+    <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
+      <button onclick="switchTab('timer')" data-tab="timer" class="nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-volt bg-volt/10 font-extrabold text-[10px]"><span class="text-base leading-none mb-0.5">⏱️</span><span>WOD</span></button>
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]"><span class="text-base leading-none mb-0.5">📈</span><span>Analyse</span></button>
+      <button onclick="switchTab('coach')" data-tab="coach" class="nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]"><span class="text-base leading-none mb-0.5">🧠</span><span>Coach</span></button>
+      <button onclick="switchTab('history')" data-tab="history" class="nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]"><span class="text-base leading-none mb-0.5">📋</span><span>Verlauf</span></button>
+      <button onclick="switchTab('setup')" data-tab="setup" class="nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]"><span class="text-base leading-none mb-0.5">⚙️</span><span>Setup</span></button>
+    </div>
+  </nav>
+
+  <!-- SUMMARY MODAL -->
+  <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 overflow-y-auto">
+    <div class="w-full max-w-md bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="summary-level-pill" class="px-2 py-0.5 rounded bg-volt/20 text-volt font-black text-[10px]">🔥 FIREBREATHER</span>
+          <h3 id="summary-main-metric" class="font-mono font-black text-2xl text-white mt-1">20 Runden · 18:30</h3>
+          <p id="summary-reps-metric" class="text-[11px] text-slate-300">100 Pull-ups · 200 Push-ups · 300 Air Squats</p>
+        </div>
+        <button onclick="discardPendingWod()" class="w-8 h-8 rounded-full bg-boxBg text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Variante</label>
+          <select id="summary-variant" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option value="20 Min AMRAP (RX)">20 Min AMRAP (RX)</option>
+            <option value="20 Runden For Time (RX)">20 Runden For Time (RX)</option>
+            <option value="20 Min AMRAP (Scaled)">20 Min AMRAP (Scaled)</option>
+            <option value="20 Runden For Time (Scaled)">20 Runden For Time (Scaled)</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">RPE (1-10)</label>
+          <input id="summary-rpe" type="number" min="1" max="10" value="9" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Notizen</label>
+        <textarea id="summary-notes" rows="2" class="w-full bg-boxCard border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-volt"></textarea>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-extrabold text-slate-200">📸 Vorher / Nachher WOD-Selfie</span>
+          <label class="px-2.5 py-1 rounded-lg bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px] hover:bg-volt/25 cursor-pointer">
+            🥵 Nachher-Foto
+            <input type="file" accept="image/*" capture="user" onchange="handleSelfieUpload(event, 'after')" class="hidden" />
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-boxCard border border-slate-800 rounded-xl p-2 text-center space-y-1">
+            <div class="text-[9px] font-bold text-slate-400 uppercase">Vorher</div>
+            <div id="summary-before-box" class="h-24 rounded-lg bg-boxBg flex items-center justify-center overflow-hidden"><span class="text-[10px] text-slate-500">Kein Foto</span></div>
+          </div>
+          <div class="bg-boxCard border border-slate-800 rounded-xl p-2 text-center space-y-1">
+            <div class="text-[9px] font-bold text-amberBox uppercase">Nachher</div>
+            <div id="summary-after-box" class="h-24 rounded-lg bg-boxBg flex items-center justify-center overflow-hidden"><span class="text-[10px] text-slate-500">Noch offen</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button onclick="saveCompletedWod(false)" class="py-3 rounded-xl bg-boxCard border border-slate-700 text-xs font-extrabold text-slate-200">Nur lokal speichern</button>
+        <button onclick="saveCompletedWod(true)" class="py-3 rounded-xl bg-volt text-boxBg text-xs font-black shadow-lg shadow-volt/20">💾 Speichern & Mail</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-volt text-boxBg font-black text-xs shadow-2xl">Gespeichert!</div>
+
+  <script>
+    const STORAGE_KEY_WORKOUTS = 'cindy_pro_workouts_v3';
+    const STORAGE_KEY_SETTINGS = 'cindy_pro_settings_v3';
+    const STORAGE_KEY_META = 'cindy_pro_meta_v1';
+    const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
+
+    // ---- Versionierung -------------------------------------------------
+    // SemVer: MAJOR.MINOR.PATCH  (Features = MINOR, Bugfixes = PATCH, Datenformat-Bruch = MAJOR)
+    // Bei jedem Release: APP_VERSION erhöhen, CHANGELOG-Eintrag oben ergänzen,
+    // CHANGELOG.md anpassen und eine Kopie nach versions/cindy-pro-vX.Y.Z.html legen.
+    const APP_VERSION = '3.9.0';
+    const SCHEMA_VERSION = 2;   // 1 = bis v3.8.x, 2 = ab v3.9.0 (bereinigte/validierte Workout-Daten)
+    const CHANGELOG = [
+      { v: '3.9.0', date: '2026-12-13', title: 'Coach-Ausbau & Versionierung', items: [
+        ['Neu', 'Coach: Movement Standards & Technik (RX) mit Pro-Cues und No-Rep-Hinweisen, plus Übergänge & Rhythmus'],
+        ['Neu', 'Coach: Coach-Fazit zum letzten WOD (Pacing, Ermüdung, Konstanz, Ausreißer, Vergleich mit der Vorsession)'],
+        ['Neu', 'Coach: Pacing-Plan mit Soll-Zeiten pro Viertel (gleichmäßig, Negative Split, schneller Start)'],
+        ['Neu', 'Coach: Pre-WOD Checkliste (wird nach dem Speichern eines WODs zurückgesetzt)'],
+        ['Neu', 'Coach: Skalierungs-Guide für Pull-ups, Push-ups und Air Squats'],
+        ['Neu', 'Timer: Meilenstein-Ansagen (Halbzeit, 5 und 1 Minute, Runden-Check alle 5 Runden); abschaltbar im Setup'],
+        ['Neu', 'Setup: Versionsanzeige, Changelog und Installationsverlauf'],
+        ['Neu', 'Setup: Backup als JSON exportieren und importieren'],
+        ['Fix', 'Verlauf und Auswertungen sind jetzt durchgehend nach Datum sortiert (neueste zuerst)'],
+        ['Fix', 'WOD ohne gezählte Runde erzeugt keinen Schein-Split mehr'],
+        ['Fix', 'Die App startet auch ohne Internet (Charts fehlen dann, Timer funktioniert)'],
+        ['Sicherheit', 'Gespeicherte und importierte Daten werden validiert; Fotos nur als Bild-Data-URL'],
+        ['Änderung', 'Level-Berechnung vereinfacht, Ergebnis unverändert']
+      ]},
+      { v: '3.8.0', date: '2026-12-13', title: 'Fehlerbehebung & Härtung', items: [
+        ['Fix', 'Ghost-Pacer-Balken füllen sich jetzt'],
+        ['Fix', 'Seed-Daten konsistent (Gesamtzeit = Summe der Splits) und nicht mehr in der Zukunft'],
+        ['Fix', 'AMRAP und For-Time werden in Bestzeit und Progression getrennt'],
+        ['Fix', 'Modus-Buttons im Setup werden hervorgehoben; Variante im Summary passt zum Modus'],
+        ['Fix', 'Datum lokal statt UTC'],
+        ['Neu', 'Level-Badge wird berechnet; Wake Lock hält den Bildschirm im WOD an'],
+        ['Sicherheit', 'HTML-Escaping für Texte; Webhook-URL und E-Mail nicht mehr im Quelltext'],
+        ['Änderung', 'Zoom erlaubt (Barrierefreiheit); Platzhalter-Name im Leaderboard']
+      ]},
+      { v: '3.7.0', date: null, title: 'Erste archivierte Fassung', items: [
+        ['Info', 'Erste archivierte Fassung: WOD-Timer, Analyse, Coach-Rechner, Verlauf, Setup, Brustgurt, Make-Webhook']
+      ]}
+    ];
+    let appMeta = { version: null, schema: SCHEMA_VERSION, history: [] };
+
+    const DEFAULT_SETTINGS = {
+      nickname: '',
+      wodMode: 'amrap',
+      targetPaceSec: 55,
+      maxHr: 190,
+      hrCoachingEnabled: true,
+      soundEnabled: true,
+      voiceCoachEnabled: true,
+      milestoneCoachEnabled: true,
+      webhookUrl: '',
+      recipientEmail: '',
+      autoSendEmail: true
+    };
+
+    // Alte, im Quelltext hinterlegte Defaults werden beim Laden entfernt.
+    const LEGACY_WEBHOOK_MARKER = '93at8k1ksnemjep8eh38m9u2qtintorh';
+    const LEGACY_EMAIL = 'cindyworkout20@gmail.com';
+
+    // Totalzeit wird aus den Splits berechnet (For Time) bzw. 1200s (AMRAP), damit alles konsistent bleibt.
+    const SEED_RAW = [
+      { id: 'w1', date: '2026-10-12', title: 'Cindy — Baseline Benchmark', mode: 'fortime', rpe: 9, notes: 'Baseline Test',
+        splits: [58,60,61,62,63,64,65,66,67,68,69,70,71,72,70,69,68,67,68,66] },
+      { id: 'w2', date: '2026-11-11', title: 'Cindy — Sub-20 Angriff', mode: 'fortime', rpe: 9, notes: 'Erstmals unter 20 Min',
+        splits: [56,57,57,58,58,59,59,60,60,61,61,61,61,60,60,60,59,59,58,58] },
+      { id: 'w3', date: '2026-11-28', title: 'Cindy — 21 Runden AMRAP PR', mode: 'amrap', rpe: 10, notes: '21 Runden PR',
+        splits: [52,53,53,54,54,55,55,55,56,56,56,56,56,56,56,56,56,55,55,55,54] },
+      { id: 'w4', date: '2026-12-06', title: 'Cindy — All-Time Speed PR', mode: 'fortime', rpe: 10, notes: 'Bestzeit',
+        splits: [48,51,52,52,53,53,54,54,54,55,55,55,55,55,54,54,54,54,53,53] }
+    ];
+
+    function buildSeedWorkouts() {
+      return SEED_RAW.map(s => ({
+        id: s.id, date: s.date, title: s.title, mode: s.mode,
+        variant: s.mode === 'amrap' ? '20 Min AMRAP (RX)' : '20 Runden For Time (RX)',
+        rounds: s.splits.length,
+        totalSeconds: s.mode === 'amrap' ? 1200 : s.splits.reduce((a, b) => a + b, 0),
+        splits: s.splits, rpe: s.rpe, notes: s.notes
+      }));
+    }
+
+    let workouts = [];
+    let settings = { ...DEFAULT_SETTINGS };
+    let currentSelfies = { before: null, after: null };
+    let pendingSession = null;
+    let audioCtx = null;
+    let wakeLock = null;
+
+    /* ---------- Helpers ---------- */
+    function escapeHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function fmt1(n) { return Number(n).toFixed(1).replace('.', ','); }
+    function makeChart(ctx, cfg) { try { return window.Chart ? new Chart(ctx, cfg) : null; } catch (e) { return null; } }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function localDateStr(d = new Date()) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      return `${pad2(Math.floor(s / 60))}:${pad2(s % 60)}`;
+    }
+    function modeOf(w) { return w.mode || (/amrap/i.test(w.variant || '') ? 'amrap' : 'fortime'); }
+    function isRx(w) { return !/scaled/i.test(w.variant || ''); }
+
+    /* ---------- Wake Lock ---------- */
+    async function acquireWakeLock() {
+      try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {}
+    }
+    function releaseWakeLock() {
+      try { if (wakeLock) { wakeLock.release(); } } catch (e) {}
+      wakeLock = null;
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && ['running', 'countdown', 'paused'].includes(wodTimer.status)) acquireWakeLock();
+    });
+
+    /* ---------- Audio ---------- */
+    function ensureAudioCtx() {
+      if (!audioCtx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) audioCtx = new Ctx(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTone(freq = 660, duration = 0.14) {
+      if (!settings.soundEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    function speakCoach(text) {
+      if (!settings.soundEnabled || !settings.voiceCoachEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'de-DE'; u.rate = 1.1;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function toggleSound() {
+      settings.soundEnabled = !settings.soundEnabled;
+      saveSettings();
+      if (settings.soundEnabled) playTone(660, 0.12);
+    }
+
+    /* ---------- Heart rate ---------- */
+    let hrState = { samples: [], maxBpm: 0, currentBpm: 0, lastVoiceCueTimeMs: 0 };
+
+    async function connectHeartRateMonitor() {
+      if (!navigator.bluetooth) { showToast('Web Bluetooth wird hier nicht unterstützt.'); return; }
+      try {
+        const device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+        const server = await device.gatt.connect();
+        const service = await server.getPrimaryService('heart_rate');
+        const char = await service.getCharacteristic('heart_rate_measurement');
+        await char.startNotifications();
+        char.addEventListener('characteristicvaluechanged', (ev) => {
+          const v = ev.target.value;
+          const bpm = (v.getUint8(0) & 0x01) ? v.getUint16(1, true) : v.getUint8(1);
+          updateLiveHeartRate(bpm);
+        });
+        device.addEventListener('gattserverdisconnected', () => {
+          document.getElementById('hr-sensor-status').textContent = 'Verbindung getrennt';
+          showToast('Brustgurt getrennt');
+        });
+        document.getElementById('hr-sensor-status').textContent = `Verbunden: ${device.name || 'Brustgurt'}`;
+        const pill = document.getElementById('live-hr-pill');
+        pill.classList.remove('hidden'); pill.classList.add('flex');
+        const banner = document.getElementById('hr-coach-banner');
+        banner.classList.remove('hidden'); banner.classList.add('flex');
+        showToast('❤️ Brustgurt verbunden!');
+      } catch (e) { showToast('Kopplung abgebrochen.'); }
+    }
+
+    function updateLiveHeartRate(bpm) {
+      hrState.currentBpm = bpm;
+      if (wodTimer.status === 'running') {
+        hrState.samples.push(bpm);
+        if (bpm > hrState.maxBpm) hrState.maxBpm = bpm;
+      }
+      const maxHr = settings.maxHr || 190;
+      const pct = Math.round((bpm / maxHr) * 100);
+      document.getElementById('live-hr-bpm').textContent = bpm;
+      document.getElementById('hr-pct-label').textContent = `${pct}% Max`;
+      let zone = 'Z1';
+      if (pct >= 90) zone = 'Z5'; else if (pct >= 80) zone = 'Z4'; else if (pct >= 70) zone = 'Z3'; else if (pct >= 60) zone = 'Z2';
+      document.getElementById('live-hr-zone').textContent = zone;
+
+      if (!settings.hrCoachingEnabled) return;
+      const elapsedSec = wodTimer.status === 'running' ? getElapsedMs() / 1000 : 0;
+      const coachText = document.getElementById('hr-coach-text');
+      const now = Date.now();
+      const canSpeak = wodTimer.status === 'running' && (now - hrState.lastVoiceCueTimeMs > 90000);
+
+      if (elapsedSec < 600 && pct >= 92) {
+        coachText.textContent = '⚠️ Puls hoch (Z5) — Atmung kontrollieren!';
+        coachText.className = 'text-dangerBox';
+        if (canSpeak) { hrState.lastVoiceCueTimeMs = now; speakCoach('Puls hoch, kontrolliere die Atmung!'); }
+      } else if (elapsedSec >= 1020 && pct < 82) {
+        coachText.textContent = '🔥 Endspurt — Tempo hoch!';
+        coachText.className = 'text-volt';
+        if (canSpeak) { hrState.lastVoiceCueTimeMs = now; speakCoach('Endspurt, Tempo hoch!'); }
+      } else {
+        coachText.textContent = '⚡ Puls optimal im Zielbereich';
+        coachText.className = 'text-cyanBox';
+      }
+    }
+
+    /* ---------- WOD timer ---------- */
+    const AMRAP_LIMIT_SEC = 1200;
+    const FOR_TIME_ROUNDS = 20;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
+
+    let wodTimer = {
+      status: 'idle', countdownVal: 3, startTimeMs: 0, accumulatedMs: 0,
+      splits: [], intervalId: null, lastUrgentSecond: -1, paceReminderRound: -1, mode: 'amrap', cuesDone: {}
+    };
+
+    function handlePrimaryWodAction() {
+      ensureAudioCtx();
+      if (wodTimer.status === 'idle') startCountdown();
+      else if (wodTimer.status === 'running') recordLapSplit();
+      else if (wodTimer.status === 'paused') togglePauseWod();
+    }
+
+    function startCountdown() {
+      wodTimer.status = 'countdown';
+      wodTimer.mode = settings.wodMode;
+      wodTimer.countdownVal = 3;
+      wodTimer.splits = [];
+      wodTimer.accumulatedMs = 0;
+      wodTimer.lastUrgentSecond = -1;
+      wodTimer.paceReminderRound = -1;
+      wodTimer.cuesDone = {};
+      hrState.samples = [];
+      hrState.maxBpm = hrState.currentBpm || 0;
+      acquireWakeLock();
+
+      document.getElementById('primary-btn-title').textContent = '3';
+      document.getElementById('primary-btn-sub').textContent = 'Bereit machen...';
+      document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amberBox';
+      playTone(440, 0.16);
+
+      wodTimer.intervalId = setInterval(() => {
+        wodTimer.countdownVal -= 1;
+        if (wodTimer.countdownVal > 0) {
+          document.getElementById('primary-btn-title').textContent = String(wodTimer.countdownVal);
+          playTone(440, 0.16);
+        } else {
+          clearInterval(wodTimer.intervalId);
+          beginActiveWod();
+        }
+      }, 1000);
+    }
+
+    function beginActiveWod() {
+      wodTimer.status = 'running';
+      wodTimer.startTimeMs = Date.now();
+      playTone(880, 0.32);
+      speakCoach('Go!');
+      document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-volt animate-pulse';
+      document.getElementById('wod-secondary-bar').classList.remove('hidden');
+      document.getElementById('wod-secondary-bar').classList.add('grid');
+      document.getElementById('recent-splits-container').classList.remove('hidden');
+      updatePrimaryBtn();
+      wodTimer.intervalId = setInterval(tickWodClock, 100);
+    }
+
+    function getElapsedMs() {
+      return wodTimer.status === 'running' ? wodTimer.accumulatedMs + (Date.now() - wodTimer.startTimeMs) : wodTimer.accumulatedMs;
+    }
+
+    function updateGhostBars(elapsedSec, doneRounds) {
+      const maxRounds = wodTimer.mode === 'amrap' ? Math.max(1, Math.ceil(AMRAP_LIMIT_SEC / settings.targetPaceSec)) : FOR_TIME_ROUNDS;
+      const targetRounds = Math.min(maxRounds, elapsedSec / settings.targetPaceSec);
+      document.getElementById('ghost-target-bar').style.width = `${(targetRounds / maxRounds) * 100}%`;
+      document.getElementById('ghost-you-bar').style.width = `${(Math.min(maxRounds, doneRounds) / maxRounds) * 100}%`;
+    }
+
+    function tickWodClock() {
+      const elapsedSec = getElapsedMs() / 1000;
+      const round = wodTimer.splits.length + 1;
+      const doneSec = wodTimer.splits.reduce((a, b) => a + b, 0);
+      const lapSec = Math.max(0, elapsedSec - doneSec);
+
+      const remTarget = settings.targetPaceSec - lapSec;
+      if (remTarget <= 5 && remTarget > 4.6 && wodTimer.paceReminderRound !== round) {
+        wodTimer.paceReminderRound = round;
+        playTone(580, 0.08);
+        setTimeout(() => playTone(580, 0.08), 130);
+      }
+
+      const hero = document.getElementById('hero-clock');
+      const ring = document.getElementById('timer-progress-ring');
+
+      if (wodTimer.mode === 'amrap') {
+        const rem = Math.max(0, AMRAP_LIMIT_SEC - elapsedSec);
+        if (settings.milestoneCoachEnabled) {
+          [[600, 'Halbzeit, noch zehn Minuten'], [300, 'Noch fünf Minuten'], [60, 'Noch eine Minute, alles geben']].forEach(([at, text]) => {
+            if (rem <= at && rem > at - 5 && !wodTimer.cuesDone[at]) { wodTimer.cuesDone[at] = true; speakCoach(text); }
+          });
+        }
+        hero.textContent = formatClock(Math.ceil(rem));
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * Math.min(1, elapsedSec / AMRAP_LIMIT_SEC));
+        const ceilRem = Math.ceil(rem);
+        if (ceilRem <= 10 && ceilRem > 0) {
+          hero.classList.add('clock-urgent-pulse');
+          ring.setAttribute('stroke', '#ff3b5c');
+          if (wodTimer.lastUrgentSecond !== ceilRem) {
+            wodTimer.lastUrgentSecond = ceilRem;
+            playTone(ceilRem <= 3 ? 780 : 520, 0.12);
+          }
+        } else {
+          hero.classList.remove('clock-urgent-pulse');
+          ring.setAttribute('stroke', '#ccff00');
+        }
+        if (rem <= 0) {
+          playTone(880, 0.45);
+          completeWodAndOpenModal(AMRAP_LIMIT_SEC);
+          return;
+        }
+        // Hochrechnung
+        if (wodTimer.splits.length > 0) {
+          const proj = wodTimer.splits.length / doneSec * AMRAP_LIMIT_SEC;
+          document.getElementById('projection-display').textContent = `Hochrechnung: ${proj.toFixed(1).replace('.', ',')} Rnd`;
+        }
+      } else {
+        hero.textContent = formatClock(elapsedSec);
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - Math.min(1, wodTimer.splits.length / FOR_TIME_ROUNDS)));
+        if (wodTimer.splits.length > 0) {
+          const projT = doneSec / wodTimer.splits.length * FOR_TIME_ROUNDS;
+          document.getElementById('projection-display').textContent = `Hochrechnung: ${formatClock(projT)}`;
+        }
+      }
+
+      document.getElementById('current-round-display').textContent = String(round);
+      document.getElementById('current-lap-display').textContent = formatClock(lapSec);
+      if (wodTimer.splits.length > 0) {
+        document.getElementById('avg-pace-display').textContent = `${(doneSec / wodTimer.splits.length).toFixed(1)}s`;
+      }
+
+      updateGhostBars(elapsedSec, wodTimer.splits.length);
+      const delta = Math.round(wodTimer.splits.length * settings.targetPaceSec - doneSec);
+      const gLabel = document.getElementById('ghost-delta-label');
+      if (wodTimer.splits.length === 0) { gLabel.textContent = 'Runde 1 läuft...'; gLabel.className = 'font-mono text-slate-300'; }
+      else if (delta >= 0) { gLabel.textContent = `+${delta}s Vorsprung`; gLabel.className = 'font-mono text-volt'; }
+      else { gLabel.textContent = `${delta}s Rückstand`; gLabel.className = 'font-mono text-dangerBox'; }
+    }
+
+    function recordLapSplit() {
+      const elapsedSec = getElapsedMs() / 1000;
+      const doneSec = wodTimer.splits.reduce((a, b) => a + b, 0);
+      const lapSec = Math.max(1, Math.round(elapsedSec - doneSec));
+      wodTimer.splits.push(lapSec);
+      const rNum = wodTimer.splits.length;
+
+      const overlay = document.getElementById('screen-flash-overlay');
+      overlay.classList.remove('screen-flash-volt', 'screen-flash-danger');
+      void overlay.offsetWidth;
+      overlay.classList.add(lapSec <= settings.targetPaceSec ? 'screen-flash-volt' : 'screen-flash-danger');
+
+      playTone(740, 0.11);
+      speakCoach(`Runde ${rNum}, ${lapSec} Sekunden` + milestoneCue(rNum));
+      renderRecentSplits();
+      updatePrimaryBtn();
+
+      if (wodTimer.mode === 'fortime' && rNum >= FOR_TIME_ROUNDS) {
+        playTone(980, 0.4);
+        completeWodAndOpenModal(Math.round(elapsedSec));
+      }
+    }
+
+    function updatePrimaryBtn() {
+      const next = wodTimer.splits.length + 1;
+      document.getElementById('primary-btn-title').textContent = `✅ RUNDE ${next} FERTIG`;
+      document.getElementById('primary-btn-sub').textContent = `Tippen für Split #${next}`;
+    }
+
+    function renderRecentSplits() {
+      const last3 = wodTimer.splits.slice(-3);
+      const start = wodTimer.splits.length - last3.length;
+      document.getElementById('recent-splits-pills').innerHTML = last3.map((s, i) => `
+        <div class="bg-boxBg border ${s <= settings.targetPaceSec ? 'border-volt/50 text-volt' : 'border-dangerBox/50 text-dangerBox'} rounded-xl py-1.5 px-2 text-center font-mono">
+          <div class="text-[9px] text-slate-400">R${start + i + 1}</div>
+          <div class="text-xs font-black">${s}s</div>
+        </div>`).join('');
+    }
+
+    function undoLastRound() {
+      if (!wodTimer.splits.length) return;
+      wodTimer.splits.pop();
+      renderRecentSplits();
+      updatePrimaryBtn();
+    }
+
+    function togglePauseWod() {
+      const btn = document.getElementById('pause-resume-btn');
+      if (wodTimer.status === 'running') {
+        wodTimer.accumulatedMs = getElapsedMs();
+        wodTimer.status = 'paused';
+        clearInterval(wodTimer.intervalId);
+        btn.textContent = '▶️ Weiter';
+        document.getElementById('primary-btn-title').textContent = '⏸️ PAUSIERT';
+        document.getElementById('primary-btn-sub').textContent = 'Tippen zum Fortsetzen';
+        document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amberBox';
+      } else if (wodTimer.status === 'paused') {
+        wodTimer.startTimeMs = Date.now();
+        wodTimer.status = 'running';
+        wodTimer.intervalId = setInterval(tickWodClock, 100);
+        btn.textContent = '⏸️ Pause';
+        document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-volt animate-pulse';
+        updatePrimaryBtn();
+      }
+    }
+
+    function finishWodEarly() {
+      if (wodTimer.status !== 'running' && wodTimer.status !== 'paused') return;
+      completeWodAndOpenModal(Math.max(1, Math.round(getElapsedMs() / 1000)));
+    }
+
+    function resetTimerToIdle() {
+      clearInterval(wodTimer.intervalId);
+      releaseWakeLock();
+      wodTimer.status = 'idle';
+      wodTimer.mode = settings.wodMode;
+      wodTimer.splits = [];
+      wodTimer.accumulatedMs = 0;
+      wodTimer.cuesDone = {};
+      document.getElementById('hero-clock').textContent = settings.wodMode === 'amrap' ? '20:00' : '00:00';
+      document.getElementById('hero-clock').classList.remove('clock-urgent-pulse');
+      document.getElementById('timer-progress-ring').style.strokeDashoffset = '0';
+      document.getElementById('timer-progress-ring').setAttribute('stroke', '#ccff00');
+      document.getElementById('current-round-display').textContent = '1';
+      document.getElementById('current-lap-display').textContent = '00:00';
+      document.getElementById('avg-pace-display').textContent = '--';
+      document.getElementById('projection-display').textContent = 'Hochrechnung: --';
+      const g = document.getElementById('ghost-delta-label');
+      g.textContent = 'Bereit'; g.className = 'font-mono text-slate-300';
+      document.getElementById('ghost-target-bar').style.width = '0%';
+      document.getElementById('ghost-you-bar').style.width = '0%';
+      document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+      document.getElementById('pause-resume-btn').textContent = '⏸️ Pause';
+      document.getElementById('primary-btn-title').textContent = '🚀 WOD STARTEN';
+      document.getElementById('primary-btn-sub').textContent = '3-2-1-GO Countdown · Tippen für Runde 1';
+      document.getElementById('wod-secondary-bar').classList.add('hidden');
+      document.getElementById('wod-secondary-bar').classList.remove('grid');
+      document.getElementById('recent-splits-container').classList.add('hidden');
+      document.getElementById('recent-splits-pills').innerHTML = '';
+    }
+
+    /* ---------- Selfies ---------- */
+    function handleSelfieUpload(event, type) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxDim = 480;
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+          else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          currentSelfies[type] = dataUrl;
+          if (pendingSession) {
+            if (type === 'before') pendingSession.beforePhoto = dataUrl;
+            if (type === 'after') pendingSession.afterPhoto = dataUrl;
+          }
+          updateSelfieUI();
+          showToast(type === 'before' ? '📸 Vorher-Selfie bereit!' : '🥵 Nachher-Selfie bereit!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+    function clearCurrentSelfie(type) { currentSelfies[type] = null; updateSelfieUI(); }
+
+    function updateSelfieUI() {
+      const thumb = document.getElementById('pre-selfie-thumb');
+      const clearBtn = document.getElementById('pre-selfie-clear-btn');
+      if (currentSelfies.before) {
+        thumb.src = currentSelfies.before;
+        thumb.classList.remove('hidden'); clearBtn.classList.remove('hidden');
+        document.getElementById('pre-selfie-status').textContent = 'Foto gespeichert';
+      } else {
+        thumb.classList.add('hidden'); clearBtn.classList.add('hidden');
+        document.getElementById('pre-selfie-status').textContent = 'Optional vor dem Start knipsen';
+      }
+      const bBox = document.getElementById('summary-before-box');
+      const aBox = document.getElementById('summary-after-box');
+      bBox.innerHTML = currentSelfies.before ? `<img src="${currentSelfies.before}" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-slate-500">Kein Foto</span>`;
+      aBox.innerHTML = currentSelfies.after ? `<img src="${currentSelfies.after}" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-slate-500">Noch offen</span>`;
+    }
+
+    /* ---------- Level ---------- */
+    function computeLevel() {
+      const rx = workouts.filter(isRx);
+      const ft = rx.filter(w => modeOf(w) === 'fortime' && w.rounds >= FOR_TIME_ROUNDS);
+      const bestTime = ft.length ? Math.min(...ft.map(w => w.totalSeconds)) : Infinity;
+      const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
+      if (bestTime < 1020 || maxRounds >= 24) return '⚡ ELITE';
+      if (maxRounds >= 21) return '🔥 FIREBREATHER';
+      if (bestTime < 1200) return '🏅 SUB-20';
+      if (ft.length || maxRounds >= 15) return '💪 FINISHER';
+      return '🌱 ROOKIE';
+    }
+
+    function completeWodAndOpenModal(totalSec) {
+      clearInterval(wodTimer.intervalId);
+      const rounds = wodTimer.splits.length;
+      const mode = wodTimer.mode;
+      const avgHr = hrState.samples.length ? Math.round(hrState.samples.reduce((a, b) => a + b, 0) / hrState.samples.length) : null;
+      pendingSession = {
+        id: 'w_' + Date.now(),
+        date: localDateStr(),
+        title: `Cindy — ${rounds} Runden`,
+        mode,
+        variant: mode === 'amrap' ? '20 Min AMRAP (RX)' : '20 Runden For Time (RX)',
+        rounds,
+        totalSeconds: totalSec,
+        splits: [...wodTimer.splits],
+        rpe: 9, notes: '', avgHr,
+        maxHr: hrState.maxBpm || null,
+        beforePhoto: currentSelfies.before,
+        afterPhoto: currentSelfies.after
+      };
+      document.getElementById('summary-main-metric').textContent = `${rounds} Runden · ${formatClock(totalSec)}`;
+      document.getElementById('summary-reps-metric').textContent = `${rounds * 5} Pull-ups · ${rounds * 10} Push-ups · ${rounds * 15} Air Squats`;
+      document.getElementById('summary-level-pill').textContent = computeLevel();
+      document.getElementById('summary-variant').value = pendingSession.variant;
+      document.getElementById('summary-rpe').value = 9;
+      document.getElementById('summary-notes').value = '';
+      updateSelfieUI();
+      document.getElementById('summary-modal').classList.remove('hidden');
+      resetTimerToIdle();
+    }
+
+    function discardPendingWod() {
+      pendingSession = null;
+      document.getElementById('summary-modal').classList.add('hidden');
+    }
+
+    function saveCompletedWod(sendMail) {
+      if (!pendingSession) return;
+      pendingSession.variant = document.getElementById('summary-variant').value;
+      pendingSession.mode = /amrap/i.test(pendingSession.variant) ? 'amrap' : 'fortime';
+      pendingSession.rpe = Math.max(1, Math.min(10, parseInt(document.getElementById('summary-rpe').value, 10) || 9));
+      pendingSession.notes = document.getElementById('summary-notes').value.trim();
+      pendingSession.beforePhoto = currentSelfies.before;
+      pendingSession.afterPhoto = currentSelfies.after;
+      workouts.unshift(pendingSession);
+      sortWorkouts();
+      persistWorkouts();
+      resetChecklist(true);
+      const copy = { ...pendingSession };
+      pendingSession = null;
+      currentSelfies = { before: null, after: null };
+      updateSelfieUI();
+      document.getElementById('summary-modal').classList.add('hidden');
+      refreshAllViews();
+      showToast('Workout gespeichert!');
+      if (sendMail && settings.autoSendEmail) sendWorkoutToMake(copy, false);
+    }
+
+    /* ---------- Analytics ---------- */
+    let progChart = null, splitChart = null;
+
+    function renderAnalytics() {
+      const rx = workouts.filter(isRx);
+      const ftAsc = rx.filter(w => modeOf(w) === 'fortime' && w.rounds >= FOR_TIME_ROUNDS)
+                      .sort((a, b) => a.date.localeCompare(b.date));
+      const bestTime = ftAsc.length ? Math.min(...ftAsc.map(w => w.totalSeconds)) : null;
+      const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
+      const splitsAll = rx.flatMap(w => (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : (w.splits || []));
+      const bestSplit = splitsAll.length ? Math.min(...splitsAll) : null;
+
+      document.getElementById('pr-best-time').textContent = bestTime ? formatClock(bestTime) : '--';
+      document.getElementById('pr-best-time-sub').textContent = bestTime ? `${(bestTime / FOR_TIME_ROUNDS).toFixed(1).replace('.', ',')}s / Rnd` : 'Noch keine 20 Rnd';
+      document.getElementById('pr-max-rounds').textContent = maxRounds ? `${maxRounds} Rnd` : '--';
+      document.getElementById('pr-max-rounds-sub').textContent = maxRounds ? `${maxRounds * 30} Reps` : '--';
+      document.getElementById('pr-best-split').textContent = bestSplit ? `${bestSplit}s` : '--';
+
+      const delta = document.getElementById('progress-delta-label');
+      if (ftAsc.length >= 2) {
+        const diff = ftAsc[0].totalSeconds - bestTime;
+        delta.textContent = diff > 0 ? `-${formatClock(diff)} Min seit Start` : 'Gleiche Zeit wie Start';
+      } else delta.textContent = '';
+
+      const today = localDateStr();
+      const d30 = localDateStr(new Date(Date.now() - 30 * 86400000));
+      const mPrefix = today.slice(0, 7);
+      const totalReps = workouts.reduce((s, w) => s + w.rounds * 30, 0);
+      document.getElementById('stat-last-30d').textContent = String(workouts.filter(w => w.date >= d30 && w.date <= today).length);
+      document.getElementById('stat-this-month').textContent = String(workouts.filter(w => w.date.startsWith(mPrefix)).length);
+      document.getElementById('stat-total-reps').textContent = totalReps.toLocaleString('de-DE');
+
+      if (progChart) progChart.destroy();
+      progChart = makeChart(document.getElementById('progressionChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: ftAsc.map(w => w.date.slice(5)),
+          datasets: [{ data: ftAsc.map(w => w.totalSeconds), borderColor: '#ccff00', backgroundColor: 'rgba(204,255,0,0.14)', borderWidth: 3, tension: 0.3, fill: true }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 }, callback: v => formatClock(v) }, grid: { color: '#1e293b' } }
+          }
+        }
+      });
+
+      const sel = document.getElementById('split-session-select');
+      const prev = sel.value;
+      sel.innerHTML = workouts.map((w, i) => `<option value="${i}">${escapeHtml(w.date)} (${w.rounds} Rnd)</option>`).join('');
+      if (prev && workouts[parseInt(prev, 10)]) sel.value = prev;
+      renderSplitChart();
+
+      const nick = settings.nickname ? settings.nickname.toUpperCase() : 'DU';
+      const userScore = `${maxRounds} Rnd${bestTime ? ` (${formatClock(bestTime)})` : ''}`;
+      const board = [
+        { name: 'Games Elite', rounds: 31, score: '31 Rnd' },
+        { name: 'Box Top-Athlet', rounds: 27, score: '27 Rnd' },
+        { name: `${nick} — PR`, rounds: maxRounds, score: userScore, isUser: true },
+        { name: 'Box RX Schnitt', rounds: 18, score: '18 Rnd' }
+      ].sort((a, b) => b.rounds - a.rounds);
+      document.getElementById('box-leaderboard-list').innerHTML = board.map((r, i) => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl ${r.isUser ? 'bg-volt/15 border border-volt/50 text-volt font-black text-xs' : 'bg-boxBg text-slate-300 text-xs'}">
+          <span>#${i + 1} ${escapeHtml(r.name)}</span><span class="font-mono text-xs">${escapeHtml(r.score)}</span>
+        </div>`).join('');
+
+      const badges = [
+        { title: 'Sub-20 Club', unlocked: bestTime !== null && bestTime < 1200 },
+        { title: 'Firebreather', unlocked: maxRounds >= 21 },
+        { title: 'Sub-50 Sprint', unlocked: bestSplit !== null && bestSplit < 50 },
+        { title: '5.000+ Reps', unlocked: totalReps >= 5000 }
+      ];
+      document.getElementById('achievements-grid').innerHTML = badges.map(b => `
+        <div class="p-2.5 rounded-xl border ${b.unlocked ? 'bg-boxBg border-cyanBox/40 text-white' : 'bg-boxBg/40 border-slate-800 text-slate-500'} text-xs font-extrabold">
+          ${b.unlocked ? '🏅' : '🔒'} ${b.title}
+        </div>`).join('');
+    }
+
+    function renderSplitChart() {
+      const session = workouts[parseInt(document.getElementById('split-session-select').value, 10) || 0];
+      if (!session) return;
+      const splits = session.splits || [];
+      const avg = splits.reduce((a, b) => a + b, 0) / (splits.length || 1);
+      const half = Math.floor(splits.length / 2);
+      const fAvg = splits.slice(0, half).reduce((a, b) => a + b, 0) / (half || 1);
+      const sAvg = splits.slice(half).reduce((a, b) => a + b, 0) / ((splits.length - half) || 1);
+      const drift = (((sAvg - fAvg) / (fAvg || 1)) * 100).toFixed(1);
+      document.getElementById('fatigue-index-value').textContent = half ? `${drift > 0 ? '+' : ''}${drift}% (${fAvg.toFixed(1)}s → ${sAvg.toFixed(1)}s)` : '--';
+      const std = Math.sqrt(splits.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / (splits.length || 1));
+      document.getElementById('consistency-score-value').textContent = `${Math.max(0, Math.min(100, Math.round(100 - std * 4)))}% (±${std.toFixed(1)}s)`;
+
+      if (splitChart) splitChart.destroy();
+      splitChart = makeChart(document.getElementById('splitBarChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: splits.map((_, i) => `R${i + 1}`),
+          datasets: [{ data: splits, backgroundColor: splits.map(s => s <= avg ? '#ccff00' : '#ff3b5c'), borderRadius: 4 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b' } }
+          }
+        }
+      });
+    }
+
+    /* ---------- Coach ---------- */
+    let calcMode = 'amrap';
+    let warmupState = { remaining: 180, running: false, id: null };
+
+    function setCalcMode(mode) {
+      calcMode = mode;
+      const slider = document.getElementById('calc-slider');
+      const on = 'px-2.5 py-1 rounded-lg bg-volt text-boxBg', off = 'px-2.5 py-1 rounded-lg text-slate-400';
+      document.getElementById('calc-mode-amrap').className = mode === 'amrap' ? on : off;
+      document.getElementById('calc-mode-fortime').className = mode === 'fortime' ? on : off;
+      if (mode === 'amrap') {
+        document.getElementById('calc-slider-label').textContent = 'Ziel-Runden in 20 Min:';
+        slider.min = 12; slider.max = 30; slider.step = 1; slider.value = 22;
+      } else {
+        document.getElementById('calc-slider-label').textContent = 'Zielzeit für 20 Runden:';
+        slider.min = 900; slider.max = 1500; slider.step = 5; slider.value = 1050;
+      }
+      updateCoachCalculator();
+    }
+
+    function updateCoachCalculator() {
+      const val = parseFloat(document.getElementById('calc-slider').value);
+      const sec = calcMode === 'amrap' ? AMRAP_LIMIT_SEC / val : val / FOR_TIME_ROUNDS;
+      document.getElementById('calc-target-display').textContent = calcMode === 'amrap'
+        ? `${val} Runden (${sec.toFixed(1).replace('.', ',')}s / Rnd)`
+        : `${formatClock(val)} (${sec.toFixed(1).replace('.', ',')}s / Rnd)`;
+      renderPacingPlan(val, sec);
+      return sec;
+    }
+
+    function applyCoachPaceToTimer() {
+      settings.targetPaceSec = Math.round(updateCoachCalculator() * 10) / 10;
+      saveSettings();
+      switchTab('timer');
+      showToast(`Ziel-Pace auf ${settings.targetPaceSec.toFixed(1).replace('.', ',')}s gesetzt!`);
+    }
+
+    function warmupPhaseText(remaining) {
+      const elapsed = 180 - remaining;
+      if (remaining <= 0) return 'Fertig — ab ans WOD!';
+      if (elapsed < 60) return 'Phase 1: 60s Scapular Pull-ups & Schulterkreisen';
+      if (elapsed < 120) return 'Phase 2: 60s Push-up-Ramps & Hollow Hold';
+      return 'Phase 3: 60s Air Squats & Hüftmobilität';
+    }
+
+    function toggleWarmupTimer() {
+      const btn = document.getElementById('warmup-toggle-btn');
+      if (warmupState.running) {
+        clearInterval(warmupState.id); warmupState.running = false; btn.textContent = '▶ Fortsetzen';
+      } else {
+        if (warmupState.remaining <= 0) resetWarmupTimer();
+        warmupState.running = true; btn.textContent = '⏸ Pause';
+        warmupState.id = setInterval(() => {
+          warmupState.remaining -= 1;
+          document.getElementById('warmup-clock').textContent = formatClock(warmupState.remaining);
+          document.getElementById('warmup-phase-label').textContent = warmupPhaseText(warmupState.remaining);
+          if ([120, 60].includes(warmupState.remaining)) playTone(660, 0.2);
+          if (warmupState.remaining <= 0) {
+            clearInterval(warmupState.id); warmupState.running = false; btn.textContent = '✅ Fertig!';
+            playTone(880, 0.4);
+          }
+        }, 1000);
+      }
+    }
+
+    function resetWarmupTimer() {
+      clearInterval(warmupState.id); warmupState.running = false; warmupState.remaining = 180;
+      document.getElementById('warmup-clock').textContent = '03:00';
+      document.getElementById('warmup-phase-label').textContent = warmupPhaseText(180);
+      document.getElementById('warmup-toggle-btn').textContent = '▶ Warm-up starten';
+    }
+
+    /* ---------- History ---------- */
+    function renderHistory() {
+      document.getElementById('history-count-badge').textContent = `${workouts.length} Sessions`;
+      document.getElementById('history-list').innerHTML = workouts.map(w => {
+        const avg = (w.totalSeconds / (w.rounds || 1)).toFixed(1);
+        return `
+          <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(w.date)} · ${escapeHtml(w.variant)}</div>
+                <div class="text-sm font-black text-white mt-0.5">${escapeHtml(w.title)}</div>
+              </div>
+              <div class="text-right font-mono">
+                <div class="text-base font-black text-volt">${w.rounds} Rnd</div>
+                <div class="text-[11px] text-cyanBox">${formatClock(w.totalSeconds)} (Ø ${avg}s)</div>
+              </div>
+            </div>
+            ${w.notes ? `<p class="text-xs text-slate-300 bg-boxBg/80 rounded-xl px-3 py-2">${escapeHtml(w.notes)}</p>` : ''}
+            ${(w.beforePhoto || w.afterPhoto) ? `
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div class="bg-boxBg rounded-xl p-1.5 text-center">
+                  <div class="text-[9px] text-slate-400 mb-1">VORHER</div>
+                  ${w.beforePhoto ? `<img src="${w.beforePhoto}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-24 flex items-center justify-center text-[10px] text-slate-600">-</div>`}
+                </div>
+                <div class="bg-boxBg rounded-xl p-1.5 text-center">
+                  <div class="text-[9px] text-amberBox mb-1">NACHHER</div>
+                  ${w.afterPhoto ? `<img src="${w.afterPhoto}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-24 flex items-center justify-center text-[10px] text-slate-600">-</div>`}
+                </div>
+              </div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    /* ---------- Webhook ---------- */
+    async function sendWorkoutToMake(w, isTest = false) {
+      if (!settings.webhookUrl) { showToast('Kein Webhook hinterlegt (Setup)'); return; }
+      const avgSec = +(w.totalSeconds / (w.rounds || 1)).toFixed(1);
+      try {
+        await fetch(settings.webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            athlet: settings.nickname || 'Athlet',
+            datum: w.date,
+            variante: w.variant,
+            runden: w.rounds,
+            gesamtzeit: formatClock(w.totalSeconds),
+            durchschnitt_pace: `${avgSec}s`,
+            email: settings.recipientEmail,
+            test_modus: isTest,
+            app_version: APP_VERSION
+          })
+        });
+        showToast(isTest ? '🧪 Test an Make gesendet!' : '📧 Bericht gesendet!');
+      } catch (e) { showToast('Webhook-Fehler'); }
+    }
+    function sendTestWebhook() { sendWorkoutToMake(workouts[0] || buildSeedWorkouts()[0], true); }
+
+
+    /* ---------- Meilenstein-Ansagen ---------- */
+    function milestoneCue(rNum) {
+      if (!settings.milestoneCoachEnabled) return '';
+      const done = wodTimer.splits.reduce((a, b) => a + b, 0);
+      const delta = Math.round(rNum * settings.targetPaceSec - done);
+      const gap = delta >= 0 ? `${delta} Sekunden Vorsprung` : `${-delta} Sekunden Rückstand`;
+      if (wodTimer.mode === 'fortime') {
+        if (rNum === 10) return `. Halbzeit, ${gap}`;
+        if (rNum === 15) return `. Noch fünf Runden, ${gap}`;
+        if (rNum === FOR_TIME_ROUNDS - 1) return '. Letzte Runde!';
+        if (rNum === 5) return `. ${gap}`;
+        return '';
+      }
+      return rNum % 5 === 0 ? `. ${gap}` : '';
+    }
+
+    /* ---------- Coach: Fazit ---------- */
+    function renderCoachDebrief() {
+      const box = document.getElementById('coach-debrief');
+      if (!box) return;
+      const dateEl = document.getElementById('debrief-date');
+      const w = workouts.find(x => (x.splits || []).length >= 4);
+      if (!w) {
+        box.innerHTML = '<p class="text-slate-400">Noch keine Auswertung – absolviere ein WOD mit mindestens 4 Runden-Splits.</p>';
+        dateEl.textContent = '';
+        return;
+      }
+      const sp = w.splits, n = sp.length;
+      const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+      const avg = mean(sp);
+      const half = Math.floor(n / 2);
+      const fAvg = mean(sp.slice(0, half)), sAvg = mean(sp.slice(half));
+      const drift = (sAvg - fAvg) / fAvg * 100;
+      const std = Math.sqrt(mean(sp.map(x => (x - avg) ** 2)));
+      const slow = sp.indexOf(Math.max(...sp));
+      const target = settings.targetPaceSec;
+      const tips = [];
+
+      tips.push(['⏱️', `Ø Split <strong>${fmt1(avg)}s</strong> bei Ziel-Pace ${fmt1(target)}s – ${avg <= target ? 'im Ziel' : fmt1(avg - target) + 's darüber'}.`]);
+
+      if (drift > 6) tips.push(['📉', `Starker Einbruch: 2. Hälfte <strong>${fmt1(drift)}%</strong> langsamer (${fmt1(fAvg)}s → ${fmt1(sAvg)}s). Zu schneller Start – nächstes Mal die ersten 5 Runden bei ca. ${fmt1(avg)}s statt ${fmt1(fAvg)}s halten.`]);
+      else if (drift >= -2) tips.push(['👍', `Sauberes Pacing: nur ${drift >= 0 ? '+' : ''}${fmt1(drift)}% Drift zwischen den Hälften.`]);
+      else tips.push(['🚀', `Negative Split (${fmt1(drift)}%) – stark! Du hattest Reserven: Probiere die ersten Runden 1–2s schneller.`]);
+
+      if (std <= 2.5) tips.push(['🎯', `Sehr konstante Splits (±${fmt1(std)}s).`]);
+      else if (std <= 4.5) tips.push(['🎯', `Solide Konstanz (±${fmt1(std)}s). Langsamste Runde: R${slow + 1} (${sp[slow]}s).`]);
+      else tips.push(['🎯', `Schwankende Splits (±${fmt1(std)}s). Größter Ausreißer: R${slow + 1} mit ${sp[slow]}s – dort liegt dein Zeitgewinn (Push-ups früher splitten, Wechsel straffen).`]);
+
+      const idx = workouts.indexOf(w);
+      const prev = workouts.slice(idx + 1).find(x => modeOf(x) === modeOf(w) && isRx(x) === isRx(w) && (x.splits || []).length >= 4);
+      if (prev) {
+        if (modeOf(w) === 'fortime') {
+          const d = w.totalSeconds - prev.totalSeconds;
+          tips.push(['📅', `Gegenüber ${escapeHtml(prev.date)}: ${d === 0 ? 'gleiche Zeit' : (d < 0 ? `<strong>${formatClock(-d)}</strong> schneller` : `${formatClock(d)} langsamer`)}.`]);
+        } else {
+          const d = w.rounds - prev.rounds;
+          tips.push(['📅', `Gegenüber ${escapeHtml(prev.date)}: ${d === 0 ? 'gleiche Rundenzahl' : (d > 0 ? `<strong>+${d}</strong> Runden` : `${d} Runden`)}.`]);
+        }
+      }
+      if (w.avgHr) {
+        const pct = Math.round(w.avgHr / (settings.maxHr || 190) * 100);
+        tips.push(['❤️', `Ø Puls ${w.avgHr} bpm (${pct}% der MaxHF${w.maxHr ? `, Spitze ${w.maxHr}` : ''}).`]);
+      }
+      if (w.rpe >= 10 && drift > 6) tips.push(['🛌', 'RPE 10 und deutlicher Einbruch: plane danach einen lockeren Tag ein.']);
+
+      dateEl.textContent = `${w.date} · ${w.variant}`;
+      box.innerHTML = tips.map(([icon, text]) => `<div class="flex gap-2 bg-boxBg border border-slate-800 rounded-xl px-3 py-2"><span>${icon}</span><span>${text}</span></div>`).join('');
+    }
+
+    /* ---------- Coach: Pacing-Plan ---------- */
+    function renderPacingPlan(val, pace) {
+      const el = document.getElementById('pacing-plan');
+      if (!el) return;
+      const R = calcMode === 'amrap' ? Math.max(4, Math.round(val)) : FOR_TIME_ROUNDS;
+      const strat = document.getElementById('plan-strategy').value;
+      const PLANS = {
+        even:     { w: [1, 1, 1, 1],            d: 'Gleichmäßiges Tempo – ideal für konstante Splits.' },
+        negative: { w: [1.03, 1.01, 0.99, 0.97], d: 'Erste Hälfte etwas ruhiger, Endspurt schneller – schont Griff und Trizeps.' },
+        push:     { w: [0.96, 0.99, 1.01, 1.04], d: 'Schneller Start, Ermüdung eingeplant – nur sinnvoll, wenn Push-ups und Griff stabil bleiben.' }
+      };
+      const plan = PLANS[strat] || PLANS.even;
+      const mult = Array.from({ length: R }, (_, i) => plan.w[Math.min(3, Math.floor(i * 4 / R))]);
+      const norm = R / mult.reduce((a, b) => a + b, 0);
+      const per = mult.map(m => pace * m * norm);
+      const cps = [1, 2, 3, 4].map(k => Math.round(R * k / 4));
+      let prevCp = 0, cum = 0, rows = '';
+      cps.forEach(cp => {
+        const block = per.slice(prevCp, cp);
+        const blockSum = block.reduce((a, b) => a + b, 0);
+        cum += blockSum;
+        rows += `<div class="grid grid-cols-3 gap-2 bg-boxBg border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono">
+          <span class="text-slate-300">Runde ${prevCp + 1}–${cp}</span>
+          <span class="text-volt font-black text-center">${formatClock(Math.round(cum))}</span>
+          <span class="text-cyanBox text-right">Ø ${fmt1(blockSum / block.length)}s</span></div>`;
+        prevCp = cp;
+      });
+      document.getElementById('pacing-plan-sub').textContent =
+        `${R} Runden · Ø ${fmt1(pace)}s je Runde · Spalte 2 = Soll-Zeit am Ende des Blocks. ${plan.d}`;
+      el.innerHTML = rows;
+    }
+
+    /* ---------- Coach: Checkliste ---------- */
+    const CHECKLIST_ITEMS = [
+      'Stange und Platz geprüft (Abstand, Matte)',
+      'Grips / Magnesia bereit',
+      'Wasser und Handtuch in Reichweite',
+      'Warm-up erledigt (3-Minuten-Programm)',
+      'Ziel-Pace und Modus gesetzt',
+      'Brustgurt angelegt und gekoppelt (optional)',
+      'Ton an, Handy geladen',
+      'Vorher-Selfie (optional)'
+    ];
+    let checklistState = CHECKLIST_ITEMS.map(() => false);
+
+    function loadChecklist() {
+      try {
+        const a = JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKLIST));
+        checklistState = CHECKLIST_ITEMS.map((_, i) => !!(Array.isArray(a) && a[i]));
+      } catch (e) { checklistState = CHECKLIST_ITEMS.map(() => false); }
+    }
+    function saveChecklist() { try { localStorage.setItem(STORAGE_KEY_CHECKLIST, JSON.stringify(checklistState)); } catch (e) {} }
+    function renderChecklist() {
+      const box = document.getElementById('checklist-items');
+      if (!box) return;
+      box.innerHTML = CHECKLIST_ITEMS.map((t, i) => `
+        <label class="flex items-center gap-2.5 bg-boxBg border border-slate-800 rounded-xl px-3 py-2 cursor-pointer text-xs ${checklistState[i] ? 'text-slate-500 line-through' : 'text-slate-200'}">
+          <input type="checkbox" ${checklistState[i] ? 'checked' : ''} onchange="toggleChecklist(${i})" class="w-4 h-4 accent-[#ccff00]" />
+          <span>${escapeHtml(t)}</span>
+        </label>`).join('');
+      const done = checklistState.filter(Boolean).length;
+      document.getElementById('checklist-progress').textContent = `${done}/${CHECKLIST_ITEMS.length}`;
+    }
+    function toggleChecklist(i) { checklistState[i] = !checklistState[i]; saveChecklist(); renderChecklist(); }
+    function resetChecklist(silent) {
+      checklistState = CHECKLIST_ITEMS.map(() => false);
+      saveChecklist(); renderChecklist();
+      if (!silent) showToast('Checkliste zurückgesetzt');
+    }
+
+    /* ---------- Datenvalidierung ---------- */
+    const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+    function sanitizeWorkout(w) {
+      if (!w || typeof w !== 'object') return null;
+      if (typeof w.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(w.date)) return null;
+      const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+      const str = (v, max) => String(v == null ? '' : v).slice(0, max);
+      const photo = p => (typeof p === 'string' && p.length < 1500000 && PHOTO_RE.test(p)) ? p : null;
+      const splits = Array.isArray(w.splits) ? w.splits.map(Number).filter(n => Number.isFinite(n) && n > 0 && n < 36000) : [];
+      const variant = str(w.variant, 60) || '20 Min AMRAP (RX)';
+      const mode = (w.mode === 'amrap' || w.mode === 'fortime') ? w.mode : (/amrap/i.test(variant) ? 'amrap' : 'fortime');
+      const hr = v => (Number.isFinite(Number(v)) && Number(v) > 30 && Number(v) < 260) ? Math.round(Number(v)) : null;
+      return {
+        id: str(w.id, 64) || ('w_' + Math.random().toString(36).slice(2, 10)),
+        date: w.date,
+        title: str(w.title, 120) || 'Cindy',
+        mode, variant,
+        rounds: Math.max(0, Math.min(200, Math.round(num(w.rounds, splits.length)))),
+        totalSeconds: Math.max(0, Math.min(36000, Math.round(num(w.totalSeconds, splits.reduce((a, b) => a + b, 0))))),
+        splits,
+        rpe: Math.max(1, Math.min(10, Math.round(num(w.rpe, 9)))),
+        notes: str(w.notes, 1000),
+        avgHr: hr(w.avgHr), maxHr: hr(w.maxHr),
+        beforePhoto: photo(w.beforePhoto), afterPhoto: photo(w.afterPhoto)
+      };
+    }
+    function sortWorkouts() { workouts.sort((a, b) => b.date.localeCompare(a.date)); }
+
+    /* ---------- Backup ---------- */
+    function exportBackup() {
+      const { webhookUrl, recipientEmail, ...safeSettings } = settings;
+      const payload = { app: 'cindy-pro', version: APP_VERSION, schema: SCHEMA_VERSION, exportedAt: new Date().toISOString(), settings: safeSettings, workouts };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = `cindy-pro-backup-${localDateStr()}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast('💾 Backup exportiert');
+    }
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      if (file.size > 15 * 1024 * 1024) { showToast('Datei zu groß'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || data.app !== 'cindy-pro' || !Array.isArray(data.workouts)) throw new Error('format');
+          if (Number(data.schema) > SCHEMA_VERSION) { showToast('Backup stammt aus einer neueren App-Version'); return; }
+          const known = new Set(workouts.map(w => w.id));
+          const fresh = data.workouts.map(sanitizeWorkout).filter(w => w && !known.has(w.id));
+          if (!fresh.length) { showToast('Nichts Neues im Backup'); return; }
+          if (!confirm(`${fresh.length} neue Session(s) aus Backup v${String(data.version).slice(0, 12)} hinzufügen?`)) return;
+          workouts = workouts.concat(fresh);
+          sortWorkouts(); persistWorkouts(); refreshAllViews();
+          showToast(`✅ ${fresh.length} Session(s) importiert`);
+        } catch (e) { showToast('Backup ungültig'); }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ---------- Versionierung ---------- */
+    function initVersioning(hadData) {
+      let meta = null;
+      try { meta = JSON.parse(localStorage.getItem(STORAGE_KEY_META)); } catch (e) {}
+      const valid = meta && typeof meta === 'object' && typeof meta.version === 'string';
+      const prev = valid ? meta.version : (hadData ? '≤3.8.0' : null);
+      if (!valid) meta = { version: null, schema: hadData ? 1 : SCHEMA_VERSION, history: [] };
+      if (!Array.isArray(meta.history)) meta.history = [];
+      if (meta.version !== APP_VERSION || meta.schema !== SCHEMA_VERSION) {
+        meta.history = meta.history.slice(-19);
+        meta.history.push({ v: APP_VERSION, from: prev, at: new Date().toISOString() });
+        meta.version = APP_VERSION;
+        meta.schema = SCHEMA_VERSION;
+        if (hadData) persistWorkouts();   // bereinigte Daten (Schema 2) zurückschreiben
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(meta)); } catch (e) {}
+        if (prev) setTimeout(() => showToast(`✅ Update auf v${APP_VERSION} – Änderungen im Setup`), 700);
+      }
+      appMeta = meta;
+    }
+    function renderVersionInfo() {
+      const cur = document.getElementById('version-current');
+      if (!cur) return;
+      cur.textContent = `v${APP_VERSION} · Schema ${SCHEMA_VERSION}`;
+      const hist = (appMeta.history || []).slice().reverse();
+      document.getElementById('version-history').innerHTML = hist.length
+        ? hist.map(h => `<div class="flex justify-between bg-boxBg border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300"><span>v${escapeHtml(h.v)}${h.from ? ` <span class="text-slate-500">← v${escapeHtml(h.from)}</span>` : ''}</span><span class="text-slate-500">${escapeHtml(String(h.at).slice(0, 10))}</span></div>`).join('')
+        : '<div class="text-[11px] text-slate-500">Noch kein Verlauf</div>';
+      const tone = { 'Neu': 'text-volt', 'Fix': 'text-amberBox', 'Sicherheit': 'text-dangerBox', 'Änderung': 'text-cyanBox', 'Info': 'text-slate-400' };
+      document.getElementById('changelog-list').innerHTML = CHANGELOG.map((c, i) => `
+        <details ${i === 0 ? 'open' : ''} class="bg-boxBg border border-slate-800 rounded-xl p-2.5">
+          <summary class="cursor-pointer text-xs font-black text-white">v${escapeHtml(c.v)} <span class="font-mono font-bold text-slate-400">· ${escapeHtml(c.date || 'Ausgangsstand')}</span> <span class="text-slate-300 font-bold">— ${escapeHtml(c.title)}</span></summary>
+          <ul class="mt-1.5 space-y-1 text-[11px] text-slate-300">
+            ${c.items.map(([t, x]) => `<li><span class="font-extrabold ${tone[t] || 'text-slate-400'}">${escapeHtml(t)}</span> · ${escapeHtml(x)}</li>`).join('')}
+          </ul>
+        </details>`).join('');
+    }
+
+    /* ---------- Navigation & settings ---------- */
+    function switchTab(tab) {
+      ['timer', 'dashboard', 'coach', 'history', 'setup'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = active
+          ? 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-volt bg-volt/10 font-extrabold text-[10px]'
+          : 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]';
+      });
+      if (tab === 'dashboard') renderAnalytics();
+      if (tab === 'history') renderHistory();
+      if (tab === 'coach') { renderCoachDebrief(); updateCoachCalculator(); }
+      if (tab === 'setup') renderVersionInfo();
+      window.scrollTo({ top: 0 });
+    }
+
+    function setWodMode(m) {
+      if (wodTimer.status !== 'idle') { showToast('Modus nur im Leerlauf änderbar'); return; }
+      settings.wodMode = m;
+      saveSettings();
+      resetTimerToIdle();
+    }
+    function adjustTargetPace(d) {
+      settings.targetPaceSec = Math.max(30, Math.min(120, +(settings.targetPaceSec + d).toFixed(1)));
+      saveSettings();
+    }
+
+    function saveSettings() {
+      const val = (id) => document.getElementById(id);
+      if (val('athlete-nickname-input')) settings.nickname = val('athlete-nickname-input').value.trim();
+      if (val('max-hr-input')) settings.maxHr = Math.max(140, Math.min(220, parseInt(val('max-hr-input').value, 10) || 190));
+      if (val('hr-coaching-toggle')) settings.hrCoachingEnabled = val('hr-coaching-toggle').checked;
+      if (val('voice-coach-toggle')) settings.voiceCoachEnabled = val('voice-coach-toggle').checked;
+      if (val('milestone-toggle')) settings.milestoneCoachEnabled = val('milestone-toggle').checked;
+      if (val('make-webhook-input')) settings.webhookUrl = val('make-webhook-input').value.trim();
+      if (val('make-email-input')) settings.recipientEmail = val('make-email-input').value.trim();
+      if (val('make-autosend-toggle')) settings.autoSendEmail = val('make-autosend-toggle').checked;
+      try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+      updateSettingsUI();
+    }
+
+    function updateSettingsUI() {
+      const nickBadge = document.getElementById('header-nickname-badge');
+      const nickInput = document.getElementById('athlete-nickname-input');
+      if (nickInput && document.activeElement !== nickInput) nickInput.value = settings.nickname || '';
+      if (settings.nickname) {
+        nickBadge.textContent = `👤 ${settings.nickname}`;   // textContent: kein HTML-Risiko
+        nickBadge.classList.remove('hidden');
+      } else nickBadge.classList.add('hidden');
+
+      const pace = settings.targetPaceSec.toFixed(1).replace('.', ',');
+      document.getElementById('timer-mode-badge').textContent = `${settings.wodMode === 'amrap' ? '20:00 AMRAP' : '20 RND FOR TIME'} · ZIEL ${pace}s`;
+      document.getElementById('setup-target-pace-val').textContent = `${pace}s`;
+
+      const onCls = 'py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs';
+      const offCls = 'py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs';
+      document.getElementById('setup-mode-amrap').className = settings.wodMode === 'amrap' ? onCls : offCls;
+      document.getElementById('setup-mode-fortime').className = settings.wodMode === 'fortime' ? onCls : offCls;
+
+      const setIfIdle = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
+      setIfIdle('max-hr-input', settings.maxHr || 190);
+      setIfIdle('make-webhook-input', settings.webhookUrl || '');
+      setIfIdle('make-email-input', settings.recipientEmail || '');
+      document.getElementById('hr-coaching-toggle').checked = settings.hrCoachingEnabled !== false;
+      document.getElementById('voice-coach-toggle').checked = settings.voiceCoachEnabled;
+      document.getElementById('milestone-toggle').checked = settings.milestoneCoachEnabled !== false;
+      document.getElementById('app-version-badge').textContent = `v${APP_VERSION}`;
+      document.getElementById('make-autosend-toggle').checked = settings.autoSendEmail;
+
+      document.getElementById('sound-icon').textContent = settings.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = settings.soundEnabled ? 'AN' : 'AUS';
+      document.getElementById('header-level-badge').textContent = computeLevel();
+    }
+
+    function persistWorkouts() {
+      try { localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts)); }
+      catch (e) { showToast('Speicherlimit erreicht'); }
+    }
+
+    function refreshAllViews() { renderAnalytics(); renderHistory(); renderCoachDebrief(); renderVersionInfo(); updateSettingsUI(); }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast-banner');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+        if (s) {
+          settings = { ...DEFAULT_SETTINGS, ...s };
+          if (settings.webhookUrl && settings.webhookUrl.includes(LEGACY_WEBHOOK_MARKER)) settings.webhookUrl = '';
+          if (settings.recipientEmail === LEGACY_EMAIL) settings.recipientEmail = '';
+        }
+      } catch (e) {}
+      let stored = null;
+      try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY_WORKOUTS)); } catch (e) {}
+      const hadData = Array.isArray(stored) && stored.length > 0;
+      workouts = hadData ? stored.map(sanitizeWorkout).filter(Boolean) : [];
+      if (!workouts.length) workouts = buildSeedWorkouts();
+      sortWorkouts();
+      initVersioning(hadData);
+      loadChecklist();
+      renderChecklist();
+      refreshAllViews();
+      updateCoachCalculator();
+      resetTimerToIdle();
+    });
+  </script>
+</body>
+</html>
