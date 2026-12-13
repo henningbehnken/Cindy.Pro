@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.18.1" />
+  <meta name="application-version" content="3.18.6" />
   <title></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -45,12 +45,37 @@
   <!-- HEADER -->
   <header class="sticky top-0 z-30 bg-boxBg/95 backdrop-blur-md border-b border-slate-800/80 px-3 py-2.5">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <div class="w-8 h-8 rounded-xl bg-volt text-boxBg font-black text-sm flex items-center justify-center shadow-lg shadow-volt/20">C</div>
+      <div class="flex items-center gap-2.5">
+        <!-- CINDY PRO 5-10-15 PERFORMANCE LOGO -->
+        <div class="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-boxElevated via-boxCard to-boxBg border border-volt/50 flex items-center justify-center shadow-lg shadow-volt/20 shrink-0">
+          <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CINDY PRO Logo">
+            <defs>
+              <linearGradient id="cindyLogoVolt" x1="6" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e4ff66" />
+                <stop offset="100%" stop-color="#a8e600" />
+              </linearGradient>
+            </defs>
+            <!-- 3-Segment 5-10-15 Benchmark Ring -->
+            <g transform="rotate(-90 20 20)">
+              <!-- 5 Pull-ups (1/6 Umfang ~ 16.7, mit Lücke) -->
+              <circle cx="20" cy="20" r="16" stroke="#ffaa00" stroke-width="2.6" stroke-linecap="round"
+                stroke-dasharray="13 88" stroke-dashoffset="0" />
+              <!-- 10 Push-ups (2/6 Umfang ~ 33.5, mit Lücke) -->
+              <circle cx="20" cy="20" r="16" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round"
+                stroke-dasharray="29 72" stroke-dashoffset="-17" />
+              <!-- 15 Squats (3/6 Umfang ~ 50.2, mit Lücke) -->
+              <circle cx="20" cy="20" r="16" stroke="#ccff00" stroke-width="2.6" stroke-linecap="round"
+                stroke-dasharray="46 55" stroke-dashoffset="-50" />
+            </g>
+            <!-- Markantes athletisches C -->
+            <path d="M24.8 14.3C23.5 13 21.8 12.3 19.8 12.3C15.6 12.3 12.5 15.5 12.5 20C12.5 24.5 15.6 27.7 19.8 27.7C21.8 27.7 23.5 27 24.8 25.7"
+              stroke="url(#cindyLogoVolt)" stroke-width="3.6" stroke-linecap="round" />
+          </svg>
+        </div>
         <div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.18.1</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.18.6</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
           </div>
@@ -105,24 +130,48 @@
         </div>
 
         <div class="relative flex items-center justify-center my-1">
-          <svg class="w-60 h-60 -rotate-90 transform" viewBox="0 0 220 220">
-            <circle cx="110" cy="110" r="96" stroke="#1e293b" stroke-width="11" fill="none" />
-            <circle id="timer-progress-ring" cx="110" cy="110" r="96" stroke="#ccff00" stroke-width="11"
-              stroke-linecap="round" fill="none" stroke-dasharray="603.19" stroke-dashoffset="0" class="transition-all duration-300" />
+          <svg class="w-64 h-64 -rotate-90 transform" viewBox="0 0 220 220">
+            <defs>
+              <mask id="timer-progress-mask">
+                <circle id="timer-progress-ring" cx="110" cy="110" r="98" stroke="#ffffff" stroke-width="13"
+                  stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0" class="transition-all duration-300" />
+              </mask>
+            </defs>
+            <!-- Dezente 5-10-15 Hintergrund-Segmente (Amber 1/6, Cyan 2/6, Volt 3/6) -->
+            <g opacity="0.22">
+              <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="10.5" stroke-linecap="round"
+                stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
+              <circle cx="110" cy="110" r="98" stroke="#00e5ff" stroke-width="10.5" stroke-linecap="round"
+                stroke-dasharray="194 421.75" stroke-dashoffset="-102.63" fill="none" />
+              <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="10.5" stroke-linecap="round"
+                stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
+            </g>
+            <!-- Aktiver 5-10-15 Segment-Fortschrittsring -->
+            <g id="timer-active-segments" mask="url(#timer-progress-mask)">
+              <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="10.5" stroke-linecap="round"
+                stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
+              <circle cx="110" cy="110" r="98" stroke="#00e5ff" stroke-width="10.5" stroke-linecap="round"
+                stroke-dasharray="194 421.75" stroke-dashoffset="-102.63" fill="none" />
+              <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="10.5" stroke-linecap="round"
+                stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
+            </g>
+            <!-- Roter Endspurt-Ring für die letzten 10 Sekunden -->
+            <circle id="timer-urgent-ring" cx="110" cy="110" r="98" stroke="#ff3b5c" stroke-width="10.5"
+              stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0"
+              class="hidden transition-all duration-300" />
           </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
-            <div class="text-[11px] font-extrabold uppercase tracking-widest text-slate-400">
-              RUNDE <span id="current-round-display" class="text-volt font-mono text-base">1</span>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+              RUNDE <span id="current-round-display" class="text-volt font-mono text-sm">1</span>
             </div>
-            <div id="hero-clock" class="font-mono font-black text-5xl tracking-tight text-white tabular-nums leading-none my-0.5">20:00</div>
-            <div class="mt-1 px-2.5 py-0.5 rounded-xl bg-cyanBox/10 border border-cyanBox/35 flex items-baseline gap-1.5 font-mono">
-              <span class="text-[10px] font-extrabold uppercase text-slate-300">Runde</span>
-              <strong id="current-lap-display" class="text-xl font-black text-cyanBox tabular-nums leading-none">00:00</strong>
+            <div id="hero-clock" class="font-mono font-black text-[44px] tracking-tight text-white tabular-nums leading-none my-0.5">20:00</div>
+            <div class="mt-0.5 px-2.5 py-0.5 rounded-xl bg-cyanBox/10 border border-cyanBox/35 flex items-baseline gap-1.5 font-mono">
+              <span class="text-[9px] font-extrabold uppercase text-slate-300">Runde</span>
+              <strong id="current-lap-display" class="text-lg font-black text-cyanBox tabular-nums leading-none">00:00</strong>
             </div>
-            <div class="flex items-center gap-2 text-[11px] font-mono text-slate-300 mt-1">
-              <span>Ø <strong id="avg-pace-display" class="text-white">--</strong></span>
-              <span class="text-slate-600">|</span>
-              <span id="projection-display" class="font-sans font-bold text-[10px] text-slate-400">Hochrechnung: --</span>
+            <div class="mt-1 flex flex-col items-center leading-tight">
+              <span class="text-[11px] font-mono text-slate-300">Ø <strong id="avg-pace-display" class="text-white">--</strong></span>
+              <span id="projection-display" class="text-[10px] font-bold text-slate-400">Hochrechnung: --</span>
             </div>
           </div>
         </div>
@@ -710,9 +759,24 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.18.1';
+    const APP_VERSION = '3.18.6';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.18.6', date: '2026-12-13', title: 'Vollständigkeits-Check & Code-Bereinigung', items: [
+        ['Fix', 'HTML: Überflüssige Backtick-Zeile am Dateiende entfernt und alle Funktionen vollständig geprüft']
+      ]},
+      { v: '3.18.5', date: '2026-12-13', title: 'Überlappung im großen Timer-Ring behoben', items: [
+        ['Fix', 'Timer: Innenabstand und zweizeilige Anordnung von Ø-Pace und Hochrechnung angepasst, damit nichts mehr den unteren Ring berührt']
+      ]},
+      { v: '3.18.4', date: '2026-12-13', title: 'Großer Timer-Ring im 5-10-15 Farbsegment-Design', items: [
+        ['Neu', 'Timer: Der große Haupt-Ring greift jetzt die 3-teilige 5-10-15 Segmentierung (Amber, Cyan, Volt) aus dem Logo auf']
+      ]},
+      { v: '3.18.3', date: '2026-12-13', title: 'CINDY PRO Logo ohne Blitz verfeinert', items: [
+        ['Änderung', 'Header-Logo: Blitz-Element entfernt, sodass das C im 5-10-15 Segmentring klarer und ruhiger wirkt']
+      ]},
+      { v: '3.18.2', date: '2026-12-13', title: 'Neues CINDY PRO 5-10-15 Performance-Logo im Header', items: [
+        ['Neu', 'Header: Das einfache C-Quadrat wurde durch ein individuelles CINDY PRO SVG-Logo mit 3-teiligem 5-10-15 Segmentring (Amber/Cyan/Volt) und Speed-Akzent ersetzt']
+      ]},
       { v: '3.18.1', date: '2026-12-13', title: 'Hotfix: Vollständiges HTML-Dokument & Script-Block wiederhergestellt', items: [
         ['Fix', 'HTML: Versehentlich abgeschnittene Coach-, Verlauf- und Setup-Tabs sowie den <script>-Tag vollständig wiederhergestellt']
       ]},
@@ -1079,7 +1143,7 @@
     /* ---------- WOD timer ---------- */
     const AMRAP_LIMIT_SEC = 1200;
     const FOR_TIME_ROUNDS = 20;
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 96;
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 98;
 
     let wodTimer = {
       status: 'idle', countdownVal: 3, startTimeMs: 0, accumulatedMs: 0,
@@ -1189,6 +1253,8 @@
 
       const hero = document.getElementById('hero-clock');
       const ring = document.getElementById('timer-progress-ring');
+      const urgentRing = document.getElementById('timer-urgent-ring');
+      const activeSegments = document.getElementById('timer-active-segments');
 
       if (wodTimer.mode === 'amrap') {
         const rem = Math.max(0, AMRAP_LIMIT_SEC - elapsedSec);
@@ -1198,18 +1264,22 @@
           });
         }
         hero.textContent = formatClock(Math.ceil(rem));
-        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * Math.min(1, elapsedSec / AMRAP_LIMIT_SEC));
+        const offsetStr = String(RING_CIRCUMFERENCE * Math.min(1, elapsedSec / AMRAP_LIMIT_SEC));
+        ring.style.strokeDashoffset = offsetStr;
+        if (urgentRing) urgentRing.style.strokeDashoffset = offsetStr;
         const ceilRem = Math.ceil(rem);
         if (ceilRem <= 10 && ceilRem > 0) {
           hero.classList.add('clock-urgent-pulse');
-          ring.setAttribute('stroke', '#ff3b5c');
+          if (urgentRing) urgentRing.classList.remove('hidden');
+          if (activeSegments) activeSegments.classList.add('hidden');
           if (wodTimer.lastUrgentSecond !== ceilRem) {
             wodTimer.lastUrgentSecond = ceilRem;
             playTone(ceilRem <= 3 ? 780 : 520, 0.12);
           }
         } else {
           hero.classList.remove('clock-urgent-pulse');
-          ring.setAttribute('stroke', '#ccff00');
+          if (urgentRing) urgentRing.classList.add('hidden');
+          if (activeSegments) activeSegments.classList.remove('hidden');
         }
         if (rem <= 0) {
           playTone(880, 0.45);
@@ -1222,7 +1292,10 @@
         }
       } else {
         hero.textContent = formatClock(elapsedSec);
-        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - Math.min(1, wodTimer.splits.length / FOR_TIME_ROUNDS)));
+        const offsetStr = String(RING_CIRCUMFERENCE * (1 - Math.min(1, wodTimer.splits.length / FOR_TIME_ROUNDS)));
+        ring.style.strokeDashoffset = offsetStr;
+        if (urgentRing) { urgentRing.style.strokeDashoffset = offsetStr; urgentRing.classList.add('hidden'); }
+        if (activeSegments) activeSegments.classList.remove('hidden');
         if (wodTimer.splits.length > 0) {
           const projT = doneSec / wodTimer.splits.length * FOR_TIME_ROUNDS;
           document.getElementById('projection-display').textContent = `Hochrechnung: ${formatClock(projT)}`;
@@ -1404,7 +1477,10 @@
       document.getElementById('hero-clock').textContent = settings.wodMode === 'amrap' ? '20:00' : '00:00';
       document.getElementById('hero-clock').classList.remove('clock-urgent-pulse');
       document.getElementById('timer-progress-ring').style.strokeDashoffset = '0';
-      document.getElementById('timer-progress-ring').setAttribute('stroke', '#ccff00');
+      const urgentRing = document.getElementById('timer-urgent-ring');
+      if (urgentRing) { urgentRing.style.strokeDashoffset = '0'; urgentRing.classList.add('hidden'); }
+      const activeSegments = document.getElementById('timer-active-segments');
+      if (activeSegments) activeSegments.classList.remove('hidden');
       document.getElementById('current-round-display').textContent = '1';
       document.getElementById('current-lap-display').textContent = '00:00';
       document.getElementById('avg-pace-display').textContent = '--';
