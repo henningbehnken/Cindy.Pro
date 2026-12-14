@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.19.0" />
+  <meta name="application-version" content="3.19.3" />
   <title></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -57,13 +57,10 @@
             </defs>
             <!-- 3-Segment 5-10-15 Benchmark Ring -->
             <g transform="rotate(-90 20 20)">
-              <!-- 5 Pull-ups (1/6 Umfang ~ 16.7, mit Lücke) -->
               <circle cx="20" cy="20" r="16" stroke="#ffaa00" stroke-width="2.6" stroke-linecap="round"
                 stroke-dasharray="13 88" stroke-dashoffset="0" />
-              <!-- 10 Push-ups (2/6 Umfang ~ 33.5, mit Lücke) -->
               <circle cx="20" cy="20" r="16" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round"
                 stroke-dasharray="29 72" stroke-dashoffset="-17" />
-              <!-- 15 Squats (3/6 Umfang ~ 50.2, mit Lücke) -->
               <circle cx="20" cy="20" r="16" stroke="#ccff00" stroke-width="2.6" stroke-linecap="round"
                 stroke-dasharray="46 55" stroke-dashoffset="-50" />
             </g>
@@ -75,7 +72,7 @@
         <div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.19.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.19.3</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
           </div>
@@ -313,7 +310,7 @@
 
     <!-- TAB 3: COACH -->
     <section id="tab-coach" class="hidden space-y-4">
-      <!-- 90s EXPRESS-MOBILITY (STATT 3-MIN-TIMER) -->
+      <!-- 90s EXPRESS-MOBILITY -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -751,7 +748,7 @@
     </div>
   </div>
 
-  <!-- RESET / LÖSCHEN BESTÄTIGGS-MODAL -->
+  <!-- RESET / LÖSCHEN BESTÄTIGUNGS-MODAL -->
   <div id="reset-results-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
       <h3 id="reset-results-title" class="text-sm font-black uppercase tracking-wider text-dangerBox">🗑️ Ergebnisse löschen</h3>
@@ -783,9 +780,14 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.19.0';
+    const APP_VERSION = '3.19.3';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.19.3', date: '2026-12-14', title: 'Vollständige Wiederherstellung von Verlauf, Webhook, Meilenstein-Cues & Header-Sync', items: [
+        ['Fix', 'Verlauf & Webhook: Fehlende Funktionen renderHistory(), sendWorkoutToMake() und sendTestWebhook() wiederhergestellt'],
+        ['Fix', 'Timer & Coach: milestoneCue() inkl. Ramp-up-Cue nach Runde 2 ergänzt, damit beim Runden-Split kein Fehler auftritt'],
+        ['Fix', 'Analyse & Header: syncHeaderBadges(), Tie-Breaker-Sortierung im Leaderboard und präziser Fortschrittsbalken für alle 9 Level-Stufen integriert']
+      ]},
       { v: '3.19.0', date: '2026-12-14', title: 'Performance-Coach Upgrade: 90s Express-Mobility, Ramp-up Pacing, PR-Rechner & Bottleneck-Fokus', items: [
         ['Neu', 'Coach: 90s Express-Mobility (3 dynamische Stretch-Cues ohne Pflicht-Timer) ersetzt den 3-Min-Timer für zeitknappe Sessions'],
         ['Neu', 'Coach: Strategie „Ramp-up (Warm-up in R1–2)“ integriert das Aufwärmen direkt in die ersten 2 Runden des 20-Min-WODs + Audio-Cue nach Runde 2'],
@@ -982,6 +984,17 @@
       settings.soundEnabled = !settings.soundEnabled;
       saveSettings();
       if (settings.soundEnabled) playTone(660, 0.12);
+    }
+
+    function milestoneCue(rNum) {
+      const cues = [];
+      if (rNum === 2 && settings.pacingStrategy === 'rampup') {
+        cues.push('Warm-up beendet, jetzt Ziel-Pace');
+      }
+      if (settings.milestoneCoachEnabled && rNum > 0 && rNum % 5 === 0) {
+        cues.push(`${rNum} Runden absolviert, ${rNum * 30} Wiederholungen`);
+      }
+      return cues.length ? `. ${cues.join('. ')}` : '';
     }
 
     /* ---------- Nickname-Wechsel & Ergebnisse löschen ---------- */
@@ -1630,6 +1643,22 @@
       return getLevelDetails().current.badge;
     }
 
+    function syncHeaderBadges() {
+      const verBadge = document.getElementById('app-version-badge');
+      if (verBadge) verBadge.textContent = `v${APP_VERSION}`;
+      const nickBadge = document.getElementById('header-nickname-badge');
+      if (nickBadge) {
+        if (settings.nickname) {
+          nickBadge.textContent = `👤 ${settings.nickname}`;
+          nickBadge.classList.remove('hidden');
+        } else {
+          nickBadge.classList.add('hidden');
+        }
+      }
+      const lvlBadge = document.getElementById('header-level-badge');
+      if (lvlBadge) lvlBadge.textContent = computeLevel();
+    }
+
     function completeWodAndOpenModal(totalSec) {
       clearInterval(wodTimer.intervalId);
       const rounds = wodTimer.splits.length;
@@ -1859,11 +1888,11 @@
       const nick = settings.nickname ? settings.nickname.toUpperCase() : 'DU';
       const userScore = `${maxRounds} Rnd${bestTime ? ` (${formatClock(bestTime)})` : ''}`;
       const board = [
-        { name: 'Games Elite', rounds: 31, score: '31 Rnd' },
-        { name: 'Box Top-Athlet', rounds: 27, score: '27 Rnd' },
-        { name: `${nick} — PR`, rounds: maxRounds, score: userScore, isUser: true },
-        { name: 'Box RX Schnitt', rounds: 18, score: '18 Rnd' }
-      ].sort((a, b) => b.rounds - a.rounds);
+        { name: 'Games Elite', rounds: 31, bestTime: 774, score: '31 Rnd (12:54)' },
+        { name: 'Box Top-Athlet', rounds: 27, bestTime: 888, score: '27 Rnd (14:48)' },
+        { name: `${nick} — PR`, rounds: maxRounds, bestTime: bestTime || Infinity, score: userScore, isUser: true },
+        { name: 'Box RX Schnitt', rounds: 18, bestTime: Infinity, score: '18 Rnd' }
+      ].sort((a, b) => (b.rounds - a.rounds) || (a.bestTime - b.bestTime));
       document.getElementById('box-leaderboard-list').innerHTML = board.map((r, i) => `
         <div class="flex items-center justify-between px-3 py-2 rounded-xl ${r.isUser ? 'bg-volt/15 border border-volt/50 text-volt font-black text-xs' : 'bg-boxBg text-slate-300 text-xs'}">
           <span>#${i + 1} ${escapeHtml(r.name)}</span><span class="font-mono text-xs">${escapeHtml(r.score)}</span>
@@ -1875,9 +1904,12 @@
         const nextText = lvl.next
           ? `Nächstes Level: <strong class="text-cyanBox">${escapeHtml(lvl.next.badge)}</strong> (${escapeHtml(lvl.next.req)})`
           : '<strong class="text-volt">Maximales Elite-Level erreicht!</strong>';
-        const progressPct = lvl.next
-          ? Math.min(100, Math.round((lvl.maxRounds / Math.max(1, lvl.next.minRounds)) * 100))
-          : 100;
+        let progressPct = 100;
+        if (lvl.next) {
+          const baseMin = lvl.current.minRounds || 0;
+          const span = Math.max(1, lvl.next.minRounds - baseMin);
+          progressPct = Math.max(0, Math.min(100, Math.round(((lvl.maxRounds - baseMin) / span) * 100)));
+        }
         roadmapEl.innerHTML = `
           <div class="flex items-center justify-between text-[11px]">
             <span class="font-extrabold text-slate-300">Aktueller Rang: <span class="text-volt">${escapeHtml(lvl.current.badge)}</span></span>
@@ -2614,6 +2646,264 @@
       if (!silent) showToast('Checkliste zurückgesetzt');
     }
 
+    /* ---------- Verlauf & Make.com Webhook ---------- */
+    const BOTTLENECK_LABELS = {
+      pullups: '💪 Pull-ups / Griff',
+      pushups: '🔥 Push-ups / Trizeps',
+      squats:  '🦵 Squats / Beine',
+      cardio:  '🫁 Lunge / Puls'
+    };
+
+    function renderHistory() {
+      const listEl = document.getElementById('history-list');
+      const countBadge = document.getElementById('history-count-badge');
+      const clearBtn = document.getElementById('history-clear-all-btn');
+      if (!listEl) return;
+
+      if (countBadge) countBadge.textContent = `${workouts.length} Session${workouts.length === 1 ? '' : 's'}`;
+      if (clearBtn) clearBtn.classList.toggle('hidden', workouts.length === 0);
+
+      if (!workouts.length) {
+        listEl.innerHTML = `
+          <div class="bg-boxCard border border-slate-800 rounded-3xl p-5 text-center space-y-3">
+            <div class="text-2xl">🏋️</div>
+            <div class="text-xs font-extrabold text-slate-200">Noch keine Workouts gespeichert</div>
+            <p class="text-[11px] text-slate-400">Starte dein erstes Cindy-WOD im Timer-Tab oder lade optional Beispiel-Sessions zum Testen der Analyse.</p>
+            <button onclick="restoreDemoWorkouts()" class="px-3.5 py-2 rounded-xl bg-boxElevated border border-slate-700 text-[11px] font-extrabold text-cyanBox active:scale-95">
+              📊 Demo-Sessions laden
+            </button>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = workouts.map(w => {
+        const sp = Array.isArray(w.splits) ? w.splits : [];
+        const avgPace = sp.length
+          ? `${fmt1(sp.reduce((a, b) => a + b, 0) / sp.length)}s`
+          : (w.rounds > 0 ? `${fmt1(w.totalSeconds / w.rounds)}s` : '--');
+        const rxFlag = isRx(w);
+        const bnLabel = w.bottleneck && BOTTLENECK_LABELS[w.bottleneck] ? BOTTLENECK_LABELS[w.bottleneck] : '';
+        const splitsPreview = sp.length
+          ? sp.map((s, i) => `R${i + 1}: ${s}s`).join(' · ')
+          : 'Keine Runden-Splits hinterlegt';
+
+        return `
+          <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[11px] font-bold text-slate-400">${escapeHtml(w.date)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${rxFlag ? 'bg-volt/15 border border-volt/40 text-volt' : 'bg-amberBox/15 border border-amberBox/40 text-amberBox'}">${escapeHtml(w.variant)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-boxBg border border-slate-800 font-mono text-[10px] font-bold text-slate-300">RPE ${w.rpe}/10</span>
+                </div>
+                <h3 class="text-sm font-black text-white mt-1">${escapeHtml(w.title)}</h3>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="resendWorkoutToMake('${escapeHtml(w.id)}')" title="Per Make.com E-Mail senden" class="px-2.5 py-1.5 rounded-xl bg-boxElevated border border-slate-700 text-[11px] font-extrabold text-cyanBox active:scale-95">
+                  ✉️
+                </button>
+                <button onclick="deleteSingleWorkout('${escapeHtml(w.id)}')" title="Session löschen" class="px-2.5 py-1.5 rounded-xl bg-boxElevated border border-slate-700 text-[11px] font-extrabold text-dangerBox active:scale-95">
+                  🗑️
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-boxBg border border-slate-800/80 rounded-2xl p-2">
+                <div class="font-mono font-black text-sm text-volt">${w.rounds} Rnd</div>
+                <div class="text-[10px] text-slate-400">${w.rounds * 30} Reps</div>
+              </div>
+              <div class="bg-boxBg border border-slate-800/80 rounded-2xl p-2">
+                <div class="font-mono font-black text-sm text-white">${formatClock(w.totalSeconds)}</div>
+                <div class="text-[10px] text-slate-400">Gesamtzeit</div>
+              </div>
+              <div class="bg-boxBg border border-slate-800/80 rounded-2xl p-2">
+                <div class="font-mono font-black text-sm text-cyanBox">Ø ${avgPace}</div>
+                <div class="text-[10px] text-slate-400">Pro Runde</div>
+              </div>
+            </div>
+
+            ${(w.avgHr || bnLabel) ? `
+              <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                ${w.avgHr ? `<span class="px-2.5 py-1 rounded-xl bg-dangerBox/15 border border-dangerBox/40 font-mono font-bold text-dangerBox">❤️ Ø ${w.avgHr} BPM${w.maxHr ? ` · Max ${w.maxHr}` : ''}</span>` : ''}
+                ${bnLabel ? `<span class="px-2.5 py-1 rounded-xl bg-amberBox/15 border border-amberBox/40 font-bold text-amberBox">${escapeHtml(bnLabel)}</span>` : ''}
+              </div>` : ''}
+
+            ${w.notes ? `<p class="text-xs text-slate-300 bg-boxBg border border-slate-800/80 rounded-xl px-3 py-2">${escapeHtml(w.notes)}</p>` : ''}
+
+            ${(w.beforePhoto || w.afterPhoto) ? `
+              <div class="grid grid-cols-2 gap-2">
+                ${w.beforePhoto ? `<div class="bg-boxBg border border-slate-800 rounded-xl p-1.5 text-center"><img src="${w.beforePhoto}" alt="Vorher" class="w-full h-24 object-cover rounded-lg" /><span class="text-[9px] font-bold text-slate-400 uppercase">Vorher</span></div>` : ''}
+                ${w.afterPhoto ? `<div class="bg-boxBg border border-slate-800 rounded-xl p-1.5 text-center"><img src="${w.afterPhoto}" alt="Nachher" class="w-full h-24 object-cover rounded-lg" /><span class="text-[9px] font-bold text-amberBox uppercase">Nachher</span></div>` : ''}
+              </div>` : ''}
+
+            <details class="bg-boxBg border border-slate-800/80 rounded-xl px-3 py-2">
+              <summary class="cursor-pointer text-[11px] font-bold text-slate-400">Runden-Splits anzeigen (${sp.length})</summary>
+              <div class="mt-1.5 font-mono text-[11px] text-slate-300 leading-relaxed">${escapeHtml(splitsPreview)}</div>
+            </details>
+          </div>`;
+      }).join('');
+    }
+
+    function resendWorkoutToMake(id) {
+      const w = workouts.find(x => x.id === id);
+      if (!w) return;
+      sendWorkoutToMake(w, false);
+    }
+
+    function buildWorkoutReportHtml(w, athleteName, avgPaceSec) {
+      const sp = Array.isArray(w.splits) ? w.splits : [];
+      const rHr = Array.isArray(w.roundAvgHr) ? w.roundAvgHr : [];
+      const bnText = w.bottleneck && BOTTLENECK_LABELS[w.bottleneck] ? BOTTLENECK_LABELS[w.bottleneck] : 'Keine Angabe';
+      const splitRows = sp.length
+        ? sp.map((sec, idx) => {
+            const hr = rHr[idx] ? `${rHr[idx]} BPM` : '—';
+            const delta = sec - settings.targetPaceSec;
+            const deltaStr = `${delta > 0 ? '+' : ''}${fmt1(delta)}s`;
+            const color = delta <= 0 ? '#16a34a' : '#dc2626';
+            return `<tr>
+              <td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;">Runde ${idx + 1}</td>
+              <td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;font-weight:bold;">${sec}s</td>
+              <td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;color:${color};">${deltaStr}</td>
+              <td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;">${hr}</td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="4" style="padding:8px 10px;color:#64748b;">Keine einzelnen Runden-Splits gespeichert.</td></tr>`;
+
+      return `
+        <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;background:#0f172a;color:#f8fafc;padding:20px;border-radius:16px;">
+          <div style="border-bottom:1px solid #334155;padding-bottom:12px;margin-bottom:16px;">
+            <div style="font-size:12px;font-weight:bold;color:#ccff00;letter-spacing:1px;">CINDY PRO v${escapeHtml(APP_VERSION)} · WOD REPORT</div>
+            <h2 style="margin:4px 0 2px;font-size:20px;color:#ffffff;">${escapeHtml(w.title)}</h2>
+            <div style="font-size:12px;color:#94a3b8;">Athlet: <strong>${escapeHtml(athleteName)}</strong> · Datum: ${escapeHtml(w.date)} · ${escapeHtml(w.variant)}</div>
+          </div>
+          <table width="100%" cellpadding="0" cellspacing="8" style="border-collapse:separate;margin-bottom:14px;">
+            <tr>
+              <td width="50%" style="background:#1e293b;padding:12px;border-radius:12px;">
+                <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Runden &amp; Reps</div>
+                <div style="font-size:18px;font-weight:bold;color:#ccff00;margin-top:4px;">${w.rounds} Rnd (${w.rounds * 30} Reps)</div>
+              </td>
+              <td width="50%" style="background:#1e293b;padding:12px;border-radius:12px;">
+                <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Gesamtzeit</div>
+                <div style="font-size:18px;font-weight:bold;color:#ffffff;margin-top:4px;">${formatClock(w.totalSeconds)}</div>
+              </td>
+            </tr>
+            <tr>
+              <td width="50%" style="background:#1e293b;padding:12px;border-radius:12px;">
+                <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Ø Runden-Pace</div>
+                <div style="font-size:18px;font-weight:bold;color:#00e5ff;margin-top:4px;">${avgPaceSec ? `${fmt1(avgPaceSec)}s` : '--'}</div>
+              </td>
+              <td width="50%" style="background:#1e293b;padding:12px;border-radius:12px;">
+                <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;">Puls &amp; RPE</div>
+                <div style="font-size:16px;font-weight:bold;color:#ff3b5c;margin-top:4px;">${w.avgHr ? `Ø ${w.avgHr} BPM` : 'Kein Puls'} · RPE ${w.rpe}/10</div>
+              </td>
+            </tr>
+          </table>
+          <div style="background:#1e293b;padding:12px;border-radius:12px;margin-bottom:14px;font-size:13px;line-height:1.5;">
+            <div><strong>Volumen:</strong> ${w.rounds * 5} Pull-ups · ${w.rounds * 10} Push-ups · ${w.rounds * 15} Air Squats</div>
+            <div><strong>Engpass / Fokus:</strong> ${escapeHtml(bnText)}</div>
+            ${w.notes ? `<div><strong>Notizen:</strong> ${escapeHtml(w.notes)}</div>` : ''}
+          </div>
+          <div style="background:#ffffff;color:#0f172a;border-radius:12px;overflow:hidden;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:12px;text-align:left;">
+              <thead>
+                <tr style="background:#e2e8f0;color:#334155;">
+                  <th style="padding:8px 10px;">Runde</th>
+                  <th style="padding:8px 10px;">Zeit</th>
+                  <th style="padding:8px 10px;">vs. Ziel</th>
+                  <th style="padding:8px 10px;">Ø Puls</th>
+                </tr>
+              </thead>
+              <tbody>${splitRows}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    async function sendWorkoutToMake(w, isTest = false) {
+      const url = (settings.webhookUrl || '').trim();
+      if (!url) {
+        showToast('Bitte zuerst Make.com Webhook-URL im Setup eintragen');
+        return false;
+      }
+      const sp = Array.isArray(w.splits) ? w.splits : [];
+      const avgPaceSec = sp.length
+        ? Math.round((sp.reduce((a, b) => a + b, 0) / sp.length) * 10) / 10
+        : (w.rounds > 0 ? Math.round((w.totalSeconds / w.rounds) * 10) / 10 : null);
+      const athleteName = settings.nickname || 'Cindy Athlet';
+      const summaryText = `${w.date} | ${athleteName} | ${w.variant}: ${w.rounds} Runden (${w.rounds * 30} Reps) in ${formatClock(w.totalSeconds)}${avgPaceSec ? `, Ø ${fmt1(avgPaceSec)}s/Rnd` : ''}${w.avgHr ? `, Ø ${w.avgHr} BPM` : ''}`;
+
+      const payload = {
+        app: 'CINDY PRO',
+        version: APP_VERSION,
+        isTest: Boolean(isTest),
+        timestamp: new Date().toISOString(),
+        recipientEmail: (settings.recipientEmail || '').trim(),
+        athlete: athleteName,
+        level: computeLevel(),
+        workout: {
+          id: w.id,
+          date: w.date,
+          title: w.title,
+          mode: modeOf(w),
+          variant: w.variant,
+          rounds: w.rounds,
+          totalSeconds: w.totalSeconds,
+          formattedTime: formatClock(w.totalSeconds),
+          avgPaceSec,
+          reps: {
+            pullups: w.rounds * 5,
+            pushups: w.rounds * 10,
+            squats: w.rounds * 15,
+            total: w.rounds * 30
+          },
+          splits: sp,
+          roundAvgHr: Array.isArray(w.roundAvgHr) ? w.roundAvgHr : [],
+          avgHr: w.avgHr || null,
+          maxHr: w.maxHr || null,
+          rpe: w.rpe || 9,
+          bottleneck: w.bottleneck || null,
+          notes: w.notes || ''
+        },
+        zusammenfassung: summaryText,
+        bericht_html: buildWorkoutReportHtml(w, athleteName, avgPaceSec)
+      };
+
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast(isTest ? '✅ Test-Daten an Make.com gesendet!' : '✉️ Report an Make.com gesendet!');
+        return true;
+      } catch (err) {
+        showToast('⚠️ Webhook-Versand fehlgeschlagen');
+        return false;
+      }
+    }
+
+    function sendTestWebhook() {
+      const sample = workouts[0] || {
+        id: 'test_' + Date.now(),
+        date: localDateStr(),
+        title: 'Cindy — Make.com Test-Session',
+        mode: 'amrap',
+        variant: '20 Min AMRAP (RX)',
+        rounds: 20,
+        totalSeconds: 1200,
+        splits: [56,58,59,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,59,58],
+        roundAvgHr: [],
+        avgHr: 164,
+        maxHr: 179,
+        rpe: 9,
+        bottleneck: 'pushups',
+        notes: 'Test-Payload aus CINDY PRO v' + APP_VERSION
+      };
+      sendWorkoutToMake(sample, true);
+    }
+
     /* ---------- Datenvalidierung ---------- */
     const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
     function sanitizeWorkout(w) {
@@ -2781,13 +3071,8 @@
     }
 
     function updateSettingsUI() {
-      const nickBadge = document.getElementById('header-nickname-badge');
       const nickInput = document.getElementById('athlete-nickname-input');
       if (nickInput && document.activeElement !== nickInput) nickInput.value = settings.nickname || '';
-      if (settings.nickname) {
-        nickBadge.textContent = `👤 ${settings.nickname}`;
-        nickBadge.classList.remove('hidden');
-      } else nickBadge.classList.add('hidden');
 
       const countEl = document.getElementById('setup-workouts-count');
       const resetBtn = document.getElementById('setup-reset-results-btn');
@@ -2813,12 +3098,11 @@
       document.getElementById('hr-coaching-toggle').checked = settings.hrCoachingEnabled !== false;
       document.getElementById('voice-coach-toggle').checked = settings.voiceCoachEnabled;
       document.getElementById('milestone-toggle').checked = settings.milestoneCoachEnabled !== false;
-      document.getElementById('app-version-badge').textContent = `v${APP_VERSION}`;
       document.getElementById('make-autosend-toggle').checked = settings.autoSendEmail;
 
       document.getElementById('sound-icon').textContent = settings.soundEnabled ? '🔊' : '🔇';
       document.getElementById('sound-label').textContent = settings.soundEnabled ? 'AN' : 'AUS';
-      document.getElementById('header-level-badge').textContent = computeLevel();
+      syncHeaderBadges();
     }
 
     function persistWorkouts() {
