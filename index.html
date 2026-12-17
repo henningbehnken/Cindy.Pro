@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.19.3" />
+  <meta name="application-version" content="3.20.0" />
   <title></title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -34,6 +34,23 @@
     .screen-flash-danger { animation: flashDanger .55s ease-out; }
     @keyframes urgentPulse { 0%,100% { transform: scale(1); color: #ff3b5c; } 50% { transform: scale(1.04); color: #fff; } }
     .clock-urgent-pulse { animation: urgentPulse .8s infinite; }
+    @keyframes confettiDrop {
+      0% { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(340px) rotate(540deg) scale(0.7); opacity: 0; }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      border-radius: 3px;
+      animation: confettiDrop linear forwards;
+      pointer-events: none;
+    }
+    @keyframes trophyPop {
+      0% { transform: scale(0.75); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .trophy-pop { animation: trophyPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     input[type="range"] { -webkit-appearance: none; background: #1e293b; height: 8px; border-radius: 999px; }
     input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #ccff00; cursor: pointer; border: 2px solid #090c10; }
   </style>
@@ -55,7 +72,6 @@
                 <stop offset="100%" stop-color="#a8e600" />
               </linearGradient>
             </defs>
-            <!-- 3-Segment 5-10-15 Benchmark Ring -->
             <g transform="rotate(-90 20 20)">
               <circle cx="20" cy="20" r="16" stroke="#ffaa00" stroke-width="2.6" stroke-linecap="round"
                 stroke-dasharray="13 88" stroke-dashoffset="0" />
@@ -64,7 +80,6 @@
               <circle cx="20" cy="20" r="16" stroke="#ccff00" stroke-width="2.6" stroke-linecap="round"
                 stroke-dasharray="46 55" stroke-dashoffset="-50" />
             </g>
-            <!-- Markantes athletisches C -->
             <path d="M24.8 14.3C23.5 13 21.8 12.3 19.8 12.3C15.6 12.3 12.5 15.5 12.5 20C12.5 24.5 15.6 27.7 19.8 27.7C21.8 27.7 23.5 27 24.8 25.7"
               stroke="url(#cindyLogoVolt)" stroke-width="3.6" stroke-linecap="round" />
           </svg>
@@ -72,7 +87,7 @@
         <div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.19.3</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.20.0</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
           </div>
@@ -98,7 +113,7 @@
           <span id="hr-connected-chip" class="hidden px-2 py-0.5 rounded-full bg-dangerBox/20 border border-dangerBox/50 text-[10px] font-extrabold text-dangerBox">❤️ SENSOR AKTIV</span>
         </div>
 
-        <!-- GROSSE LIVE-HERZFREQUENZ-ANZEIGE BEI VERBUNDENEM SENSOR -->
+        <!-- LIVE-HERZFREQUENZ-ANZEIGE -->
         <div id="live-hr-card" class="hidden mb-2.5 rounded-2xl bg-gradient-to-r from-dangerBox/20 via-boxBg to-boxBg border border-dangerBox/50 p-3 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
@@ -134,7 +149,6 @@
                   stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0" class="transition-all duration-300" />
               </mask>
             </defs>
-            <!-- Dezente 5-10-15 Hintergrund-Segmente (Amber 1/6, Cyan 2/6, Volt 3/6) -->
             <g opacity="0.22">
               <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="10.5" stroke-linecap="round"
                 stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
@@ -143,7 +157,6 @@
               <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="10.5" stroke-linecap="round"
                 stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
             </g>
-            <!-- Aktiver 5-10-15 Segment-Fortschrittsring -->
             <g id="timer-active-segments" mask="url(#timer-progress-mask)">
               <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="10.5" stroke-linecap="round"
                 stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
@@ -152,7 +165,6 @@
               <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="10.5" stroke-linecap="round"
                 stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
             </g>
-            <!-- Roter Endspurt-Ring für die letzten 10 Sekunden -->
             <circle id="timer-urgent-ring" cx="110" cy="110" r="98" stroke="#ff3b5c" stroke-width="10.5"
               stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0"
               class="hidden transition-all duration-300" />
@@ -304,13 +316,16 @@
             <button id="ach-filter-locked" onclick="setAchievementFilter('locked')" class="px-2 py-0.5 rounded-lg text-slate-400">Offen</button>
           </div>
         </div>
+
+        <!-- NÄCHSTE ACHIEVEMENTS WEGWEISER -->
+        <div id="dashboard-next-achievements" class="space-y-2"></div>
+
         <div id="achievements-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </section>
 
     <!-- TAB 3: COACH -->
     <section id="tab-coach" class="hidden space-y-4">
-      <!-- 90s EXPRESS-MOBILITY -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -325,7 +340,6 @@
         <div id="mobility-items" class="space-y-1.5"></div>
       </div>
 
-      <!-- SMART PR-PACING-RECHNER -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-black uppercase tracking-wider text-volt">🧠 Coach Pacing-Rechner</h2>
@@ -335,7 +349,6 @@
           </div>
         </div>
 
-        <!-- PR-Quick-Presets -->
         <div id="coach-pr-bar" class="flex items-center justify-between gap-1.5 flex-wrap bg-boxBg border border-slate-800 rounded-2xl px-3 py-2">
           <span id="coach-pr-label" class="text-[11px] font-bold text-slate-300">Dein RX-PR: --</span>
           <div class="flex items-center gap-1.5">
@@ -357,7 +370,6 @@
         </button>
       </div>
 
-      <!-- COACH-FAZIT & MISSION FÜRS NÄCHSTE WOD -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-black uppercase tracking-wider text-cyanBox">📊 Coach-Fazit &amp; Nächste Mission</h2>
@@ -366,7 +378,6 @@
         <div id="coach-debrief" class="space-y-1.5 text-[12px] text-slate-200"></div>
       </div>
 
-      <!-- PACING-PLAN INKL. RAMP-UP & REP-SPLITTING -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h2 class="text-xs font-black uppercase tracking-wider text-volt">🗺️ Pacing- &amp; Rep-Splitting-Plan</h2>
@@ -381,7 +392,6 @@
         <div id="pacing-plan" class="space-y-1.5"></div>
       </div>
 
-      <!-- HERZFREQUENZ-ANALYSE (RUNDEN & WOD-VERLAUF) -->
       <div id="coach-hr-card" class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Analyse (Runden &amp; WODs)</h2>
@@ -428,7 +438,6 @@
         </div>
       </div>
 
-      <!-- PRE-WOD CHECKLISTE -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-black uppercase tracking-wider text-white">✅ Pre-WOD Kurz-Check</h2>
@@ -440,7 +449,6 @@
         <div id="checklist-items" class="space-y-1.5"></div>
       </div>
 
-      <!-- MOVEMENT STANDARDS (EINGEKLAPPT FÜR FOKUS) -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
         <h2 class="text-xs font-black uppercase tracking-wider text-white">📋 Movement Standards &amp; Technik (RX)</h2>
 
@@ -481,7 +489,6 @@
         </details>
       </div>
 
-      <!-- SKALIERUNG -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
         <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">🪜 Skalierungs-Guide</h2>
         <p class="text-[11px] text-slate-400">Wenn RX-Standards nicht sauber über 20 Runden zu halten sind, ist Skalieren besser als No-Reps. Speichere solche Sessions als „Scaled“ – sie zählen dann nicht in deine RX-Bestwerte.</p>
@@ -678,7 +685,7 @@
     </div>
   </nav>
 
-  <!-- SUMMARY MODAL -->
+  <!-- SUMMARY MODAL (MIT AUSREISSER-HIGHLIGHTING & RUNDEN-BESTÄTIGUNG) -->
   <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 overflow-y-auto">
     <div class="w-full max-w-md bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl my-auto">
       <div class="flex items-center justify-between">
@@ -689,6 +696,27 @@
         </div>
         <button onclick="discardPendingWod()" class="w-8 h-8 rounded-full bg-boxBg text-slate-400 hover:text-white font-bold">✕</button>
       </div>
+
+      <!-- AUSREISSER- & UNREALISTISCHE RUNDEN-PRÜFUNG -->
+      <div id="summary-anomaly-box" class="hidden rounded-2xl bg-amberBox/15 border border-amberBox/50 p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-black uppercase tracking-wider text-amberBox">⚠️ Auffällige Rundenzeiten erkannt</span>
+          <span id="summary-anomaly-count" class="font-mono text-[10px] font-extrabold text-amberBox"></span>
+        </div>
+        <p class="text-[11px] text-slate-200 leading-snug">
+          Runden unter <strong>45s</strong> oder extreme Ausreißer wurden markiert. Bestätige per Tipp, falls eine Runde versehentlich übersprungen/doppelt getippt wurde – sie zählt dann nicht für Bestzeiten oder Achievements.
+        </p>
+        <div id="summary-anomaly-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- ALLE RUNDEN-SPLITS SCHNELLANSICHT / KORREKTUR -->
+      <details id="summary-all-splits-details" class="bg-boxCard border border-slate-800 rounded-2xl px-3 py-2">
+        <summary class="cursor-pointer text-[11px] font-extrabold text-slate-300 flex items-center justify-between">
+          <span>⏱️ Alle Rundenzeiten prüfen / korrigieren</span>
+          <span id="summary-splits-pill" class="font-mono text-[10px] text-cyanBox"></span>
+        </summary>
+        <div id="summary-all-splits-chips" class="mt-2 flex flex-wrap gap-1.5"></div>
+      </details>
 
       <div class="grid grid-cols-2 gap-2">
         <div>
@@ -748,6 +776,52 @@
     </div>
   </div>
 
+  <!-- POST-WOD CELEBRATION & ACHIEVEMENT SHARE MODAL -->
+  <div id="celebration-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-end sm:items-center justify-center p-3 overflow-y-auto">
+    <div class="relative w-full max-w-md bg-gradient-to-b from-boxElevated via-boxCard to-boxBg border-2 border-volt/60 rounded-3xl p-4 space-y-3.5 shadow-2xl shadow-volt/20 my-auto overflow-hidden">
+      <div id="celebration-confetti-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+      <div class="relative z-10 text-center space-y-1 pt-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-volt/20 border border-volt/50 text-volt font-black text-[11px] uppercase tracking-wider trophy-pop">
+          🏆 WOD ABGESCHLOSSEN · STARK GEKÄMPFT!
+        </div>
+        <h2 id="celebration-headline" class="font-black text-2xl text-white tracking-tight pt-1">Starke Leistung!</h2>
+        <p id="celebration-subline" class="font-mono text-xs text-cyanBox font-bold">20 Runden · 600 Reps · 18:30</p>
+      </div>
+
+      <!-- STATISTIK-HIGHLIGHTS -->
+      <div id="celebration-stats-row" class="relative z-10 grid grid-cols-3 gap-2 text-center"></div>
+
+      <!-- NEU FREIGESCHALTETE ACHIEVEMENTS -->
+      <div id="celebration-unlocked-section" class="relative z-10 space-y-2">
+        <div class="flex items-center justify-between">
+          <span id="celebration-unlocked-title" class="text-[11px] font-black uppercase tracking-wider text-volt">🎖️ Neu freigeschaltete Achievements</span>
+          <span id="celebration-total-ach-badge" class="font-mono text-[10px] font-bold text-slate-400">0 / 52</span>
+        </div>
+        <div id="celebration-unlocked-list" class="space-y-1.5"></div>
+      </div>
+
+      <!-- WAS DU FÜR DAS NÄCHSTE ACHIEVEMENT TUN MUSST -->
+      <div class="relative z-10 rounded-2xl bg-boxBg/90 border border-cyanBox/35 p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-black uppercase tracking-wider text-cyanBox">🎯 Dein Weg zum nächsten Achievement</span>
+          <span class="text-[10px] font-bold text-slate-400">Nächste Ziele</span>
+        </div>
+        <div id="celebration-next-ach-list" class="space-y-2"></div>
+      </div>
+
+      <!-- TEILEN & WEITER -->
+      <div class="relative z-10 grid grid-cols-2 gap-2 pt-1">
+        <button onclick="shareWodAndAchievements()" class="py-3 px-3 rounded-2xl bg-cyanBox text-boxBg font-black text-xs shadow-lg shadow-cyanBox/25 active:scale-95 flex items-center justify-center gap-1.5">
+          <span>📤</span><span>Erfolge &amp; WOD teilen</span>
+        </button>
+        <button onclick="closeCelebrationModal()" class="py-3 px-3 rounded-2xl bg-volt text-boxBg font-black text-xs shadow-lg shadow-volt/25 active:scale-95">
+          🔥 Weiter zur Analyse
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- RESET / LÖSCHEN BESTÄTIGUNGS-MODAL -->
   <div id="reset-results-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
@@ -780,9 +854,15 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.19.3';
+    const APP_VERSION = '3.20.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.20.0', date: '2026-12-15', title: 'Ausreißer-Runden-Check, Post-WOD-Feier & Achievement-Wegweiser', items: [
+        ['Neu', 'WOD-Abschluss: Unrealistisch kurze Runden (<45s) und starke Ausreißer werden sofort hervorgehoben und können per 1-Tap als versehentlich übersprungen/doppelt getippt bestätigt werden'],
+        ['Fix', 'Bestätigte Fehltipp-Runden werden automatisch aus Rundenanzahl, Best-Splits und Speed-Achievements ausgeschlossen'],
+        ['Neu', 'Post-WOD Celebration: Feierlicher Bildschirm mit Konfetti, Fanfare, neu freigeschalteten Achievements und 1-Klick-Teilen-Funktion'],
+        ['Neu', 'Achievement-Wegweiser: Zeigt nach dem WOD und in der Analyse konkret an, was dir genau für die nächsten Achievements fehlt']
+      ]},
       { v: '3.19.3', date: '2026-12-14', title: 'Vollständige Wiederherstellung von Verlauf, Webhook, Meilenstein-Cues & Header-Sync', items: [
         ['Fix', 'Verlauf & Webhook: Fehlende Funktionen renderHistory(), sendWorkoutToMake() und sendTestWebhook() wiederhergestellt'],
         ['Fix', 'Timer & Coach: milestoneCue() inkl. Ramp-up-Cue nach Runde 2 ergänzt, damit beim Runden-Split kein Fehler auftritt'],
@@ -912,7 +992,7 @@
         variant: s.mode === 'amrap' ? '20 Min AMRAP (RX)' : '20 Runden For Time (RX)',
         rounds: s.splits.length,
         totalSeconds: s.mode === 'amrap' ? 1200 : s.splits.reduce((a, b) => a + b, 0),
-        splits: s.splits, rpe: s.rpe, notes: s.notes
+        splits: s.splits, excludedSplits: [], rpe: s.rpe, notes: s.notes
       }));
     }
 
@@ -922,6 +1002,7 @@
     let currentSelfies = { before: null, after: null };
     let pendingSession = null;
     let pendingImportSessions = null;
+    let lastCelebrationShareText = '';
     let audioCtx = null;
     let wakeLock = null;
 
@@ -939,6 +1020,53 @@
     }
     function modeOf(w) { return w.mode || (/amrap/i.test(w.variant || '') ? 'amrap' : 'fortime'); }
     function isRx(w) { return !/scaled/i.test(w.variant || ''); }
+
+    /* ---------- Gültige Splits (ohne bestätigte Fehltipp-/übersprungene Runden) ---------- */
+    function getValidSplits(w) {
+      const sp = Array.isArray(w.splits) ? w.splits : [];
+      const excl = new Set(Array.isArray(w.excludedSplits) ? w.excludedSplits : []);
+      return sp.filter((_, idx) => !excl.has(idx));
+    }
+
+    function detectSplitAnomalies(splits) {
+      const sp = Array.isArray(splits) ? splits : [];
+      if (!sp.length) return [];
+      const sorted = [...sp].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const median = sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+
+      const flags = [];
+      sp.forEach((sec, idx) => {
+        if (sec < 45) {
+          flags.push({
+            index: idx,
+            roundNum: idx + 1,
+            sec,
+            reason: 'sub45',
+            label: `Unter 45s (${sec}s) — unrealistisch schnell / möglicher Doppeltipp`
+          });
+        } else if (sp.length >= 4 && median >= 45) {
+          if (sec < median * 0.65) {
+            flags.push({
+              index: idx,
+              roundNum: idx + 1,
+              sec,
+              reason: 'outlier_fast',
+              label: `Deutlich schneller als Median (${Math.round(median)}s) — Runden-Sprung?`
+            });
+          } else if (sec > median * 1.65) {
+            flags.push({
+              index: idx,
+              roundNum: idx + 1,
+              sec,
+              reason: 'outlier_slow',
+              label: `Starker Ausreißer (${sec}s vs. Median ${Math.round(median)}s)`
+            });
+          }
+        }
+      });
+      return flags;
+    }
 
     /* ---------- Wake Lock ---------- */
     async function acquireWakeLock() {
@@ -970,6 +1098,13 @@
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(); osc.stop(audioCtx.currentTime + duration);
       } catch (e) {}
+    }
+    function playCelebrationFanfare(hasNewAchievements) {
+      if (!settings.soundEnabled) return;
+      const notes = hasNewAchievements
+        ? [[523.25, 0, 0.14], [659.25, 120, 0.14], [783.99, 240, 0.16], [1046.5, 370, 0.36]]
+        : [[523.25, 0, 0.14], [659.25, 130, 0.14], [783.99, 260, 0.28]];
+      notes.forEach(([f, delay, dur]) => setTimeout(() => playTone(f, dur), delay));
     }
     function speakCoach(text) {
       if (!settings.soundEnabled || !settings.voiceCoachEnabled || !('speechSynthesis' in window)) return;
@@ -1422,7 +1557,7 @@
       }
 
       const labels = splits.map((_, i) => `R${i + 1}`);
-      const colors = splits.map(s => s <= settings.targetPaceSec ? '#ccff00' : '#ff3b5c');
+      const colors = splits.map(s => s < 45 ? '#ffaa00' : (s <= settings.targetPaceSec ? '#ccff00' : '#ff3b5c'));
 
       if (liveSplitsChart) {
         liveSplitsChart.data.labels = labels;
@@ -1603,9 +1738,9 @@
 
     function getTwentyRoundBenchmarkSec(w) {
       if (w.rounds < FOR_TIME_ROUNDS) return null;
-      const sp = Array.isArray(w.splits) ? w.splits : [];
-      if (sp.length >= FOR_TIME_ROUNDS) {
-        const sum20 = sp.slice(0, FOR_TIME_ROUNDS).reduce((a, b) => a + b, 0);
+      const validSp = getValidSplits(w);
+      if (validSp.length >= FOR_TIME_ROUNDS) {
+        const sum20 = validSp.slice(0, FOR_TIME_ROUNDS).reduce((a, b) => a + b, 0);
         if (sum20 > 0) return sum20;
       }
       if (modeOf(w) === 'fortime' && w.rounds === FOR_TIME_ROUNDS && w.totalSeconds > 0) {
@@ -1659,6 +1794,80 @@
       if (lvlBadge) lvlBadge.textContent = computeLevel();
     }
 
+    /* ---------- Summary Modal inkl. Ausreißer-Highlight & 1-Tap-Bestätigung ---------- */
+    function togglePendingRoundExclusion(idx) {
+      if (!pendingSession) return;
+      if (!Array.isArray(pendingSession.excludedSplits)) pendingSession.excludedSplits = [];
+      const pos = pendingSession.excludedSplits.indexOf(idx);
+      if (pos === -1) pendingSession.excludedSplits.push(idx);
+      else pendingSession.excludedSplits.splice(pos, 1);
+      pendingSession.excludedSplits.sort((a, b) => a - b);
+      updateSummaryModalMetricsAndAnomalies();
+    }
+
+    function updateSummaryModalMetricsAndAnomalies() {
+      if (!pendingSession) return;
+      const excl = new Set(pendingSession.excludedSplits || []);
+      const effectiveRounds = Math.max(0, pendingSession.splits.length - excl.size);
+      pendingSession.rounds = effectiveRounds;
+      pendingSession.title = `Cindy — ${effectiveRounds} Runden`;
+
+      document.getElementById('summary-main-metric').textContent = `${effectiveRounds} Runden · ${formatClock(pendingSession.totalSeconds)}`;
+      const hrText = pendingSession.avgHr ? ` · ❤️ Ø ${pendingSession.avgHr} BPM` : '';
+      const exclNote = excl.size > 0 ? ` (${excl.size} Fehltipp-Rnd ausgeschlossen)` : '';
+      document.getElementById('summary-reps-metric').textContent = `${effectiveRounds * 5} Pull-ups · ${effectiveRounds * 10} Push-ups · ${effectiveRounds * 15} Air Squats${hrText}${exclNote}`;
+
+      const anomalies = detectSplitAnomalies(pendingSession.splits);
+      const box = document.getElementById('summary-anomaly-box');
+      const list = document.getElementById('summary-anomaly-list');
+      const countEl = document.getElementById('summary-anomaly-count');
+
+      if (anomalies.length > 0) {
+        box.classList.remove('hidden');
+        countEl.textContent = `${anomalies.length} Auffälligkeit${anomalies.length === 1 ? '' : 'en'}`;
+        list.innerHTML = anomalies.map(a => {
+          const isExcluded = excl.has(a.index);
+          return `
+            <div class="rounded-xl p-2.5 border transition-all ${isExcluded ? 'bg-dangerBox/15 border-dangerBox/50' : 'bg-boxBg border-amberBox/40'} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-black text-white">
+                  <span class="px-1.5 py-0.5 rounded bg-amberBox/20 text-amberBox font-mono mr-1">Runde ${a.roundNum}: ${a.sec}s</span>
+                  <span class="text-[11px] font-semibold text-slate-300">${escapeHtml(a.label)}</span>
+                </div>
+              </div>
+              <button type="button" onclick="togglePendingRoundExclusion(${a.index})"
+                class="w-full py-1.5 px-2.5 rounded-lg text-[11px] font-extrabold transition flex items-center justify-between ${
+                  isExcluded
+                    ? 'bg-dangerBox text-white shadow'
+                    : 'bg-boxElevated border border-amberBox/50 text-amberBox hover:bg-amberBox/20'
+                }">
+                <span>${isExcluded ? '✅ Bestätigt: Versehentlich übersprungen (ignoriert)' : '⚠️ Versehentlich übersprungen / Doppeltipp'}</span>
+                <span class="font-mono text-[10px] underline">${isExcluded ? 'Rückgängig' : 'Ausschließen'}</span>
+              </button>
+            </div>`;
+        }).join('');
+      } else {
+        box.classList.add('hidden');
+      }
+
+      const chipsEl = document.getElementById('summary-all-splits-chips');
+      const pillEl = document.getElementById('summary-splits-pill');
+      if (pillEl) pillEl.textContent = `${effectiveRounds}/${pendingSession.splits.length} gültig`;
+      if (chipsEl) {
+        chipsEl.innerHTML = pendingSession.splits.map((s, idx) => {
+          const isEx = excl.has(idx);
+          const isSub45 = s < 45;
+          let cls = 'bg-boxBg border-slate-700 text-slate-200';
+          if (isEx) cls = 'bg-dangerBox/20 border-dangerBox text-dangerBox line-through opacity-75';
+          else if (isSub45) cls = 'bg-amberBox/20 border-amberBox text-amberBox font-black';
+          return `<button type="button" onclick="togglePendingRoundExclusion(${idx})" title="Antippen zum Ausschließen/Einschließen"
+            class="px-2 py-1 rounded-lg border font-mono text-[10px] ${cls}">
+            R${idx + 1}: ${s}s${isEx ? ' ✕' : (isSub45 ? ' ⚠️' : '')}
+          </button>`;
+        }).join('');
+      }
+    }
+
     function completeWodAndOpenModal(totalSec) {
       clearInterval(wodTimer.intervalId);
       const rounds = wodTimer.splits.length;
@@ -1674,6 +1883,7 @@
         rounds,
         totalSeconds: totalSec,
         splits: [...wodTimer.splits],
+        excludedSplits: [],
         roundAvgHr: hasRoundHr ? [...hrState.roundAvgHr] : [],
         roundMaxHr: hasRoundHr ? [...hrState.roundMaxHr] : [],
         rpe: 9, bottleneck: null, notes: '', avgHr,
@@ -1681,15 +1891,13 @@
         beforePhoto: currentSelfies.before,
         afterPhoto: currentSelfies.after
       };
-      document.getElementById('summary-main-metric').textContent = `${rounds} Runden · ${formatClock(totalSec)}`;
-      const hrText = avgHr ? ` · ❤️ Ø ${avgHr} BPM` : '';
-      document.getElementById('summary-reps-metric').textContent = `${rounds * 5} Pull-ups · ${rounds * 10} Push-ups · ${rounds * 15} Air Squats${hrText}`;
       document.getElementById('summary-level-pill').textContent = computeLevel();
       document.getElementById('summary-variant').value = pendingSession.variant;
       document.getElementById('summary-rpe').value = 9;
       document.getElementById('summary-notes').value = '';
       selectBottleneck(null);
       updateSelfieUI();
+      updateSummaryModalMetricsAndAnomalies();
       document.getElementById('summary-modal').classList.remove('hidden');
       resetTimerToIdle();
     }
@@ -1701,12 +1909,16 @@
 
     function saveCompletedWod(sendMail) {
       if (!pendingSession) return;
+      const beforeSnapshot = computeAchievementSnapshot();
+      const prevUnlockedIds = new Set(beforeSnapshot.badges.filter(b => b.unlocked).map(b => b.id));
+
       pendingSession.variant = document.getElementById('summary-variant').value;
       pendingSession.mode = /amrap/i.test(pendingSession.variant) ? 'amrap' : 'fortime';
       pendingSession.rpe = Math.max(1, Math.min(10, parseInt(document.getElementById('summary-rpe').value, 10) || 9));
       pendingSession.notes = document.getElementById('summary-notes').value.trim();
       pendingSession.beforePhoto = currentSelfies.before;
       pendingSession.afterPhoto = currentSelfies.after;
+
       workouts.unshift(pendingSession);
       sortWorkouts();
       persistWorkouts();
@@ -1718,11 +1930,155 @@
       updateSelfieUI();
       document.getElementById('summary-modal').classList.add('hidden');
       refreshAllViews();
-      showToast('Workout gespeichert!');
+
+      const afterSnapshot = computeAchievementSnapshot();
+      const newlyUnlocked = afterSnapshot.badges.filter(b => b.unlocked && !prevUnlockedIds.has(b.id));
+      openCelebrationModal(copy, newlyUnlocked, afterSnapshot);
+
       if (sendMail && settings.autoSendEmail) sendWorkoutToMake(copy, false);
     }
 
-    /* ---------- Analytics & 52 Achievements ---------- */
+    /* ---------- Post-WOD Celebration & Sharing ---------- */
+    function launchCelebrationConfetti() {
+      const container = document.getElementById('celebration-confetti-layer');
+      if (!container) return;
+      container.innerHTML = '';
+      const colors = ['#ccff00', '#00e5ff', '#ffaa00', '#ff3b5c', '#ffffff'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        const left = Math.round(Math.random() * 96) + 2;
+        const size = 6 + Math.round(Math.random() * 6);
+        const delay = (Math.random() * 0.45).toFixed(2);
+        const duration = (1.5 + Math.random() * 1.1).toFixed(2);
+        piece.style.left = `${left}%`;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${Math.round(size * 0.6)}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${delay}s`;
+        piece.style.animationDuration = `${duration}s`;
+        container.appendChild(piece);
+      }
+    }
+
+    function openCelebrationModal(workout, newlyUnlocked, snapshot) {
+      const modal = document.getElementById('celebration-modal');
+      if (!modal) return;
+
+      const validSp = getValidSplits(workout);
+      const avgPace = validSp.length
+        ? `${fmt1(validSp.reduce((a, b) => a + b, 0) / validSp.length)}s`
+        : (workout.rounds > 0 ? `${fmt1(workout.totalSeconds / workout.rounds)}s` : '--');
+      const levelBadge = computeLevel();
+      const athlete = settings.nickname || 'Athlet';
+
+      document.getElementById('celebration-headline').textContent = newlyUnlocked.length
+        ? `🎉 ${newlyUnlocked.length} neue${newlyUnlocked.length === 1 ? 's' : ''} Achievement${newlyUnlocked.length === 1 ? '' : 's'}!`
+        : `Stark durchgezogen, ${athlete}!`;
+      document.getElementById('celebration-subline').textContent =
+        `${workout.rounds} Runden · ${workout.rounds * 30} Reps · ${formatClock(workout.totalSeconds)} · ${levelBadge}`;
+
+      document.getElementById('celebration-stats-row').innerHTML = `
+        <div class="bg-boxBg border border-slate-800 rounded-2xl p-2">
+          <div class="font-mono font-black text-base text-volt">${workout.rounds} Rnd</div>
+          <div class="text-[10px] text-slate-400">${workout.rounds * 30} Reps</div>
+        </div>
+        <div class="bg-boxBg border border-slate-800 rounded-2xl p-2">
+          <div class="font-mono font-black text-base text-cyanBox">Ø ${avgPace}</div>
+          <div class="text-[10px] text-slate-400">Runden-Pace</div>
+        </div>
+        <div class="bg-boxBg border border-slate-800 rounded-2xl p-2">
+          <div class="font-mono font-black text-base text-amberBox">${workout.avgHr ? `${workout.avgHr} BPM` : levelBadge.split(' ')[1] || 'RX'}</div>
+          <div class="text-[10px] text-slate-400">${workout.avgHr ? 'Ø Herzfrequenz' : 'Aktueller Rang'}</div>
+        </div>`;
+
+      const unlockedTotal = snapshot.badges.filter(b => b.unlocked).length;
+      document.getElementById('celebration-total-ach-badge').textContent = `${unlockedTotal} / ${snapshot.badges.length}`;
+
+      const listEl = document.getElementById('celebration-unlocked-list');
+      const titleEl = document.getElementById('celebration-unlocked-title');
+      if (newlyUnlocked.length > 0) {
+        titleEl.textContent = `🎖️ Neu freigeschaltet (${newlyUnlocked.length})`;
+        listEl.innerHTML = newlyUnlocked.map(b => `
+          <div class="trophy-pop flex items-center gap-3 p-3 rounded-2xl bg-gradient-to-r from-volt/20 via-cyanBox/10 to-boxBg border border-volt/60">
+            <div class="w-10 h-10 rounded-xl bg-volt/20 border border-volt/50 flex items-center justify-center text-xl shrink-0">${b.icon}</div>
+            <div class="min-w-0">
+              <div class="text-xs font-black text-volt">${escapeHtml(b.title)}</div>
+              <div class="text-[11px] text-slate-200 leading-snug">${escapeHtml(b.desc)}</div>
+            </div>
+          </div>`).join('');
+      } else {
+        titleEl.textContent = '💪 Workout-Meilenstein';
+        listEl.innerHTML = `
+          <div class="p-3 rounded-2xl bg-boxBg border border-slate-800 text-xs text-slate-200 flex items-center gap-2.5">
+            <span class="text-xl">🔥</span>
+            <span>+${workout.rounds * 30} Reps auf dein Konto! Dein Gesamtvolumen steht jetzt bei <strong class="text-volt">${snapshot.ctx.totalReps.toLocaleString('de-DE')} Reps</strong> (${unlockedTotal}/${snapshot.badges.length} Achievements frei).</span>
+          </div>`;
+      }
+
+      const nextHints = getNextAchievementHints(snapshot.ctx, snapshot.badges, 3);
+      document.getElementById('celebration-next-ach-list').innerHTML = nextHints.length
+        ? nextHints.map(h => `
+            <div class="bg-boxCard border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-white">${h.badge.icon} ${escapeHtml(h.badge.title)}</span>
+                <span class="font-mono text-[10px] font-black text-cyanBox">${h.pct}%</span>
+              </div>
+              <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full bg-cyanBox transition-all duration-300" style="width: ${h.pct}%"></div>
+              </div>
+              <div class="text-[11px] text-slate-300 font-semibold">👉 ${escapeHtml(h.actionText)}</div>
+            </div>`).join('')
+        : `<div class="text-xs text-volt font-bold">👑 Wahnsinn! Du hast bereits alle offenen Achievements freigeschaltet!</div>`;
+
+      const achShareLine = newlyUnlocked.length
+        ? `🎖️ Neu freigeschaltet: ${newlyUnlocked.map(b => `${b.icon} ${b.title}`).join(', ')}`
+        : `🎖️ Achievements: ${unlockedTotal}/${snapshot.badges.length}`;
+      const nextShareLine = nextHints[0] ? `🎯 Nächstes Ziel: ${nextHints[0].actionText}` : '';
+      lastCelebrationShareText = [
+        `🏋️ CINDY PRO — ${athlete} (${levelBadge})`,
+        `✅ ${workout.rounds} Runden (${workout.rounds * 30} Reps) in ${formatClock(workout.totalSeconds)} · Ø ${avgPace}/Rnd`,
+        achShareLine,
+        nextShareLine
+      ].filter(Boolean).join('\n');
+
+      playCelebrationFanfare(newlyUnlocked.length > 0);
+      launchCelebrationConfetti();
+      modal.classList.remove('hidden');
+    }
+
+    function closeCelebrationModal() {
+      document.getElementById('celebration-modal').classList.add('hidden');
+      switchTab('dashboard');
+    }
+
+    async function shareWodAndAchievements() {
+      if (!lastCelebrationShareText) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'CINDY PRO — WOD & Achievements',
+            text: lastCelebrationShareText
+          });
+          return;
+        } catch (e) {}
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = lastCelebrationShareText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('📋 Erfolge & WOD-Text in Zwischenablage kopiert!');
+      } catch (e) {
+        showToast('Teilen nicht verfügbar');
+      }
+    }
+
+    /* ---------- Analytics, 52 Achievements & Nächste-Ziele-Logik ---------- */
     let progChart = null, splitChart = null;
     let achievementFilter = 'all';
 
@@ -1767,10 +2123,10 @@
         { id: 'a15', icon: '🔁', title: 'Hattrick Sub-20', desc: '3× unter 20:00 Min gefinisht', secret: true, unlocked: sub20Count >= 3 },
         { id: 'a16', icon: '💎', title: 'Sub-18 Serien-Täter', desc: '3× unter 18:00 Min gefinisht', secret: true, unlocked: sub18Count >= 3 },
 
-        { id: 'a17', icon: '🐆', title: 'Sub-55 Cruiser', desc: 'Eine RX-Runde unter 55s', secret: false, unlocked: bestSplit !== null && bestSplit < 55 },
-        { id: 'a18', icon: '🏎️', title: 'Sub-50 Sprint', desc: 'Eine RX-Runde unter 50s', secret: false, unlocked: bestSplit !== null && bestSplit < 50 },
-        { id: 'a19', icon: '⚔️', title: 'Sub-45 Ninja', desc: 'Eine RX-Runde unter 45s', secret: true, unlocked: bestSplit !== null && bestSplit < 45 },
-        { id: 'a20', icon: '🌩️', title: 'Sub-40 Lichtgeschwindigkeit', desc: 'Eine RX-Runde unter 40s', secret: true, unlocked: bestSplit !== null && bestSplit < 40 },
+        { id: 'a17', icon: '🐆', title: 'Sub-55 Cruiser', desc: 'Eine gültige RX-Runde unter 55s', secret: false, unlocked: bestSplit !== null && bestSplit < 55 },
+        { id: 'a18', icon: '🏎️', title: 'Sub-50 Sprint', desc: 'Eine gültige RX-Runde unter 50s', secret: false, unlocked: bestSplit !== null && bestSplit < 50 },
+        { id: 'a19', icon: '⚔️', title: 'Sub-45 Ninja', desc: 'Eine bestätigte RX-Runde unter 45s', secret: true, unlocked: bestSplit !== null && bestSplit < 45 },
+        { id: 'a20', icon: '🌩️', title: 'Sub-40 Lichtgeschwindigkeit', desc: 'Eine bestätigte RX-Runde unter 40s', secret: true, unlocked: bestSplit !== null && bestSplit < 40 },
         { id: 'a21', icon: '🏁', title: 'Perfekter Start', desc: 'Runde 1 unter 48s abgeschlossen', secret: true, unlocked: hasFastStarter },
         { id: 'a22', icon: '🧨', title: 'Letzte-Runde-Zünder', desc: 'Letzte Runde mindestens 4s schneller als Ø', secret: true, unlocked: hasIronFinish },
         { id: 'a23', icon: '🧭', title: 'Negative-Split-Meister', desc: '2. Hälfte im Schnitt schneller als 1. Hälfte (≥10 Rnd)', secret: true, unlocked: hasNegativeSplit },
@@ -1809,7 +2165,7 @@
       ];
     }
 
-    function renderAnalytics() {
+    function computeAchievementSnapshot() {
       const rx = workouts.filter(isRx);
       const ftAsc = rx
         .map(w => ({ ...w, benchSec: getTwentyRoundBenchmarkSec(w) }))
@@ -1817,8 +2173,173 @@
         .sort((a, b) => a.date.localeCompare(b.date));
       const bestTime = ftAsc.length ? Math.min(...ftAsc.map(w => w.benchSec)) : null;
       const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
-      const splitsAll = rx.flatMap(w => (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : (w.splits || []));
+      const splitsAll = rx.flatMap(w => {
+        const sp = getValidSplits(w);
+        return (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : sp;
+      });
       const bestSplit = splitsAll.length ? Math.min(...splitsAll) : null;
+      const totalRounds = workouts.reduce((s, w) => s + w.rounds, 0);
+      const totalReps = totalRounds * 30;
+
+      let hasNegativeSplit = false, hasMetronome = false, hasPhoenix = false;
+      let hasFastStarter = false, hasIronFinish = false, hasNightOwl = false, hasEarlyBird = false;
+      let hasWeekendWarrior = false, hasBackToBack = false;
+      const sortedDates = [...new Set(workouts.map(w => w.date))].sort();
+      for (let i = 1; i < sortedDates.length; i++) {
+        const dPrev = new Date(sortedDates[i - 1] + 'T12:00:00');
+        const dCur = new Date(sortedDates[i] + 'T12:00:00');
+        if (Math.round((dCur - dPrev) / 86400000) === 1) hasBackToBack = true;
+      }
+      workouts.forEach(w => {
+        const sp = getValidSplits(w);
+        if (sp.length >= 10) {
+          const half = Math.floor(sp.length / 2);
+          const fAvg = sp.slice(0, half).reduce((a, b) => a + b, 0) / half;
+          const sAvg = sp.slice(half).reduce((a, b) => a + b, 0) / (sp.length - half);
+          if (sAvg < fAvg) hasNegativeSplit = true;
+          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
+          const std = Math.sqrt(sp.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / sp.length);
+          if (std <= 1.8) hasMetronome = true;
+        }
+        if (sp.length >= 2) {
+          const slowIdx = sp.findIndex(s => s > 75);
+          if (slowIdx !== -1 && sp.slice(slowIdx + 1).some(s => s < 55)) hasPhoenix = true;
+          if (sp[0] < 48) hasFastStarter = true;
+          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
+          if (sp[sp.length - 1] <= avg - 4) hasIronFinish = true;
+        }
+        const day = new Date(w.date + 'T12:00:00').getDay();
+        if (day === 0 || day === 6) hasWeekendWarrior = true;
+        const tsMatch = String(w.id || '').match(/^w_(\d{13})$/);
+        if (tsMatch) {
+          const hr = new Date(Number(tsMatch[1])).getHours();
+          if (hr >= 21 || hr < 4) hasNightOwl = true;
+          if (hr >= 4 && hr < 8) hasEarlyBird = true;
+        }
+      });
+
+      const ctx = {
+        workouts, rx, ftAsc, bestTime, maxRounds, bestSplit, totalReps,
+        totalPullups: totalRounds * 5,
+        totalPushups: totalRounds * 10,
+        totalSquats: totalRounds * 15,
+        totalRounds,
+        sub20Count: ftAsc.filter(w => w.benchSec < 1200).length,
+        sub18Count: ftAsc.filter(w => w.benchSec < 1080).length,
+        sub16Count: ftAsc.filter(w => w.benchSec < 960).length,
+        hrWorkouts: workouts.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30),
+        selfiedWorkouts: workouts.filter(w => w.beforePhoto || w.afterPhoto).length,
+        hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
+        hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack,
+        hasRpe10Survivor: workouts.some(w => w.rpe >= 10),
+        hasHeartOfSteel: workouts.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr >= 170),
+        hasCoolHead: rx.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr > 30 && w.avgHr < 155),
+        maxSingleWorkoutRounds: workouts.some(w => w.rounds === 20),
+        scaledCount: workouts.filter(w => !isRx(w)).length
+      };
+
+      return { ctx, badges: evaluateAchievements(ctx) };
+    }
+
+    function getNextAchievementHints(ctx, badges, limit = 3) {
+      const byId = Object.fromEntries(badges.map(b => [b.id, b]));
+      const candidates = [];
+      const pushIfLocked = (id, pct, actionText) => {
+        const b = byId[id];
+        if (!b || b.unlocked) return;
+        candidates.push({ badge: b, pct: Math.max(5, Math.min(99, Math.round(pct))), actionText });
+      };
+
+      // Workout-Anzahl
+      const wLen = ctx.workouts.length;
+      if (wLen < 1) pushIfLocked('a01', 10, 'Absolviere und speichere dein allererstes Cindy-Workout.');
+      else if (wLen < 3) pushIfLocked('a02', (wLen / 3) * 100, `Noch ${3 - wLen} Workout${3 - wLen === 1 ? '' : 's'} loggen.`);
+      else if (wLen < 5) pushIfLocked('a03', (wLen / 5) * 100, `Noch ${5 - wLen} Workout${5 - wLen === 1 ? '' : 's'} loggen.`);
+      else if (wLen < 10) pushIfLocked('a04', (wLen / 10) * 100, `Noch ${10 - wLen} Workout${10 - wLen === 1 ? '' : 's'} bis zum 10er-Meilenstein.`);
+      else if (wLen < 25) pushIfLocked('a05', (wLen / 25) * 100, `Noch ${25 - wLen} Workouts bis Cindy-Veteran.`);
+      else if (wLen < 50) pushIfLocked('a06', (wLen / 50) * 100, `Noch ${50 - wLen} Workouts bis Legende der Stange.`);
+
+      // Max Runden in einem RX-WOD
+      if (ctx.maxRounds < 20) {
+        const diff = 20 - ctx.maxRounds;
+        pushIfLocked('a07', (ctx.maxRounds / 20) * 100, `Schaffe ${diff} Runde${diff === 1 ? '' : 'n'} mehr in einem RX-WOD (Ziel: 20 Rnd · Ø 60,0s/Rnd).`);
+      } else if (ctx.maxRounds < 21) {
+        pushIfLocked('a08', 95, 'Nur 1 Runde mehr im 20-Min-RX-AMRAP (21 Rnd · Ø 57,1s/Rnd)!');
+      } else if (ctx.maxRounds < 25) {
+        const diff = 25 - ctx.maxRounds;
+        pushIfLocked('a13', (ctx.maxRounds / 25) * 100, `Noch ${diff} Runde${diff === 1 ? '' : 'n'} in einem RX-WOD bis Games-Standard (25 Rnd).`);
+      }
+
+      // 20-Runden Bestzeit
+      if (ctx.bestTime !== null) {
+        if (ctx.bestTime >= 1200) {
+          const diff = ctx.bestTime - 1199;
+          pushIfLocked('a09', Math.max(40, 100 - (diff / 3)), `Beende 20 RX-Runden um ${formatClock(diff)} Min schneller (unter 20:00 Min).`);
+        } else if (ctx.bestTime >= 1140) {
+          const diff = ctx.bestTime - 1139;
+          pushIfLocked('a10', Math.max(50, 100 - diff), `Noch ${formatClock(diff)} Min schneller auf 20 RX-Runden (unter 19:00 Min · Ø 56,9s/Rnd).`);
+        } else if (ctx.bestTime >= 1080) {
+          const diff = ctx.bestTime - 1079;
+          pushIfLocked('a11', Math.max(50, 100 - diff), `Noch ${formatClock(diff)} Min schneller auf 20 RX-Runden (unter 18:00 Min · Ø 53,9s/Rnd).`);
+        } else if (ctx.bestTime >= 1020) {
+          const diff = ctx.bestTime - 1019;
+          pushIfLocked('a12', Math.max(50, 100 - diff), `Noch ${formatClock(diff)} Min schneller auf 20 RX-Runden (unter 17:00 Min · Ø 50,9s/Rnd).`);
+        }
+      }
+
+      // Schnellster Einzel-Split
+      if (ctx.bestSplit !== null) {
+        if (ctx.bestSplit >= 55) {
+          const diff = ctx.bestSplit - 54;
+          pushIfLocked('a17', Math.max(45, 100 - diff * 5), `Drücke eine RX-Runde um ${diff}s auf unter 55s (aktuell: ${ctx.bestSplit}s).`);
+        } else if (ctx.bestSplit >= 50) {
+          const diff = ctx.bestSplit - 49;
+          pushIfLocked('a18', Math.max(50, 100 - diff * 8), `Drücke eine RX-Runde um ${diff}s auf unter 50s (aktuell: ${ctx.bestSplit}s).`);
+        }
+      }
+
+      // Gesamt-Reps & Runden
+      const repMilestones = [
+        ['a25', 1000], ['a26', 2500], ['a27', 5000], ['a28', 10000], ['a29', 25000]
+      ];
+      for (const [id, goal] of repMilestones) {
+        if (ctx.totalReps < goal) {
+          const remReps = goal - ctx.totalReps;
+          const remRounds = Math.ceil(remReps / 30);
+          pushIfLocked(id, (ctx.totalReps / goal) * 100, `Noch ${remReps.toLocaleString('de-DE')} Reps (${remRounds} Runden) bis ${goal.toLocaleString('de-DE')} Gesamt-Reps.`);
+          break;
+        }
+      }
+
+      const roundMilestones = [['a37', 100], ['a38', 250], ['a39', 500]];
+      for (const [id, goal] of roundMilestones) {
+        if (ctx.totalRounds < goal) {
+          const rem = goal - ctx.totalRounds;
+          pushIfLocked(id, (ctx.totalRounds / goal) * 100, `Noch ${rem} Runde${rem === 1 ? '' : 'n'} insgesamt absolvieren (Ziel: ${goal} Runden).`);
+          break;
+        }
+      }
+
+      // Sensor & Selfie
+      if (ctx.hrWorkouts.length === 0) {
+        pushIfLocked('a33', 25, 'Kopple im Setup einen Bluetooth-Brustgurt und zeichne ein WOD mit Puls auf.');
+      } else if (ctx.hrWorkouts.length < 5) {
+        const rem = 5 - ctx.hrWorkouts.length;
+        pushIfLocked('a34', (ctx.hrWorkouts.length / 5) * 100, `Noch ${rem} Workout${rem === 1 ? '' : 's'} mit Herzfrequenz-Sensor aufzeichnen.`);
+      }
+
+      if (ctx.selfiedWorkouts === 0) {
+        pushIfLocked('a42', 25, 'Mache vor & nach dem WOD ein Selfie und speichere es im Abschluss-Dialog.');
+      }
+
+      candidates.sort((a, b) => b.pct - a.pct);
+      return candidates.slice(0, limit);
+    }
+
+    function renderAnalytics() {
+      const snapshot = computeAchievementSnapshot();
+      const { ctx, badges } = snapshot;
+      const { ftAsc, bestTime, maxRounds, bestSplit, totalReps } = ctx;
 
       document.getElementById('pr-best-time').textContent = bestTime ? formatClock(bestTime) : '--';
       document.getElementById('pr-best-time-sub').textContent = bestTime ? `${(bestTime / FOR_TIME_ROUNDS).toFixed(1).replace('.', ',')}s / Rnd` : 'Noch keine 20 Rnd';
@@ -1835,8 +2356,6 @@
       const today = localDateStr();
       const d30 = localDateStr(new Date(Date.now() - 30 * 86400000));
       const mPrefix = today.slice(0, 7);
-      const totalRounds = workouts.reduce((s, w) => s + w.rounds, 0);
-      const totalReps = totalRounds * 30;
       document.getElementById('stat-last-30d').textContent = String(workouts.filter(w => w.date >= d30 && w.date <= today).length);
       document.getElementById('stat-this-month').textContent = String(workouts.filter(w => w.date.startsWith(mPrefix)).length);
       document.getElementById('stat-total-reps').textContent = totalReps.toLocaleString('de-DE');
@@ -1863,9 +2382,9 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) => {
-                  const item = ftAsc[ctx.dataIndex];
-                  return `${formatClock(ctx.parsed.y)} (${item && modeOf(item) === 'amrap' ? '20-Rnd Split' : 'For Time'})`;
+                label: (c) => {
+                  const item = ftAsc[c.dataIndex];
+                  return `${formatClock(c.parsed.y)} (${item && modeOf(item) === 'amrap' ? '20-Rnd Split' : 'For Time'})`;
                 }
               }
             }
@@ -1934,63 +2453,27 @@
           </details>`;
       }
 
-      // 52 Achievements auswerten
-      let hasNegativeSplit = false, hasMetronome = false, hasPhoenix = false;
-      let hasFastStarter = false, hasIronFinish = false, hasNightOwl = false, hasEarlyBird = false;
-      let hasWeekendWarrior = false, hasBackToBack = false;
-      const sortedDates = [...new Set(workouts.map(w => w.date))].sort();
-      for (let i = 1; i < sortedDates.length; i++) {
-        const dPrev = new Date(sortedDates[i - 1] + 'T12:00:00');
-        const dCur = new Date(sortedDates[i] + 'T12:00:00');
-        if (Math.round((dCur - dPrev) / 86400000) === 1) hasBackToBack = true;
+      // Nächste-Achievements-Box in Analyse rendern
+      const nextAchBox = document.getElementById('dashboard-next-achievements');
+      if (nextAchBox) {
+        const nextHints = getNextAchievementHints(ctx, badges, 2);
+        nextAchBox.innerHTML = nextHints.length
+          ? `<div class="rounded-2xl bg-boxBg border border-cyanBox/35 p-3 space-y-2">
+              <div class="text-[10px] font-black uppercase tracking-wider text-cyanBox">🎯 Am nächsten dran — Was du als Nächstes brauchst</div>
+              ${nextHints.map(h => `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-extrabold text-white">${h.badge.icon} ${escapeHtml(h.badge.title)}</span>
+                    <span class="font-mono text-[10px] font-black text-cyanBox">${h.pct}%</span>
+                  </div>
+                  <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-cyanBox" style="width: ${h.pct}%"></div>
+                  </div>
+                  <div class="text-[11px] text-slate-300">↳ ${escapeHtml(h.actionText)}</div>
+                </div>`).join('')}
+            </div>`
+          : '';
       }
-      workouts.forEach(w => {
-        const sp = Array.isArray(w.splits) ? w.splits : [];
-        if (sp.length >= 10) {
-          const half = Math.floor(sp.length / 2);
-          const fAvg = sp.slice(0, half).reduce((a, b) => a + b, 0) / half;
-          const sAvg = sp.slice(half).reduce((a, b) => a + b, 0) / (sp.length - half);
-          if (sAvg < fAvg) hasNegativeSplit = true;
-          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
-          const std = Math.sqrt(sp.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / sp.length);
-          if (std <= 1.8) hasMetronome = true;
-        }
-        if (sp.length >= 2) {
-          const slowIdx = sp.findIndex(s => s > 75);
-          if (slowIdx !== -1 && sp.slice(slowIdx + 1).some(s => s < 55)) hasPhoenix = true;
-          if (sp[0] < 48) hasFastStarter = true;
-          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
-          if (sp[sp.length - 1] <= avg - 4) hasIronFinish = true;
-        }
-        const day = new Date(w.date + 'T12:00:00').getDay();
-        if (day === 0 || day === 6) hasWeekendWarrior = true;
-        const tsMatch = String(w.id || '').match(/^w_(\d{13})$/);
-        if (tsMatch) {
-          const hr = new Date(Number(tsMatch[1])).getHours();
-          if (hr >= 21 || hr < 4) hasNightOwl = true;
-          if (hr >= 4 && hr < 8) hasEarlyBird = true;
-        }
-      });
-
-      const badges = evaluateAchievements({
-        workouts, rx, ftAsc, bestTime, maxRounds, bestSplit, totalReps,
-        totalPullups: totalRounds * 5,
-        totalPushups: totalRounds * 10,
-        totalSquats: totalRounds * 15,
-        totalRounds,
-        sub20Count: ftAsc.filter(w => w.benchSec < 1200).length,
-        sub18Count: ftAsc.filter(w => w.benchSec < 1080).length,
-        sub16Count: ftAsc.filter(w => w.benchSec < 960).length,
-        hrWorkouts: workouts.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30),
-        selfiedWorkouts: workouts.filter(w => w.beforePhoto || w.afterPhoto).length,
-        hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
-        hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack,
-        hasRpe10Survivor: workouts.some(w => w.rpe >= 10),
-        hasHeartOfSteel: workouts.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr >= 170),
-        hasCoolHead: rx.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr > 30 && w.avgHr < 155),
-        maxSingleWorkoutRounds: workouts.some(w => w.rounds === 20),
-        scaledCount: workouts.filter(w => !isRx(w)).length
-      });
 
       const unlockedCount = badges.filter(b => b.unlocked).length;
       const counterEl = document.getElementById('achievements-counter-badge');
@@ -2035,22 +2518,28 @@
         document.getElementById('consistency-score-value').textContent = '--';
         return;
       }
-      const splits = session.splits || [];
+      const rawSplits = session.splits || [];
+      const excl = new Set(Array.isArray(session.excludedSplits) ? session.excludedSplits : []);
+      const validSplits = getValidSplits(session);
       const rHr = Array.isArray(session.roundAvgHr) ? session.roundAvgHr : [];
-      const avg = splits.reduce((a, b) => a + b, 0) / (splits.length || 1);
-      const half = Math.floor(splits.length / 2);
-      const fAvg = splits.slice(0, half).reduce((a, b) => a + b, 0) / (half || 1);
-      const sAvg = splits.slice(half).reduce((a, b) => a + b, 0) / ((splits.length - half) || 1);
+      const avg = validSplits.reduce((a, b) => a + b, 0) / (validSplits.length || 1);
+      const half = Math.floor(validSplits.length / 2);
+      const fAvg = validSplits.slice(0, half).reduce((a, b) => a + b, 0) / (half || 1);
+      const sAvg = validSplits.slice(half).reduce((a, b) => a + b, 0) / ((validSplits.length - half) || 1);
       const drift = (((sAvg - fAvg) / (fAvg || 1)) * 100).toFixed(1);
       document.getElementById('fatigue-index-value').textContent = half ? `${drift > 0 ? '+' : ''}${drift}% (${fAvg.toFixed(1)}s → ${sAvg.toFixed(1)}s)` : '--';
-      const std = Math.sqrt(splits.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / (splits.length || 1));
+      const std = Math.sqrt(validSplits.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / (validSplits.length || 1));
       document.getElementById('consistency-score-value').textContent = `${Math.max(0, Math.min(100, Math.round(100 - std * 4)))}% (±${std.toFixed(1)}s)`;
 
       splitChart = makeChart(document.getElementById('splitBarChart').getContext('2d'), {
         type: 'bar',
         data: {
-          labels: splits.map((_, i) => `R${i + 1}`),
-          datasets: [{ data: splits, backgroundColor: splits.map(s => s <= avg ? '#ccff00' : '#ff3b5c'), borderRadius: 4 }]
+          labels: rawSplits.map((_, i) => excl.has(i) ? `R${i + 1}*` : `R${i + 1}`),
+          datasets: [{
+            data: rawSplits,
+            backgroundColor: rawSplits.map((s, i) => excl.has(i) ? '#475569' : (s <= avg ? '#ccff00' : '#ff3b5c')),
+            borderRadius: 4
+          }]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
@@ -2060,7 +2549,8 @@
               callbacks: {
                 label: (ctx) => {
                   const hr = rHr[ctx.dataIndex];
-                  return `${ctx.parsed.y}s${hr ? ` · ❤️ Ø ${hr} BPM` : ''}`;
+                  const exStr = excl.has(ctx.dataIndex) ? ' [Fehltipp ignoriert]' : '';
+                  return `${ctx.parsed.y}s${hr ? ` · ❤️ Ø ${hr} BPM` : ''}${exStr}`;
                 }
               }
             }
@@ -2232,7 +2722,6 @@
 
       updatePrBarUI();
 
-      // Realitäts-Check gegen eigenen RX-PR
       const pr = getAthleteRxPr();
       const warnEl = document.getElementById('calc-reality-warn');
       if (warnEl) {
@@ -2269,19 +2758,18 @@
       showToast(`Empfohlene Pace (${fmt1(recommendedNextPace)}s) aktiviert!`);
     }
 
-    /* ---------- Coach: Fazit & Herzfrequenz-Auswertung ---------- */
     function renderCoachDebrief() {
       const box = document.getElementById('coach-debrief');
       if (!box) return;
       const dateEl = document.getElementById('debrief-date');
-      const w = workouts.find(x => (x.splits || []).length >= 4);
+      const w = workouts.find(x => getValidSplits(x).length >= 4);
       if (!w) {
-        box.innerHTML = '<p class="text-slate-400">Noch keine Auswertung – absolviere ein WOD mit mindestens 4 Runden-Splits.</p>';
+        box.innerHTML = '<p class="text-slate-400">Noch keine Auswertung – absolviere ein WOD mit mindestens 4 gültigen Runden-Splits.</p>';
         dateEl.textContent = '';
         renderCoachHrAnalysis();
         return;
       }
-      const sp = w.splits, n = sp.length;
+      const sp = getValidSplits(w), n = sp.length;
       const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
       const avg = mean(sp);
       const half = Math.floor(n / 2);
@@ -2302,7 +2790,6 @@
       else if (std <= 4.5) tips.push(['🎯', `Solide Konstanz (±${fmt1(std)}s). Langsamste Runde: R${slow + 1} (${sp[slow]}s).`]);
       else tips.push(['🎯', `Schwankende Splits (±${fmt1(std)}s). Größter Ausreißer: R${slow + 1} mit ${sp[slow]}s – dort liegt dein Zeitgewinn (Push-ups früher splitten, Wechsel straffen).`]);
 
-      // Bottleneck-Muster erkennen
       const bnList = workouts.map(x => x.bottleneck).filter(Boolean);
       const latestBn = w.bottleneck || bnList[0] || null;
       const BN_ADVICE = {
@@ -2316,7 +2803,7 @@
       }
 
       const idx = workouts.indexOf(w);
-      const prev = workouts.slice(idx + 1).find(x => modeOf(x) === modeOf(w) && isRx(x) === isRx(w) && (x.splits || []).length >= 4);
+      const prev = workouts.slice(idx + 1).find(x => modeOf(x) === modeOf(w) && isRx(x) === isRx(w) && getValidSplits(x).length >= 4);
       if (prev) {
         if (modeOf(w) === 'fortime') {
           const d = w.totalSeconds - prev.totalSeconds;
@@ -2354,7 +2841,6 @@
         }
       }
 
-      // Konkrete Mission für das nächste WOD berechnen
       let missionText = '';
       if (drift > 6) {
         recommendedNextPace = Math.round(avg * 10) / 10;
@@ -2442,44 +2928,16 @@
           data: {
             labels,
             datasets: [
-              {
-                label: 'Ø Puls Runde',
-                data: dataVals,
-                backgroundColor: barColors,
-                borderRadius: 4,
-                order: 2
-              },
-              {
-                type: 'line',
-                label: 'Ø Puls WOD',
-                data: avgLine,
-                borderColor: '#ccff00',
-                borderWidth: 2,
-                borderDash: [4, 4],
-                pointRadius: 0,
-                fill: false,
-                order: 1
-              }
+              { label: 'Ø Puls Runde', data: dataVals, backgroundColor: barColors, borderRadius: 4, order: 2 },
+              { type: 'line', label: 'Ø Puls WOD', data: avgLine, borderColor: '#ccff00', borderWidth: 2, borderDash: [4, 4], pointRadius: 0, fill: false, order: 1 }
             ]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} BPM`
-                }
-              }
-            },
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} BPM` } } },
             scales: {
               x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
-              y: {
-                suggestedMin: Math.max(80, Math.min(...validRoundHr) - 10),
-                ticks: { color: '#94a3b8', font: { size: 9 } },
-                grid: { color: '#1e293b' }
-              }
+              y: { suggestedMin: Math.max(80, Math.min(...validRoundHr) - 10), ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: '#1e293b' } }
             }
           }
         });
@@ -2499,37 +2957,13 @@
           data: {
             labels: asc.map(w => w.date.slice(5)),
             datasets: [
-              {
-                label: 'Ø Puls',
-                data: asc.map(w => w.avgHr),
-                borderColor: '#ff3b5c',
-                backgroundColor: 'rgba(255,59,92,0.16)',
-                borderWidth: 2.5,
-                tension: 0.3,
-                fill: true
-              },
-              {
-                label: 'Max Puls',
-                data: asc.map(w => w.maxHr || null),
-                borderColor: '#ffaa00',
-                borderWidth: 1.8,
-                borderDash: [3, 3],
-                tension: 0.3,
-                fill: false
-              }
+              { label: 'Ø Puls', data: asc.map(w => w.avgHr), borderColor: '#ff3b5c', backgroundColor: 'rgba(255,59,92,0.16)', borderWidth: 2.5, tension: 0.3, fill: true },
+              { label: 'Max Puls', data: asc.map(w => w.maxHr || null), borderColor: '#ffaa00', borderWidth: 1.8, borderDash: [3, 3], tension: 0.3, fill: false }
             ]
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} BPM`
-                }
-              }
-            },
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} BPM` } } },
             scales: {
               x: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { display: false } },
               y: { ticks: { color: '#94a3b8', font: { size: 9 } }, grid: { color: '#1e293b' } }
@@ -2678,13 +3112,15 @@
 
       listEl.innerHTML = workouts.map(w => {
         const sp = Array.isArray(w.splits) ? w.splits : [];
-        const avgPace = sp.length
-          ? `${fmt1(sp.reduce((a, b) => a + b, 0) / sp.length)}s`
+        const validSp = getValidSplits(w);
+        const excl = new Set(Array.isArray(w.excludedSplits) ? w.excludedSplits : []);
+        const avgPace = validSp.length
+          ? `${fmt1(validSp.reduce((a, b) => a + b, 0) / validSp.length)}s`
           : (w.rounds > 0 ? `${fmt1(w.totalSeconds / w.rounds)}s` : '--');
         const rxFlag = isRx(w);
         const bnLabel = w.bottleneck && BOTTLENECK_LABELS[w.bottleneck] ? BOTTLENECK_LABELS[w.bottleneck] : '';
         const splitsPreview = sp.length
-          ? sp.map((s, i) => `R${i + 1}: ${s}s`).join(' · ')
+          ? sp.map((s, i) => excl.has(i) ? `R${i + 1}: ${s}s (ignoriert)` : `R${i + 1}: ${s}s`).join(' · ')
           : 'Keine Runden-Splits hinterlegt';
 
         return `
@@ -2695,6 +3131,7 @@
                   <span class="font-mono text-[11px] font-bold text-slate-400">${escapeHtml(w.date)}</span>
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${rxFlag ? 'bg-volt/15 border border-volt/40 text-volt' : 'bg-amberBox/15 border border-amberBox/40 text-amberBox'}">${escapeHtml(w.variant)}</span>
                   <span class="px-2 py-0.5 rounded-md bg-boxBg border border-slate-800 font-mono text-[10px] font-bold text-slate-300">RPE ${w.rpe}/10</span>
+                  ${excl.size > 0 ? `<span class="px-2 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-[10px] font-bold text-amberBox">${excl.size} Fehltipp korrigiert</span>` : ''}
                 </div>
                 <h3 class="text-sm font-black text-white mt-1">${escapeHtml(w.title)}</h3>
               </div>
@@ -2753,14 +3190,15 @@
 
     function buildWorkoutReportHtml(w, athleteName, avgPaceSec) {
       const sp = Array.isArray(w.splits) ? w.splits : [];
+      const excl = new Set(Array.isArray(w.excludedSplits) ? w.excludedSplits : []);
       const rHr = Array.isArray(w.roundAvgHr) ? w.roundAvgHr : [];
       const bnText = w.bottleneck && BOTTLENECK_LABELS[w.bottleneck] ? BOTTLENECK_LABELS[w.bottleneck] : 'Keine Angabe';
       const splitRows = sp.length
         ? sp.map((sec, idx) => {
             const hr = rHr[idx] ? `${rHr[idx]} BPM` : '—';
             const delta = sec - settings.targetPaceSec;
-            const deltaStr = `${delta > 0 ? '+' : ''}${fmt1(delta)}s`;
-            const color = delta <= 0 ? '#16a34a' : '#dc2626';
+            const deltaStr = excl.has(idx) ? 'ignoriert' : `${delta > 0 ? '+' : ''}${fmt1(delta)}s`;
+            const color = excl.has(idx) ? '#64748b' : (delta <= 0 ? '#16a34a' : '#dc2626');
             return `<tr>
               <td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;">Runde ${idx + 1}</td>
               <td style="padding:6px 10px;border-bottom:1px solid #e2e8f0;font-family:monospace;font-weight:bold;">${sec}s</td>
@@ -2827,8 +3265,9 @@
         return false;
       }
       const sp = Array.isArray(w.splits) ? w.splits : [];
-      const avgPaceSec = sp.length
-        ? Math.round((sp.reduce((a, b) => a + b, 0) / sp.length) * 10) / 10
+      const validSp = getValidSplits(w);
+      const avgPaceSec = validSp.length
+        ? Math.round((validSp.reduce((a, b) => a + b, 0) / validSp.length) * 10) / 10
         : (w.rounds > 0 ? Math.round((w.totalSeconds / w.rounds) * 10) / 10 : null);
       const athleteName = settings.nickname || 'Cindy Athlet';
       const summaryText = `${w.date} | ${athleteName} | ${w.variant}: ${w.rounds} Runden (${w.rounds * 30} Reps) in ${formatClock(w.totalSeconds)}${avgPaceSec ? `, Ø ${fmt1(avgPaceSec)}s/Rnd` : ''}${w.avgHr ? `, Ø ${w.avgHr} BPM` : ''}`;
@@ -2858,6 +3297,7 @@
             total: w.rounds * 30
           },
           splits: sp,
+          excludedSplits: Array.isArray(w.excludedSplits) ? w.excludedSplits : [],
           roundAvgHr: Array.isArray(w.roundAvgHr) ? w.roundAvgHr : [],
           avgHr: w.avgHr || null,
           maxHr: w.maxHr || null,
@@ -2894,6 +3334,7 @@
         rounds: 20,
         totalSeconds: 1200,
         splits: [56,58,59,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,59,58],
+        excludedSplits: [],
         roundAvgHr: [],
         avgHr: 164,
         maxHr: 179,
@@ -2913,19 +3354,24 @@
       const str = (v, max) => String(v == null ? '' : v).slice(0, max);
       const photo = p => (typeof p === 'string' && p.length < 1500000 && PHOTO_RE.test(p)) ? p : null;
       const splits = Array.isArray(w.splits) ? w.splits.map(Number).filter(n => Number.isFinite(n) && n > 0 && n < 36000) : [];
+      const excludedSplits = Array.isArray(w.excludedSplits)
+        ? [...new Set(w.excludedSplits.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < splits.length))].sort((a, b) => a - b)
+        : [];
       const variant = str(w.variant, 60) || '20 Min AMRAP (RX)';
       const mode = (w.mode === 'amrap' || w.mode === 'fortime') ? w.mode : (/amrap/i.test(variant) ? 'amrap' : 'fortime');
       const hr = v => (Number.isFinite(Number(v)) && Number(v) > 30 && Number(v) < 260) ? Math.round(Number(v)) : null;
       const roundAvgHr = Array.isArray(w.roundAvgHr) ? w.roundAvgHr.map(hr) : [];
       const roundMaxHr = Array.isArray(w.roundMaxHr) ? w.roundMaxHr.map(hr) : [];
+      const defaultRounds = splits.length ? Math.max(0, splits.length - excludedSplits.length) : 0;
       return {
         id: str(w.id, 64) || ('w_' + Math.random().toString(36).slice(2, 10)),
         date: w.date,
         title: str(w.title, 120) || 'Cindy',
         mode, variant,
-        rounds: Math.max(0, Math.min(200, Math.round(num(w.rounds, splits.length)))),
+        rounds: Math.max(0, Math.min(200, Math.round(num(w.rounds, defaultRounds)))),
         totalSeconds: Math.max(0, Math.min(36000, Math.round(num(w.totalSeconds, splits.reduce((a, b) => a + b, 0))))),
         splits,
+        excludedSplits,
         roundAvgHr,
         roundMaxHr,
         rpe: Math.max(1, Math.min(10, Math.round(num(w.rpe, 9)))),
@@ -3082,77 +3528,103 @@
         resetBtn.classList.toggle('opacity-40', workouts.length === 0);
       }
 
-      const pace = settings.targetPaceSec.toFixed(1).replace('.', ',');
-      document.getElementById('timer-mode-badge').textContent = `${settings.wodMode === 'amrap' ? '20:00 AMRAP' : '20 RND FOR TIME'} · ZIEL ${pace}s`;
-      document.getElementById('setup-target-pace-val').textContent = `${pace}s`;
-
-      const onCls = 'py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs';
-      const offCls = 'py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs';
-      document.getElementById('setup-mode-amrap').className = settings.wodMode === 'amrap' ? onCls : offCls;
-      document.getElementById('setup-mode-fortime').className = settings.wodMode === 'fortime' ? onCls : offCls;
-
-      const setIfIdle = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v; };
-      setIfIdle('max-hr-input', settings.maxHr || 190);
-      setIfIdle('make-webhook-input', settings.webhookUrl || '');
-      setIfIdle('make-email-input', settings.recipientEmail || '');
-      document.getElementById('hr-coaching-toggle').checked = settings.hrCoachingEnabled !== false;
-      document.getElementById('voice-coach-toggle').checked = settings.voiceCoachEnabled;
-      document.getElementById('milestone-toggle').checked = settings.milestoneCoachEnabled !== false;
-      document.getElementById('make-autosend-toggle').checked = settings.autoSendEmail;
-
+      document.getElementById('setup-target-pace-val').textContent = `${settings.targetPaceSec.toFixed(1).replace('.', ',')}s`;
+      document.getElementById('timer-mode-badge').textContent = settings.wodMode === 'amrap'
+        ? `20:00 AMRAP · ZIEL ${settings.targetPaceSec.toFixed(1).replace('.', ',')}s`
+        : `20 RND FOR TIME · ZIEL ${settings.targetPaceSec.toFixed(1).replace('.', ',')}s`;
+      const on = 'py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs';
+      const off = 'py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs';
+      document.getElementById('setup-mode-amrap').className = settings.wodMode === 'amrap' ? on : off;
+      document.getElementById('setup-mode-fortime').className = settings.wodMode === 'fortime' ? on : off;
       document.getElementById('sound-icon').textContent = settings.soundEnabled ? '🔊' : '🔇';
       document.getElementById('sound-label').textContent = settings.soundEnabled ? 'AN' : 'AUS';
+      document.getElementById('voice-coach-toggle').checked = settings.voiceCoachEnabled;
+      document.getElementById('milestone-toggle').checked = settings.milestoneCoachEnabled;
+      document.getElementById('max-hr-input').value = settings.maxHr;
+      document.getElementById('hr-coaching-toggle').checked = settings.hrCoachingEnabled;
+      document.getElementById('make-webhook-input').value = settings.webhookUrl;
+      document.getElementById('make-email-input').value = settings.recipientEmail;
+      document.getElementById('make-autosend-toggle').checked = settings.autoSendEmail;
+
+      const planSel = document.getElementById('plan-strategy');
+      if (planSel && settings.pacingStrategy) planSel.value = settings.pacingStrategy;
+
       syncHeaderBadges();
     }
 
     function persistWorkouts() {
-      try { localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts)); }
-      catch (e) { showToast('Speicherlimit erreicht'); }
+      try { localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts)); } catch (e) {}
     }
 
-    function refreshAllViews() { renderAnalytics(); renderHistory(); renderCoachDebrief(); renderVersionInfo(); updateSettingsUI(); }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast-banner');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(t._t);
-      t._t = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
+    function loadData() {
       loadMeta();
-      try {
-        const s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
-        if (s) {
-          settings = { ...DEFAULT_SETTINGS, ...s };
-          if (!settings.webhookUrl) settings.webhookUrl = DEFAULT_SETTINGS.webhookUrl;
-          if (!settings.recipientEmail) settings.recipientEmail = DEFAULT_SETTINGS.recipientEmail;
-        }
-      } catch (e) {}
-      lastConfirmedNickname = settings.nickname || '';
-
-      let stored = null;
-      try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY_WORKOUTS)); } catch (e) {}
-      const hasStoredKey = stored !== null && Array.isArray(stored);
-      const hadData = hasStoredKey && stored.length > 0;
-      workouts = hadData ? stored.map(sanitizeWorkout).filter(Boolean) : [];
-      if (!workouts.length && !hasStoredKey && !appMeta.clearedByUser) {
+      const rawW = localStorage.getItem(STORAGE_KEY_WORKOUTS);
+      const rawS = localStorage.getItem(STORAGE_KEY_SETTINGS);
+      let hadData = false;
+      if (rawW !== null) {
+        hadData = true;
+        try {
+          const parsed = JSON.parse(rawW);
+          workouts = Array.isArray(parsed) ? parsed.map(sanitizeWorkout).filter(Boolean) : [];
+        } catch (e) { workouts = []; }
+      } else if (!appMeta.clearedByUser) {
         workouts = buildSeedWorkouts();
+        persistWorkouts();
+      } else {
+        workouts = [];
       }
+      if (rawS) {
+        try {
+          const s = JSON.parse(rawS);
+          const pick = (k, def) => (typeof s[k] === typeof def ? s[k] : def);
+          settings = {
+            nickname: pick('nickname', DEFAULT_SETTINGS.nickname).slice(0, 24),
+            wodMode: (s.wodMode === 'amrap' || s.wodMode === 'fortime') ? s.wodMode : 'amrap',
+            targetPaceSec: Math.max(30, Math.min(120, pick('targetPaceSec', 55))),
+            pacingStrategy: ['rampup', 'even', 'negative', 'push'].includes(s.pacingStrategy) ? s.pacingStrategy : 'rampup',
+            maxHr: Math.max(140, Math.min(220, pick('maxHr', 190))),
+            hrCoachingEnabled: pick('hrCoachingEnabled', true),
+            soundEnabled: pick('soundEnabled', true),
+            voiceCoachEnabled: pick('voiceCoachEnabled', true),
+            milestoneCoachEnabled: pick('milestoneCoachEnabled', true),
+            webhookUrl: pick('webhookUrl', DEFAULT_SETTINGS.webhookUrl).slice(0, 300),
+            recipientEmail: pick('recipientEmail', DEFAULT_SETTINGS.recipientEmail).slice(0, 120),
+            autoSendEmail: pick('autoSendEmail', true)
+          };
+        } catch (e) {}
+      }
+      lastConfirmedNickname = settings.nickname || '';
       sortWorkouts();
-      initVersioning(hadData);
       loadChecklist();
-      renderChecklist();
       loadMobilityChecklist();
+      initVersioning(hadData);
+    }
+
+    function refreshAllViews() {
+      updateSettingsUI();
+      renderAnalytics();
+      renderHistory();
       renderMobilityChecklist();
-      const stratEl = document.getElementById('plan-strategy');
-      if (stratEl && settings.pacingStrategy) stratEl.value = settings.pacingStrategy;
+      renderChecklist();
       calibrateSliderToPr();
-      refreshAllViews();
+      renderCoachDebrief();
       updateCoachCalculator();
-      resetTimerToIdle();
-    });
+      renderVersionInfo();
+      syncHeaderBadges();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    loadData();
+    resetTimerToIdle();
+    refreshAllViews();
   </script>
 </body>
 </html>
