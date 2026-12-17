@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.22.0" />
-  <title>CINDY PRO v3.22.0</title>
+  <meta name="application-version" content="3.23.0" />
+  <title>CINDY PRO v3.23.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -99,7 +99,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.22.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.23.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Day-Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -321,7 +321,7 @@
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-black uppercase tracking-wider text-white">⚡ Runden-Splits &amp; Pacing</h2>
-          <select id="split-session-select" onchange="renderSplitChart()" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none"></select>
+          <select id="split-session-select" onchange="renderSplitChart(); renderAnalyseHrCharts();" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none"></select>
         </div>
         <div class="h-44"><canvas id="splitBarChart"></canvas></div>
         <div class="grid grid-cols-2 gap-2 pt-1">
@@ -332,6 +332,36 @@
           <div class="bg-boxBg rounded-xl p-2.5 border border-slate-800/80">
             <div class="text-[10px] text-slate-400 font-bold">Pacing-Konstanz</div>
             <div id="consistency-score-value" class="font-mono font-black text-sm text-cyanBox mt-0.5">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="analyse-hr-card" class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Entwicklung</h2>
+          <span id="analyse-hr-meta" class="font-mono text-[10px] font-bold text-slate-400">0 Puls-WODs</span>
+        </div>
+        <div id="analyse-hr-empty" class="bg-boxBg border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-400">
+          Noch keine Herzfrequenz-Daten gespeichert. Kopple im Setup deinen Brustgurt – nach dem WOD siehst du hier den Puls-Verlauf pro Runde und über alle WODs.
+        </div>
+        <div id="analyse-hr-content" class="hidden space-y-3">
+          <div id="analyse-hr-round-wrap" class="hidden space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
+              <span>Ø Herzfrequenz pro Runde</span>
+              <span id="analyse-hr-round-sub" class="font-mono text-dangerBox text-right"></span>
+            </div>
+            <div class="h-44 bg-boxBg border border-slate-800 rounded-2xl p-2">
+              <canvas id="analyseHrRoundChart"></canvas>
+            </div>
+          </div>
+          <div id="analyse-hr-wod-wrap" class="hidden space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
+              <span>Entwicklung über WODs (Ø &amp; Max BPM)</span>
+              <span id="analyse-hr-wod-sub" class="font-mono text-cyanBox text-right"></span>
+            </div>
+            <div class="h-44 bg-boxBg border border-slate-800 rounded-2xl p-2">
+              <canvas id="analyseHrWodChart"></canvas>
+            </div>
           </div>
         </div>
       </div>
@@ -456,13 +486,13 @@
 
       <div id="coach-hr-card" class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Analyse (Runden &amp; WODs)</h2>
+          <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Zusammenfassung</h2>
           <span id="coach-hr-meta" class="font-mono text-[10px] font-bold text-slate-400">--</span>
         </div>
         <div id="coach-hr-empty" class="bg-boxBg border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-400">
-          Noch keine Herzfrequenz-Daten gespeichert. Kopple im Setup deinen Brustgurt – nach dem WOD wertet der Coach deinen Durchschnittspuls pro Runde und über deine WODs aus.
+          Noch keine Herzfrequenz-Daten gespeichert. Kopple im Setup deinen Brustgurt – nach dem WOD zeigt der Coach hier deine Zusammenfassung.
         </div>
-        <div id="coach-hr-content" class="hidden space-y-3">
+        <div id="coach-hr-content" class="hidden space-y-2.5">
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="bg-boxBg rounded-2xl p-2 border border-slate-800/80">
               <div id="coach-hr-avg-val" class="font-mono font-black text-base text-dangerBox">--</div>
@@ -474,29 +504,12 @@
             </div>
             <div class="bg-boxBg rounded-2xl p-2 border border-slate-800/80">
               <div id="coach-hr-drift-val" class="font-mono font-black text-base text-cyanBox">--</div>
-              <div class="text-[10px] text-slate-400">Puls-Drift</div>
+              <div class="text-[10px] text-slate-400">% Max</div>
             </div>
           </div>
-
-          <div id="coach-hr-round-chart-wrap" class="hidden space-y-1">
-            <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
-              <span>Ø Herzfrequenz pro Runde (letztes Puls-WOD)</span>
-              <span id="coach-hr-round-sub" class="font-mono text-dangerBox"></span>
-            </div>
-            <div class="h-40 bg-boxBg border border-slate-800 rounded-2xl p-2">
-              <canvas id="coachHrRoundChart"></canvas>
-            </div>
-          </div>
-
-          <div id="coach-hr-wod-chart-wrap" class="hidden space-y-1">
-            <div class="flex items-center justify-between text-[10px] text-slate-400 font-bold">
-              <span>Ø Herzfrequenz über WODs</span>
-              <span id="coach-hr-wod-sub" class="font-mono text-cyanBox"></span>
-            </div>
-            <div class="h-36 bg-boxBg border border-slate-800 rounded-2xl p-2">
-              <canvas id="coachHrWodChart"></canvas>
-            </div>
-          </div>
+          <button onclick="switchTab('dashboard')" class="w-full py-2 rounded-xl bg-dangerBox/10 border border-dangerBox/35 text-dangerBox font-extrabold text-[11px] hover:bg-dangerBox/20 active:scale-95">
+            📈 Puls-Verlauf &amp; Entwicklung in Analyse ansehen
+          </button>
         </div>
       </div>
 
@@ -741,7 +754,7 @@
 
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">💾 Backup &amp; Wiederherstellung</h2>
-        <p class="text-[11px] text-slate-400">Exportiert Workouts (inkl. Fotos) und Einstellungen als JSON-Datei. Webhook-URL und E-Mail werden bewusst nicht exportiert. Beim Import werden nur neue Sessions hinzugefügt, nichts wird überschrieben.</p>
+        <p class="text-[11px] text-slate-400">Exportiert Workouts (inkl. Splits, Puls &amp; Fotos), Freunde-Leaderboard und Einstellungen (inkl. Profilbild &amp; Design) als JSON-Datei. Webhook-URL und E-Mail werden bewusst nicht exportiert. Beim Import werden nur neue Sessions und fehlende/bessere Freunde-PRs ergänzt.</p>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="exportBackup()" class="py-2.5 rounded-xl bg-amberBox/15 border border-amberBox/40 text-amberBox font-extrabold text-xs hover:bg-amberBox/25 active:scale-95">⬇️ Backup exportieren</button>
           <label class="py-2.5 rounded-xl bg-boxElevated border border-slate-700 text-slate-200 font-extrabold text-xs text-center cursor-pointer active:scale-95">
@@ -883,9 +896,14 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.22.0';
+    const APP_VERSION = '3.23.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.23.0', date: '2026-12-17', title: 'Herzfrequenz-Entwicklung im Analyse-Tab & vollständiges Backup', items: [
+        ['Neu', 'Analyse: Herzfrequenz-Verlauf (Ø Puls pro Runde & Entwicklung über alle WODs inkl. Max-Puls) als interaktive Diagramme'],
+        ['Änderung', 'Coach: Schlanke Herzfrequenz-Zusammenfassung (Ø Puls, Spitze, % Max) mit Direktlink zum Verlauf in Analyse'],
+        ['Fix', 'Backup: Export & Import enthalten jetzt auch Freunde-Leaderboard (friendPrs) sowie sichere Einstellungen (Design, Nickname, Profilbild, Ziel-Pace, MaxHF etc.) – Webhook-URL & E-Mail bleiben weiterhin ausgeschlossen']
+      ]},
       { v: '3.22.0', date: '2026-12-17', title: 'Hell-/Dunkel-Design, Profilbild, 68 Achievements, Day-Streaks & Leaderboard-Tabs', items: [
         ['Neu', 'BL-01: Hell-/Dunkel-Design umschaltbar im Setup und per Schnell-Button im Header (inkl. Diagramm-Anpassung & lokaler Speicherung)'],
         ['Neu', 'BL-02: Profilbild-Upload im Athleten-Profil (automatisch quadratisch auf 160×160 px JPEG komprimiert) für Header & Leaderboard inkl. Initialen-Fallback'],
@@ -956,7 +974,7 @@
     let lastConfirmedNickname = '';
     let currentSelfies = { before: null, after: null };
     let pendingSession = null;
-    let pendingImportSessions = null;
+    let pendingImportPayload = null;
     let audioCtx = null;
     let wakeLock = null;
     let leaderboardTab = 'alltime';
@@ -1826,7 +1844,7 @@
     }
 
     /* ---------- Analytics & BL-03: 68 Achievements ---------- */
-    let progChart = null, splitChart = null;
+    let progChart = null, splitChart = null, analyseHrRoundChart = null, analyseHrWodChart = null;
     let achievementFilter = 'all';
     function setAchievementFilter(mode) {
       achievementFilter = mode;
@@ -1976,6 +1994,7 @@
       sel.innerHTML = workouts.length ? workouts.map((w, i) => `<option value="${i}">${escapeHtml(w.date)} (${w.rounds} Rnd)</option>`).join('') : `<option value="">Keine Sessions</option>`;
       if (prev && workouts[parseInt(prev, 10)]) sel.value = prev;
       renderSplitChart();
+      renderAnalyseHrCharts();
 
       // BL-05 & BL-02: Leaderboard (Alltime | Weekly | Streak) + Avatar
       const nick = settings.nickname ? settings.nickname.toUpperCase() : 'DU';
@@ -2147,6 +2166,131 @@
           }
         }
       });
+    }
+
+
+    function renderAnalyseHrCharts() {
+      if (analyseHrRoundChart) { analyseHrRoundChart.destroy(); analyseHrRoundChart = null; }
+      if (analyseHrWodChart) { analyseHrWodChart.destroy(); analyseHrWodChart = null; }
+      const emptyEl = document.getElementById('analyse-hr-empty');
+      const contentEl = document.getElementById('analyse-hr-content');
+      const metaEl = document.getElementById('analyse-hr-meta');
+      const roundWrap = document.getElementById('analyse-hr-round-wrap');
+      const roundSub = document.getElementById('analyse-hr-round-sub');
+      const wodWrap = document.getElementById('analyse-hr-wod-wrap');
+      const wodSub = document.getElementById('analyse-hr-wod-sub');
+      if (!emptyEl || !contentEl || !metaEl) return;
+
+      const hrWorkouts = workouts.filter(w =>
+        (Number.isFinite(w.avgHr) && w.avgHr > 30) ||
+        (Array.isArray(w.roundAvgHr) && w.roundAvgHr.some(v => Number.isFinite(v) && v > 30))
+      );
+      if (!hrWorkouts.length) {
+        metaEl.textContent = '0 Puls-WODs';
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+      metaEl.textContent = `${hrWorkouts.length} Puls-WOD${hrWorkouts.length === 1 ? '' : 's'}`;
+      const cc = getChartColors();
+
+      // Round-by-round HR chart (use selected session if it has round HR, else latest session with round HR)
+      const selIdx = parseInt((document.getElementById('split-session-select') || {}).value, 10) || 0;
+      const selected = workouts[selIdx];
+      const hasRoundHr = w => w && Array.isArray(w.roundAvgHr) && w.roundAvgHr.some(v => Number.isFinite(v) && v > 30);
+      const roundTarget = hasRoundHr(selected) ? selected : workouts.find(hasRoundHr);
+
+      if (roundTarget && roundWrap) {
+        roundWrap.classList.remove('hidden');
+        const vals = roundTarget.roundAvgHr;
+        const valid = vals.filter(v => Number.isFinite(v) && v > 30);
+        const avgR = Math.round(valid.reduce((a, b) => a + b, 0) / valid.length);
+        roundSub.textContent = `${roundTarget.date} · Ø ${avgR} BPM`;
+        analyseHrRoundChart = makeChart(document.getElementById('analyseHrRoundChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: vals.map((_, i) => `R${i + 1}`),
+            datasets: [{
+              label: 'Ø BPM',
+              data: vals.map(v => (Number.isFinite(v) && v > 30) ? v : null),
+              borderColor: '#ff3b5c',
+              backgroundColor: 'rgba(255,59,92,0.14)',
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointBackgroundColor: '#ff3b5c',
+              spanGaps: true,
+              tension: 0.25,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: cc.tick, font: { size: 9 } }, grid: { display: false } },
+              y: { ticks: { color: cc.tick, font: { size: 10 }, callback: v => `${v}` }, grid: { color: cc.grid } }
+            }
+          }
+        });
+      } else if (roundWrap) {
+        roundWrap.classList.add('hidden');
+      }
+
+      // Over-WODs HR development chart (chronological)
+      const wodAsc = hrWorkouts
+        .filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30)
+        .slice()
+        .sort((a, b) => a.date.localeCompare(b.date));
+      if (wodAsc.length && wodWrap) {
+        wodWrap.classList.remove('hidden');
+        const hasAnyMax = wodAsc.some(w => Number.isFinite(w.maxHr) && w.maxHr > 30);
+        const latestAvg = wodAsc[wodAsc.length - 1].avgHr;
+        wodSub.textContent = wodAsc.length >= 2
+          ? `${wodAsc[0].avgHr} → ${latestAvg} BPM`
+          : `Ø ${latestAvg} BPM`;
+        const datasets = [{
+          label: 'Ø BPM',
+          data: wodAsc.map(w => w.avgHr),
+          borderColor: '#ff3b5c',
+          backgroundColor: 'rgba(255,59,92,0.12)',
+          borderWidth: 2.5,
+          pointRadius: 4,
+          pointBackgroundColor: '#ff3b5c',
+          tension: 0.25,
+          fill: true
+        }];
+        if (hasAnyMax) {
+          datasets.push({
+            label: 'Max BPM',
+            data: wodAsc.map(w => (Number.isFinite(w.maxHr) && w.maxHr > 30) ? w.maxHr : null),
+            borderColor: '#ffaa00',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            borderDash: [4, 4],
+            pointRadius: 3,
+            pointBackgroundColor: '#ffaa00',
+            spanGaps: true,
+            tension: 0.25
+          });
+        }
+        analyseHrWodChart = makeChart(document.getElementById('analyseHrWodChart').getContext('2d'), {
+          type: 'line',
+          data: { labels: wodAsc.map(w => w.date.slice(5)), datasets },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: hasAnyMax, labels: { color: cc.tick, font: { size: 10 }, boxWidth: 12 } } },
+            scales: {
+              x: { ticks: { color: cc.tick, font: { size: 10 } }, grid: { color: cc.grid } },
+              y: { ticks: { color: cc.tick, font: { size: 10 }, callback: v => `${v}` }, grid: { color: cc.grid } }
+            }
+          }
+        });
+      } else if (wodWrap) {
+        wodWrap.classList.add('hidden');
+      }
     }
 
     /* ---------- Coach ---------- */
@@ -2438,13 +2582,55 @@
       };
     }
     function sortWorkouts() { workouts.sort((a, b) => b.date.localeCompare(a.date)); }
+    function sanitizeImportedSettings(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const out = {};
+      if (raw.theme === 'light' || raw.theme === 'dark') out.theme = raw.theme;
+      if (typeof raw.nickname === 'string') out.nickname = raw.nickname.trim().slice(0, 24);
+      if (raw.avatarDataUrl === null) out.avatarDataUrl = null;
+      else if (typeof raw.avatarDataUrl === 'string' && raw.avatarDataUrl.length < 250000 && PHOTO_RE.test(raw.avatarDataUrl)) out.avatarDataUrl = raw.avatarDataUrl;
+      if (raw.wodMode === 'amrap' || raw.wodMode === 'fortime') out.wodMode = raw.wodMode;
+      if (Number.isFinite(Number(raw.targetPaceSec))) out.targetPaceSec = Math.max(30, Math.min(120, Math.round(Number(raw.targetPaceSec) * 10) / 10));
+      if (['rampup', 'even', 'negative', 'push'].includes(raw.pacingStrategy)) out.pacingStrategy = raw.pacingStrategy;
+      if (Number.isFinite(Number(raw.maxHr))) out.maxHr = Math.max(140, Math.min(220, Math.round(Number(raw.maxHr))));
+      ['hrCoachingEnabled', 'soundEnabled', 'voiceCoachEnabled', 'milestoneCoachEnabled', 'autoSendEmail'].forEach(k => {
+        if (typeof raw[k] === 'boolean') out[k] = raw[k];
+      });
+      return Object.keys(out).length ? out : null;
+    }
+    function sanitizeFriendEntry(f) {
+      if (!f || typeof f !== 'object' || typeof f.name !== 'string') return null;
+      const name = f.name.trim().slice(0, 24);
+      if (!name || !Number.isFinite(Number(f.rounds))) return null;
+      return {
+        id: (typeof f.id === 'string' && f.id.trim()) ? f.id.trim().slice(0, 48) : ('f_' + name.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '_')),
+        name,
+        rounds: Math.max(0, Math.min(200, Math.round(Number(f.rounds)))),
+        bestTime: (f.bestTime != null && Number(f.bestTime) > 0) ? Math.round(Number(f.bestTime)) : null,
+        weeklyRounds: Math.max(0, Math.round(Number(f.weeklyRounds) || 0)),
+        streak: Math.max(0, Math.round(Number(f.streak) || 0)),
+        bestStreak: Math.max(0, Math.round(Number(f.bestStreak) || 0)),
+        date: (typeof f.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.date)) ? f.date : localDateStr()
+      };
+    }
     function exportBackup() {
       const { webhookUrl, recipientEmail, ...safeSettings } = settings;
-      const url = URL.createObjectURL(new Blob([JSON.stringify({ app: 'cindy-pro', version: APP_VERSION, schema: SCHEMA_VERSION, exportedAt: new Date().toISOString(), settings: safeSettings, workouts })], { type: 'application/json' }));
+      const payload = {
+        app: 'cindy-pro',
+        version: APP_VERSION,
+        schema: SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        settings: safeSettings,
+        workouts,
+        friendPrs,
+        checklistState,
+        mobilityState
+      };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
       const a = document.createElement('a'); a.href = url; a.download = `cindy-pro-backup-${localDateStr()}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast('💾 Backup exportiert');
+      showToast('💾 Vollständiges Backup exportiert');
     }
     function importBackup(event) {
       const file = event.target.files && event.target.files[0]; event.target.value = '';
@@ -2455,23 +2641,61 @@
           const data = JSON.parse(reader.result);
           if (!data || data.app !== 'cindy-pro' || !Array.isArray(data.workouts)) throw new Error('format');
           const known = new Set(workouts.map(w => w.id));
-          const fresh = data.workouts.map(sanitizeWorkout).filter(w => w && !known.has(w.id));
-          if (!fresh.length) { showToast('Nichts Neues im Backup'); return; }
-          pendingImportSessions = fresh;
-          document.getElementById('import-confirm-text').textContent = `${fresh.length} neue Session(s) hinzufügen?`;
+          const freshWorkouts = data.workouts.map(sanitizeWorkout).filter(w => w && !known.has(w.id));
+          const freshFriends = Array.isArray(data.friendPrs) ? data.friendPrs.map(sanitizeFriendEntry).filter(Boolean) : [];
+          const importedSettings = sanitizeImportedSettings(data.settings);
+          const importedChecklist = Array.isArray(data.checklistState) ? CHECKLIST_ITEMS.map((_, i) => Boolean(data.checklistState[i])) : null;
+          const importedMobility = Array.isArray(data.mobilityState) ? MOBILITY_ITEMS.map((_, i) => Boolean(data.mobilityState[i])) : null;
+
+          if (!freshWorkouts.length && !freshFriends.length && !importedSettings) {
+            showToast('Nichts Neues im Backup');
+            return;
+          }
+          pendingImportPayload = { freshWorkouts, freshFriends, importedSettings, importedChecklist, importedMobility };
+          const parts = [];
+          if (freshWorkouts.length) parts.push(`${freshWorkouts.length} neue Session(s)`);
+          if (freshFriends.length) parts.push(`${freshFriends.length} Freund(e) im Leaderboard`);
+          if (importedSettings) parts.push('Einstellungen & Profil');
+          document.getElementById('import-confirm-text').textContent = `Aus dem Backup übernehmen: ${parts.join(', ')}? (Bestehende Sessions sowie Webhook-URL/E-Mail bleiben erhalten.)`;
           document.getElementById('import-confirm-modal').classList.remove('hidden');
         } catch (e) { showToast('Backup ungültig'); }
       };
       reader.readAsText(file);
     }
-    function cancelImportBackup() { pendingImportSessions = null; document.getElementById('import-confirm-modal').classList.add('hidden'); }
+    function cancelImportBackup() { pendingImportPayload = null; document.getElementById('import-confirm-modal').classList.add('hidden'); }
     function applyPendingImport() {
-      if (!pendingImportSessions || !pendingImportSessions.length) return;
-      const count = pendingImportSessions.length;
-      workouts = workouts.concat(pendingImportSessions); appMeta.clearedByUser = false; pendingImportSessions = null;
+      if (!pendingImportPayload) return;
+      const { freshWorkouts, freshFriends, importedSettings, importedChecklist, importedMobility } = pendingImportPayload;
+      pendingImportPayload = null;
       document.getElementById('import-confirm-modal').classList.add('hidden');
-      sortWorkouts(); persistWorkouts(); refreshAllViews();
-      showToast(`✅ ${count} Session(s) importiert`);
+
+      if (freshWorkouts.length) {
+        workouts = workouts.concat(freshWorkouts);
+        appMeta.clearedByUser = false;
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
+        sortWorkouts();
+        persistWorkouts();
+      }
+      let friendsChanged = 0;
+      freshFriends.forEach(f => {
+        const res = upsertFriendPr(f);
+        if (res === 'added' || res === 'updated') friendsChanged++;
+      });
+      if (importedSettings) {
+        settings = { ...settings, ...importedSettings };
+        lastConfirmedNickname = settings.nickname || lastConfirmedNickname;
+        try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+        applyTheme();
+      }
+      if (importedChecklist) { checklistState = importedChecklist; saveChecklist(); renderChecklist(); }
+      if (importedMobility) { mobilityState = importedMobility; saveMobilityChecklist(); renderMobilityChecklist(); }
+
+      refreshAllViews();
+      const summary = [];
+      if (freshWorkouts.length) summary.push(`${freshWorkouts.length} Session(s)`);
+      if (friendsChanged) summary.push(`${friendsChanged} Freund(e)`);
+      if (importedSettings) summary.push('Einstellungen');
+      showToast(`✅ Importiert: ${summary.join(', ') || 'OK'}`);
     }
 
     /* ---------- Versionierung ---------- */
@@ -2742,4 +2966,4 @@
     });
   </script>
 </body>
-</html>
+<html>
