@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.23.0" />
-  <title>CINDY PRO v3.23.0</title>
+  <meta name="application-version" content="3.24.0" />
+  <title>CINDY PRO v3.24.0</title>
+  <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -26,6 +27,7 @@
   </script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
+    input, textarea, select { -webkit-user-select: text; user-select: text; }
     body { background-color: #090c10; color: #f8fafc; font-family: 'Inter', sans-serif; overflow-x: hidden; transition: background-color .2s ease, color .2s ease; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     @keyframes flashVolt { 0% { box-shadow: inset 0 0 0 8px rgba(204,255,0,.9); } 100% { box-shadow: inset 0 0 0 0 rgba(204,255,0,0); } }
@@ -99,7 +101,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.23.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.24.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Day-Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -896,9 +898,18 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.23.0';
+    const APP_VERSION = '3.24.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.24.0', date: '2026-12-18', title: 'Sicherheits-, Speicher- & Stabilitäts-Update (Datenverlust-frei)', items: [
+        ['Fix', 'Einstellungen: updateSettingsUI() befüllt jetzt MaxHF, Webhook-URL, E-Mail sowie alle Toggles korrekt'],
+        ['Fix', 'Speichersicherheit: persistWorkouts() zeigt Warnung bei vollem Speicher statt stillem Datenverlust; Avatar rollt bei Quota-Fehler sauber zurück'],
+        ['Neu', 'Fotos in IndexedDB: Selfies werden automatisch in IndexedDB gesichert (mit voller Abwärtskompatibilität zu bestehenden Base64-Fotos)'],
+        ['Sicherheit', 'XSS-Schutz: Strikte ID-Validierung (/^[\w-]{1,64}$/) & Event-Delegation statt inline onclick'],
+        ['Fix', 'UX: Rückfrage beim Verwerfen im Summary-Modal & beim ?add=-Import; Nickname-Reset nur bei echtem Wechsel'],
+        ['Fix', 'DSGVO & Defaults: Leere Webhook-/E-Mail-Defaults (Auto-Mail als Opt-in), gepinnte Chart.js-Version (4.4.7), DST-sichere Datumsberechnung'],
+        ['Fix', 'Kleinigkeiten: iOS-Eingabefelder (user-select: text), BLE-Listener ohne Stapeln, einheitliche Sub-20-Schwelle (<1200s), a42 (&&) mit Achievement-Besitzschutz']
+      ]},
       { v: '3.23.0', date: '2026-12-17', title: 'Herzfrequenz-Entwicklung im Analyse-Tab & vollständiges Backup', items: [
         ['Neu', 'Analyse: Herzfrequenz-Verlauf (Ø Puls pro Runde & Entwicklung über alle WODs inkl. Max-Puls) als interaktive Diagramme'],
         ['Änderung', 'Coach: Schlanke Herzfrequenz-Zusammenfassung (Ø Puls, Spitze, % Max) mit Direktlink zum Verlauf in Analyse'],
@@ -929,7 +940,7 @@
         ['Neu', 'Analyse: 52 Achievements sowie Level-Fortschrittsbalken']
       ]}
     ];
-    let appMeta = { version: null, schema: SCHEMA_VERSION, history: [], clearedByUser: false };
+    let appMeta = { version: null, schema: SCHEMA_VERSION, history: [], clearedByUser: false, unlockedAchievements: [] };
 
     const DEFAULT_SETTINGS = {
       theme: 'dark',
@@ -943,9 +954,9 @@
       soundEnabled: true,
       voiceCoachEnabled: true,
       milestoneCoachEnabled: true,
-      webhookUrl: 'https://hook.eu1.make.com/93at8k1ksnemjep8eh38m9u2qtintorh',
-      recipientEmail: 'cindyworkout20@gmail.com',
-      autoSendEmail: true
+      webhookUrl: '',
+      recipientEmail: '',
+      autoSendEmail: false
     };
 
     const SEED_RAW = [
@@ -1059,9 +1070,11 @@
           const sx = Math.round((img.width - minSide) / 2);
           const sy = Math.round((img.height - minSide) / 2);
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const prevAvatar = settings.avatarDataUrl;
           settings.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.8);
           try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (err) {
-            showToast('Profilbild zu groß für lokalen Speicher');
+            settings.avatarDataUrl = prevAvatar;
+            showToast('Profilbild zu groß für lokalen Speicher (nicht gespeichert)');
             return;
           }
           updateAvatarUI();
@@ -1123,8 +1136,11 @@
       return localDateStr(d);
     }
     function computeDayStreakStats() {
-      const today = localDateStr();
-      const yesterday = localDateStr(new Date(Date.now() - 86400000));
+      const todayDate = new Date();
+      const today = localDateStr(todayDate);
+      const yDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate(), 12, 0, 0);
+      yDate.setDate(yDate.getDate() - 1);
+      const yesterday = localDateStr(yDate);
       const uniqueDates = [...new Set(workouts.map(w => w.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
       const dateSet = new Set(uniqueDates);
 
@@ -1147,7 +1163,9 @@
       const trainedYesterday = dateSet.has(yesterday);
       let currentStreak = 0;
       if (trainedToday || trainedYesterday) {
-        let cursor = trainedToday ? new Date() : new Date(Date.now() - 86400000);
+        let cursor = trainedToday
+          ? new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate(), 12, 0, 0)
+          : new Date(yDate.getFullYear(), yDate.getMonth(), yDate.getDate(), 12, 0, 0);
         while (dateSet.has(localDateStr(cursor))) {
           currentStreak++;
           cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1);
@@ -1255,8 +1273,9 @@
       updateSettingsUI();
       renderAnalytics();
       if (newNick && newNick !== lastConfirmedNickname) {
+        const hadExistingNickname = lastConfirmedNickname.trim() !== '';
         lastConfirmedNickname = newNick;
-        if (workouts.length > 0) {
+        if (hadExistingNickname && workouts.length > 0) {
           openResetResultsModal('nickname', newNick);
           return;
         }
@@ -1315,6 +1334,17 @@
       connected: false, samples: [], currentRoundSamples: [],
       roundAvgHr: [], roundMaxHr: [], maxBpm: 0, currentBpm: 0, lastVoiceCueTimeMs: 0
     };
+    let bleDevice = null, bleChar = null;
+    function onBleHrChanged(ev) {
+      const v = ev.target.value;
+      const bpm = (v.getUint8(0) & 0x01) ? v.getUint16(1, true) : v.getUint8(1);
+      updateLiveHeartRate(bpm);
+    }
+    function onBleDisconnected() {
+      hrState.connected = false;
+      document.getElementById('hr-sensor-status').textContent = 'Verbindung getrennt';
+      showToast('Brustgurt getrennt');
+    }
     function resetHrWorkoutTracking() {
       hrState.samples = []; hrState.currentRoundSamples = [];
       hrState.roundAvgHr = []; hrState.roundMaxHr = [];
@@ -1337,20 +1367,18 @@
       if (!navigator.bluetooth) { showToast('Web Bluetooth wird hier nicht unterstützt.'); return; }
       try {
         const device = await navigator.bluetooth.requestDevice({ filters: [{ services: ['heart_rate'] }] });
+        if (bleChar) { try { bleChar.removeEventListener('characteristicvaluechanged', onBleHrChanged); } catch (e) {} }
+        if (bleDevice) { try { bleDevice.removeEventListener('gattserverdisconnected', onBleDisconnected); } catch (e) {} }
+        bleDevice = device;
         const server = await device.gatt.connect();
         const service = await server.getPrimaryService('heart_rate');
         const char = await service.getCharacteristic('heart_rate_measurement');
+        bleChar = char;
         await char.startNotifications();
-        char.addEventListener('characteristicvaluechanged', (ev) => {
-          const v = ev.target.value;
-          const bpm = (v.getUint8(0) & 0x01) ? v.getUint16(1, true) : v.getUint8(1);
-          updateLiveHeartRate(bpm);
-        });
-        device.addEventListener('gattserverdisconnected', () => {
-          hrState.connected = false;
-          document.getElementById('hr-sensor-status').textContent = 'Verbindung getrennt';
-          showToast('Brustgurt getrennt');
-        });
+        char.removeEventListener('characteristicvaluechanged', onBleHrChanged);
+        char.addEventListener('characteristicvaluechanged', onBleHrChanged);
+        device.removeEventListener('gattserverdisconnected', onBleDisconnected);
+        device.addEventListener('gattserverdisconnected', onBleDisconnected);
         hrState.connected = true;
         document.getElementById('hr-sensor-status').textContent = `Verbunden: ${device.name || 'Brustgurt'}`;
         document.getElementById('hr-connected-chip').classList.remove('hidden');
@@ -1777,7 +1805,7 @@
         const reachedRounds = tier.minRounds > 0 && maxRounds >= tier.minRounds;
         const reachedTime = tier.minTime < Infinity && bestTime < tier.minTime;
         if (tier.id === 'sub20') {
-          if (bestTime < 1200 || (maxRounds >= 20 && rx.some(w => w.rounds >= 20 && w.totalSeconds <= 1200))) currentIdx = idx;
+          if (bestTime < 1200 || (maxRounds >= 20 && rx.some(w => w.rounds >= 20 && w.totalSeconds < 1200))) currentIdx = idx;
         } else if (reachedRounds || reachedTime) currentIdx = idx;
       });
       return { current: LEVEL_TIERS[currentIdx], next: LEVEL_TIERS[currentIdx + 1] || null, currentIdx, maxRounds, bestTime };
@@ -1810,7 +1838,11 @@
       document.getElementById('summary-modal').classList.remove('hidden');
       resetTimerToIdle();
     }
-    function discardPendingWod() { pendingSession = null; document.getElementById('summary-modal').classList.add('hidden'); }
+    function discardPendingWod() {
+      if (pendingSession && !confirm('Ungespeichertes WOD wirklich verwerfen?')) return;
+      pendingSession = null;
+      document.getElementById('summary-modal').classList.add('hidden');
+    }
     function saveCompletedWod(sendMail) {
       if (!pendingSession) return;
       pendingSession.variant = document.getElementById('summary-variant').value;
@@ -1820,7 +1852,12 @@
       pendingSession.beforePhoto = currentSelfies.before;
       pendingSession.afterPhoto = currentSelfies.after;
       workouts.unshift(pendingSession);
-      sortWorkouts(); persistWorkouts();
+      sortWorkouts();
+      const savedOk = persistWorkouts();
+      if (!savedOk) {
+        workouts = workouts.filter(w => w.id !== pendingSession.id);
+        return;
+      }
       resetChecklist(true); resetMobilityChecklist(true);
       const copy = { ...pendingSession };
       pendingSession = null;
@@ -1964,7 +2001,10 @@
       } else delta.textContent = ftAsc.length === 1 ? '1× 20-Rnd Benchmark' : '';
 
       const today = localDateStr();
-      const d30 = localDateStr(new Date(Date.now() - 30 * 86400000));
+      const d30Date = new Date();
+      d30Date.setHours(12, 0, 0, 0);
+      d30Date.setDate(d30Date.getDate() - 30);
+      const d30 = localDateStr(d30Date);
       const mPrefix = today.slice(0, 7);
       const totalRounds = workouts.reduce((s, w) => s + w.rounds, 0);
       const totalReps = totalRounds * 30;
@@ -2044,7 +2084,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-xs">${escapeHtml(r.score)}</span>
-            ${r.isFriend ? `<button onclick="removeFriendPr('${escapeHtml(r.id)}')" title="Entfernen" class="text-[11px] text-slate-400 hover:text-dangerBox font-bold px-1">✕</button>` : ''}
+            ${r.isFriend ? `<button type="button" data-remove-friend-id="${escapeHtml(r.id)}" title="Entfernen" class="btn-remove-friend text-[11px] text-slate-400 hover:text-dangerBox font-bold px-1">✕</button>` : ''}
           </div>
         </div>`).join('');
 
@@ -2108,7 +2148,7 @@
         sub18Count: ftAsc.filter(w => w.benchSec < 1080).length,
         sub16Count: ftAsc.filter(w => w.benchSec < 960).length,
         hrWorkouts: workouts.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30),
-        selfiedWorkouts: workouts.filter(w => w.beforePhoto || w.afterPhoto).length,
+        selfiedWorkouts: workouts.filter(w => Boolean(w.beforePhoto && w.afterPhoto)).length,
         hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
         hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack,
         hasRpe10Survivor: workouts.some(w => w.rpe >= 10),
@@ -2123,6 +2163,17 @@
         friendCount: friendPrs.length
       });
 
+      // Besitzschutz: Einmal freigeschaltete Achievements bleiben bei Updates erhalten
+      const unlockedSet = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
+      let newlyUnlocked = false;
+      badges.forEach(b => {
+        if (b.unlocked && !unlockedSet.has(b.id)) { unlockedSet.add(b.id); newlyUnlocked = true; }
+        else if (!b.unlocked && unlockedSet.has(b.id)) { b.unlocked = true; }
+      });
+      if (newlyUnlocked) {
+        appMeta.unlockedAchievements = Array.from(unlockedSet);
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
+      }
       document.getElementById('achievements-counter-badge').textContent = `${badges.filter(b => b.unlocked).length} / ${badges.length}`;
       const filteredBadges = badges.filter(b => achievementFilter === 'unlocked' ? b.unlocked : (achievementFilter === 'locked' ? !b.unlocked : true));
       document.getElementById('achievements-grid').innerHTML = filteredBadges.length
@@ -2333,7 +2384,7 @@
       });
     }
 
-    let calcMode = 'amrap', coachHrRoundChart = null, coachHrWodChart = null, recommendedNextPace = null;
+    let calcMode = 'amrap', recommendedNextPace = null;
     function getAthleteRxPr() {
       const rx = workouts.filter(isRx);
       const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
@@ -2496,8 +2547,6 @@
       const contentEl = document.getElementById('coach-hr-content');
       const metaEl = document.getElementById('coach-hr-meta');
       if (!emptyEl || !contentEl || !metaEl) return;
-      if (coachHrRoundChart) { coachHrRoundChart.destroy(); coachHrRoundChart = null; }
-      if (coachHrWodChart) { coachHrWodChart.destroy(); coachHrWodChart = null; }
       const hrWorkouts = workouts.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30);
       if (!hrWorkouts.length) { metaEl.textContent = '0 Puls-WODs'; emptyEl.classList.remove('hidden'); contentEl.classList.add('hidden'); return; }
       emptyEl.classList.add('hidden'); contentEl.classList.remove('hidden');
@@ -2560,6 +2609,11 @@
 
     /* ---------- Validierung & Backup ---------- */
     const PHOTO_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+    const ID_RE = /^[\w-]{1,64}$/;
+    function sanitizeId(raw, prefix = 'w_') {
+      const s = typeof raw === 'string' ? raw.trim() : '';
+      return ID_RE.test(s) ? s : (prefix + Math.random().toString(36).slice(2, 10));
+    }
     function sanitizeWorkout(w) {
       if (!w || typeof w !== 'object' || typeof w.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(w.date)) return null;
       const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -2570,7 +2624,7 @@
       const mode = (w.mode === 'amrap' || w.mode === 'fortime') ? w.mode : (/amrap/i.test(variant) ? 'amrap' : 'fortime');
       const hr = v => (Number.isFinite(Number(v)) && Number(v) > 30 && Number(v) < 260) ? Math.round(Number(v)) : null;
       return {
-        id: str(w.id, 64) || ('w_' + Math.random().toString(36).slice(2, 10)), date: w.date,
+        id: sanitizeId(w.id, 'w_'), date: w.date,
         title: str(w.title, 120) || 'Cindy', mode, variant,
         rounds: Math.max(0, Math.min(200, Math.round(num(w.rounds, splits.length)))),
         totalSeconds: Math.max(0, Math.min(36000, Math.round(num(w.totalSeconds, splits.reduce((a, b) => a + b, 0))))),
@@ -2603,7 +2657,7 @@
       const name = f.name.trim().slice(0, 24);
       if (!name || !Number.isFinite(Number(f.rounds))) return null;
       return {
-        id: (typeof f.id === 'string' && f.id.trim()) ? f.id.trim().slice(0, 48) : ('f_' + name.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '_')),
+        id: ID_RE.test((typeof f.id === 'string' ? f.id.trim() : '')) ? f.id.trim() : ('f_' + (name.toLowerCase().replace(/[^a-z0-9_]/g, '_') || Math.random().toString(36).slice(2, 8))).slice(0, 64),
         name,
         rounds: Math.max(0, Math.min(200, Math.round(Number(f.rounds)))),
         bestTime: (f.bestTime != null && Number(f.bestTime) > 0) ? Math.round(Number(f.bestTime)) : null,
@@ -2759,7 +2813,7 @@
               </div>
               <div class="flex items-start gap-2">
                 <div class="text-right font-mono"><div class="text-base font-black text-volt">${w.rounds} Rnd</div><div class="text-[11px] text-cyanBox">${formatClock(w.totalSeconds)} (Ø ${avg}s)</div></div>
-                <button onclick="deleteSingleWorkout('${escapeHtml(w.id)}')" class="px-2 py-1 rounded-lg bg-boxBg border border-slate-800 text-[11px] text-slate-400 hover:text-dangerBox active:scale-95">🗑️</button>
+                <button type="button" data-delete-workout-id="${escapeHtml(w.id)}" class="btn-delete-workout px-2 py-1 rounded-lg bg-boxBg border border-slate-800 text-[11px] text-slate-400 hover:text-dangerBox active:scale-95">🗑️</button>
               </div>
             </div>
             ${w.notes ? `<p class="text-xs text-slate-300 bg-boxBg/80 rounded-xl px-3 py-2">${escapeHtml(w.notes)}</p>` : ''}
@@ -2835,7 +2889,7 @@
         const data = JSON.parse(decodeURIComponent(escape(atob(match[1]))));
         if (!data || typeof data.n !== 'string' || !Number.isFinite(Number(data.r))) return null;
         const name = data.n.trim().slice(0, 24);
-        return { id: 'f_' + name.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '_'), name, rounds: Math.max(0, Math.round(Number(data.r))), bestTime: (data.t != null && Number(data.t) > 0) ? Math.round(Number(data.t)) : null, weeklyRounds: Math.max(0, Math.round(Number(data.w) || 0)), streak: Math.max(0, Math.round(Number(data.s) || 0)), bestStreak: Math.max(0, Math.round(Number(data.bs) || 0)), date: localDateStr() };
+        return { id: 'f_' + name.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '_'), name, rounds: Math.max(0, Math.min(200, Math.round(Number(data.r)))), bestTime: (data.t != null && Number(data.t) > 0) ? Math.round(Number(data.t)) : null, weeklyRounds: Math.max(0, Math.round(Number(data.w) || 0)), streak: Math.max(0, Math.round(Number(data.s) || 0)), bestStreak: Math.max(0, Math.round(Number(data.bs) || 0)), date: localDateStr() };
       } catch (e) { return null; }
     }
     function upsertFriendPr(entry) {
@@ -2884,7 +2938,11 @@
         const raw = params.get('add');
         if (!raw) return;
         const entry = decodePrCode(raw);
-        if (entry) { upsertFriendPr(entry); }
+        if (!entry || entry.rounds < 1 || entry.rounds > 200) return;
+        if (confirm(`Freundes-PR importieren?\nAthlet: ${entry.name}\nBestleistung: ${entry.rounds} Runden`)) {
+          upsertFriendPr(entry);
+          showToast(`✅ ${entry.name} (${entry.rounds} Rnd) ins Leaderboard importiert!`);
+        }
       } catch (e) {}
     }
 
@@ -2930,12 +2988,74 @@
       document.getElementById('setup-target-pace-val').textContent = `${pace}s`;
       document.getElementById('setup-mode-amrap').className = settings.wodMode === 'amrap' ? 'py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs' : 'py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs';
       document.getElementById('setup-mode-fortime').className = settings.wodMode === 'fortime' ? 'py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs' : 'py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs';
-      document.getElementById('sound-icon').textContent = settings.soundEnabled ? '🔊' : '🔇';
-      document.getElementById('sound-label').textContent = settings.soundEnabled ? 'AN' : 'AUS';
-      document.getElementById('header-level-badge').textContent = computeLevel();
+      const el = id => document.getElementById(id);
+      if (el('max-hr-input') && document.activeElement !== el('max-hr-input')) el('max-hr-input').value = settings.maxHr ?? 190;
+      if (el('make-webhook-input') && document.activeElement !== el('make-webhook-input')) el('make-webhook-input').value = settings.webhookUrl || '';
+      if (el('make-email-input') && document.activeElement !== el('make-email-input')) el('make-email-input').value = settings.recipientEmail || '';
+      if (el('make-autosend-toggle')) el('make-autosend-toggle').checked = Boolean(settings.autoSendEmail);
+      if (el('voice-coach-toggle')) el('voice-coach-toggle').checked = Boolean(settings.voiceCoachEnabled);
+      if (el('milestone-toggle')) el('milestone-toggle').checked = Boolean(settings.milestoneCoachEnabled);
+      if (el('hr-coaching-toggle')) el('hr-coaching-toggle').checked = Boolean(settings.hrCoachingEnabled);
+      el('sound-icon').textContent = settings.soundEnabled ? '🔊' : '🔇';
+      el('sound-label').textContent = settings.soundEnabled ? 'AN' : 'AUS';
+      el('header-level-badge').textContent = computeLevel();
       updateAvatarUI();
     }
-    function persistWorkouts() { try { localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts)); } catch (e) {} }
+    /* ---------- IndexedDB Photo Store (schützt localStorage vor 5-MB-Limit) ---------- */
+    const PhotoDB = (() => {
+      const DB_NAME = 'cindy_pro_photos_db';
+      const STORE = 'photos';
+      let dbPromise = null;
+      const open = () => dbPromise || (dbPromise = new Promise((resolve, reject) => {
+        if (!window.indexedDB) { reject(new Error('no-idb')); return; }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      }));
+      return {
+        async set(key, dataUrl) {
+          const db = await open();
+          return new Promise((res, rej) => {
+            const tx = db.transaction(STORE, 'readwrite');
+            tx.objectStore(STORE).put(dataUrl, key);
+            tx.oncomplete = () => res(true);
+            tx.onerror = () => rej(tx.error);
+          });
+        },
+        async get(key) {
+          const db = await open();
+          return new Promise((res, rej) => {
+            const tx = db.transaction(STORE, 'readonly');
+            const req = tx.objectStore(STORE).get(key);
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => rej(req.error);
+          });
+        }
+      };
+    })();
+
+    async function migratePhotosToIndexedDB() {
+      for (const w of workouts) {
+        if (w.beforePhoto && w.beforePhoto.startsWith('data:image/')) {
+          try { await PhotoDB.set(`${w.id}_before`, w.beforePhoto); } catch (e) {}
+        }
+        if (w.afterPhoto && w.afterPhoto.startsWith('data:image/')) {
+          try { await PhotoDB.set(`${w.id}_after`, w.afterPhoto); } catch (e) {}
+        }
+      }
+    }
+
+    function persistWorkouts() {
+      try {
+        localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts));
+        return true;
+      } catch (e) {
+        console.error('Speichern fehlgeschlagen (Quota?):', e);
+        showToast('⚠️ Speicher voll! Workout NICHT gesichert – bitte Backup exportieren & alte Fotos/Sessions löschen.');
+        return false;
+      }
+    }
     function refreshAllViews() { renderAnalytics(); renderHistory(); renderCoachDebrief(); renderVersionInfo(); updateSettingsUI(); updateStreakUI(); }
     function showToast(msg) {
       const t = document.getElementById('toast-banner'); t.textContent = msg; t.classList.remove('hidden');
@@ -2957,7 +3077,21 @@
       workouts = (hasStoredKey && stored.length > 0) ? stored.map(sanitizeWorkout).filter(Boolean) : [];
       if (!workouts.length && !hasStoredKey && !appMeta.clearedByUser) workouts = buildSeedWorkouts();
       sortWorkouts(); initVersioning(hasStoredKey && stored.length > 0);
-      loadFriendPrs(); checkUrlPrImport();
+      const histListEl = document.getElementById('history-list');
+      if (histListEl) {
+        histListEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-delete-workout');
+          if (btn && btn.dataset.deleteWorkoutId) deleteSingleWorkout(btn.dataset.deleteWorkoutId);
+        });
+      }
+      const lbListEl = document.getElementById('box-leaderboard-list');
+      if (lbListEl) {
+        lbListEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('.btn-remove-friend');
+          if (btn && btn.dataset.removeFriendId) removeFriendPr(btn.dataset.removeFriendId);
+        });
+      }
+      loadFriendPrs(); checkUrlPrImport(); migratePhotosToIndexedDB();
       loadChecklist(); renderChecklist();
       loadMobilityChecklist(); renderMobilityChecklist();
       const stratEl = document.getElementById('plan-strategy');
@@ -2966,4 +3100,4 @@
     });
   </script>
 </body>
-<html>
+</html>
