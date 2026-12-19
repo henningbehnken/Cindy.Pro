@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.24.0" />
-  <title>CINDY PRO v3.24.0</title>
+  <meta name="application-version" content="3.25.0" />
+  <title>CINDY PRO v3.25.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -101,7 +101,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.24.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.25.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Day-Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -310,6 +310,16 @@
             <div class="text-[10px] text-slate-400">Gesamt-Reps</div>
           </div>
         </div>
+        <div class="grid grid-cols-2 gap-2 text-center pt-1">
+          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+            <div id="stat-net-vs-gross" class="font-mono font-black text-sm text-white">--</div>
+            <div class="text-[10px] text-slate-400">Netto / Gesamtzeit (Ø)</div>
+          </div>
+          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+            <div id="stat-clean-sessions" class="font-mono font-black text-sm text-volt">0 / 0</div>
+            <div class="text-[10px] text-slate-400">Ohne Pause (Leaderboard)</div>
+          </div>
+        </div>
       </div>
 
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
@@ -406,7 +416,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2">
             <h2 class="text-xs font-black uppercase tracking-wider text-white">🎖️ Achievements</h2>
-            <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 68</span>
+            <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 74</span>
           </div>
           <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
             <button id="ach-filter-all" onclick="setAchievementFilter('all')" class="px-2 py-0.5 rounded-lg bg-volt text-boxBg">Alle</button>
@@ -690,7 +700,7 @@
         <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
           <div>
             <div class="text-xs font-extrabold text-white">🗣️ Voice-Coach Sprachansage</div>
-            <div class="text-[10px] text-slate-400">Sagt Rundennummer &amp; Rundenzeit laut an</div>
+            <div class="text-[10px] text-slate-400">Nur Trainer-Stimme (keine Pieptöne): Tipps &amp; Motivation in der Runde + Pflicht-Ansage (Runde, Zeit, Ø, Feedback, Puls)</div>
           </div>
           <input id="voice-coach-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
         </label>
@@ -801,6 +811,7 @@
           <span id="summary-level-pill" class="px-2 py-0.5 rounded bg-volt/20 text-volt font-black text-[10px]">🔥 FIREBREATHER</span>
           <h3 id="summary-main-metric" class="font-mono font-black text-2xl text-white mt-1">20 Runden · 18:30</h3>
           <p id="summary-reps-metric" class="text-[11px] text-slate-300">100 Pull-ups · 200 Push-ups · 300 Air Squats</p>
+          <p id="summary-time-breakdown" class="text-[10px] font-mono text-cyanBox mt-0.5"></p>
         </div>
         <button onclick="discardPendingWod()" class="w-8 h-8 rounded-full bg-boxBg text-slate-400 hover:text-white font-bold">✕</button>
       </div>
@@ -866,6 +877,19 @@
     </div>
   </div>
 
+  <!-- BEENDEN / ABBRECHEN AUSWAHL-MODAL -->
+  <div id="finish-choice-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
+      <h3 class="text-sm font-black uppercase tracking-wider text-white">🏁 WOD beenden</h3>
+      <p id="finish-choice-text" class="text-xs text-slate-300 leading-relaxed">Möchtest du dieses Workout abschließen und speichern oder abbrechen (z. B. bei versehentlichem Start)?</p>
+      <div class="space-y-2 pt-1">
+        <button onclick="confirmFinishWod()" class="w-full py-3 rounded-xl bg-volt text-boxBg font-black text-xs active:scale-95">🏁 Abschließen &amp; speichern</button>
+        <button onclick="confirmAbortWod()" class="w-full py-2.5 rounded-xl bg-dangerBox/20 border border-dangerBox/50 text-dangerBox font-extrabold text-xs hover:bg-dangerBox/30 active:scale-95">🗑️ WOD abbrechen (nicht speichern)</button>
+        <button onclick="cancelFinishChoice()" class="w-full py-2 rounded-xl bg-boxCard border border-slate-700 text-slate-300 font-bold text-xs active:scale-95">↩️ Weiter trainieren</button>
+      </div>
+    </div>
+  </div>
+
   <!-- RESET / LÖSCHEN BESTÄTIGUNGS-MODAL -->
   <div id="reset-results-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
@@ -898,9 +922,18 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.24.0';
+    const APP_VERSION = '3.25.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.25.0', date: '2026-12-19', title: 'Live-Trainer während der Runde, Brutto-/Nettozeit, WOD-Abbruch & Ohne-Pause-Achievements', items: [
+        ['Neu', 'Voice-Trainer: Live-Tipps & Motivationssprüche während jeder Runde (Start, Halbzeit, Endspurt & Über-Pace)'],
+        ['Neu', 'Pflicht-Ansage nach jeder Runde: Rundennummer, Rundenzeit, Ø Rundenzeit, Pace-Feedback & Herzfrequenz-Input'],
+        ['Änderung', 'Nur der Trainer spricht: Wenn Voice-Coach aktiv ist, bleiben Pieptöne stumm'],
+        ['Neu', 'Beenden-Dialog: WOD abschließen/speichern, versehentlichen Start sauber abbrechen oder weitertrainieren'],
+        ['Neu', 'Gesamtzeit (Brutto) & Nettozeit (ohne Pause): Pausendauer und Pausenanzahl in Statistik, Verlauf & Summary'],
+        ['Änderung', 'Fairness: Workouts mit Pause zählen nicht für das Box-Leaderboard'],
+        ['Neu', '6 neue Achievements für „Ohne Pause“ (68 → 74)']
+      ]},
       { v: '3.24.0', date: '2026-12-18', title: 'Sicherheits-, Speicher- & Stabilitäts-Update (Datenverlust-frei)', items: [
         ['Fix', 'Einstellungen: updateSettingsUI() befüllt jetzt MaxHF, Webhook-URL, E-Mail sowie alle Toggles korrekt'],
         ['Fix', 'Speichersicherheit: persistWorkouts() zeigt Warnung bei vollem Speicher statt stillem Datenverlust; Avatar rollt bei Quota-Fehler sauber zurück'],
@@ -1004,6 +1037,7 @@
     }
     function modeOf(w) { return w.mode || (/amrap/i.test(w.variant || '') ? 'amrap' : 'fortime'); }
     function isRx(w) { return !/scaled/i.test(w.variant || ''); }
+    function isCleanWorkout(w) { return !((Number(w && w.pauseCount) || 0) > 0 || (Number(w && w.pausedSeconds) || 0) > 0); }
     function getInitials(name) {
       const clean = String(name || '').trim();
       if (!clean) return 'CP';
@@ -1228,7 +1262,7 @@
       if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
     function playTone(freq = 660, duration = 0.14) {
-      if (!settings.soundEnabled) return;
+      if (!settings.soundEnabled || settings.voiceCoachEnabled) return;
       try {
         ensureAudioCtx();
         if (!audioCtx) return;
@@ -1241,12 +1275,45 @@
         osc.start(); osc.stop(audioCtx.currentTime + duration);
       } catch (e) {}
     }
-    function speakCoach(text) {
+    const COACH_MOTIVATION = [
+      'Stark bleiben, du machst das super!',
+      'Kopf hoch, gleichmäßige Atmung, weiterziehen!',
+      'Guter Rhythmus, nicht locker lassen!',
+      'Du kontrollierst das Tempo, bleib fokussiert!',
+      'Jede Wiederholung zählt, zieh sauber durch!',
+      'Brust raus, nächste Rep gehört dir!',
+      'Genau so, halte deine Schultern locker!'
+    ];
+    const COACH_MID_ROUND_TIPS = [
+      'Halbzeit in der Runde. Push-ups sauber halten, bei Bedarf kurz sechs plus vier splitten.',
+      'Körper gerade in der Planke, Ellenbogen voll strecken.',
+      'Achtung auf deine Atmung. Ruhig bleiben und zügig in die Squats wechseln.',
+      'Schöne Tiefe in den Squats. Hände beim Übergang kurz ausschütteln.'
+    ];
+    const COACH_START_ROUND_TIPS = [
+      'Neue Runde. Direkt an die Stange, fünf saubere Pull-ups!',
+      'Sauber starten, flüssige Übergänge.',
+      'Griff fest, Hüfte aktiv, fünf schnelle Reps!'
+    ];
+    const COACH_END_ROUND_TIPS = [
+      'Letzte Squats der Runde, Blick schon Richtung Stange!',
+      'Kein Stehenbleiben oben, sofort weiter in die nächste Runde!',
+      'Fast geschafft, sauber fertig machen und direkt wieder hoch!'
+    ];
+    const COACH_OVERPACE_TIPS = [
+      'Zieh leicht an, du liegst etwas über deiner Zielzeit.',
+      'Kurze Pause halten, zwei tiefe Atemzüge und weiter!'
+    ];
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function speakCoach(text, priority = true) {
       if (!settings.soundEnabled || !settings.voiceCoachEnabled || !('speechSynthesis' in window)) return;
       try {
-        window.speechSynthesis.cancel();
+        if (!priority && window.speechSynthesis.speaking) return;
+        if (priority) window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'de-DE'; u.rate = 1.1;
+        u.lang = 'de-DE';
+        u.rate = 1.06;
         window.speechSynthesis.speak(u);
       } catch (e) {}
     }
@@ -1433,7 +1500,9 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 98;
     let wodTimer = {
       status: 'idle', countdownVal: 3, startTimeMs: 0, accumulatedMs: 0,
-      splits: [], intervalId: null, lastUrgentSecond: -1, paceReminderRound: -1, mode: 'amrap', cuesDone: {}
+      pauseCount: 0, pausedMs: 0, pauseStartedMs: 0, firstStartWallMs: 0,
+      splits: [], intervalId: null, lastUrgentSecond: -1, paceReminderRound: -1, mode: 'amrap',
+      cuesDone: {}, inRoundCuesDone: {}
     };
     let liveSplitsChart = null;
 
@@ -1480,9 +1549,14 @@
       wodTimer.countdownVal = 3;
       wodTimer.splits = [];
       wodTimer.accumulatedMs = 0;
+      wodTimer.pauseCount = 0;
+      wodTimer.pausedMs = 0;
+      wodTimer.pauseStartedMs = 0;
+      wodTimer.firstStartWallMs = 0;
       wodTimer.lastUrgentSecond = -1;
       wodTimer.paceReminderRound = -1;
       wodTimer.cuesDone = {};
+      wodTimer.inRoundCuesDone = {};
       resetHrWorkoutTracking();
       acquireWakeLock();
       setPreSelfieVisibility(false);
@@ -1504,8 +1578,9 @@
     function beginActiveWod() {
       wodTimer.status = 'running';
       wodTimer.startTimeMs = Date.now();
+      wodTimer.firstStartWallMs = wodTimer.startTimeMs;
       playTone(880, 0.32);
-      speakCoach('Go!');
+      speakCoach('Los geht es! Erste Runde, fünf saubere Pull-ups. Du schaffst das!', true);
       setPreSelfieVisibility(false);
       document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-volt animate-pulse';
       document.getElementById('wod-secondary-bar').classList.remove('hidden');
@@ -1523,6 +1598,28 @@
       const round = wodTimer.splits.length + 1;
       const doneSec = wodTimer.splits.reduce((a, b) => a + b, 0);
       const lapSec = Math.max(0, elapsedSec - doneSec);
+      const targetSec = Math.max(25, Number(settings.targetPaceSec) || 55);
+      const cueKey = (k) => `${round}_${k}`;
+      if (!wodTimer.inRoundCuesDone[cueKey('start')] && lapSec >= 5 && lapSec < 8) {
+        wodTimer.inRoundCuesDone[cueKey('start')] = true;
+        speakCoach(pickRandom(COACH_START_ROUND_TIPS), false);
+      } else if (!wodTimer.inRoundCuesDone[cueKey('mid')] && lapSec >= targetSec * 0.48 && lapSec < targetSec * 0.58) {
+        wodTimer.inRoundCuesDone[cueKey('mid')] = true;
+        let midText = pickRandom(COACH_MID_ROUND_TIPS);
+        if (hrState.connected && hrState.currentBpm > 30) {
+          const pct = Math.round((hrState.currentBpm / (settings.maxHr || 190)) * 100);
+          midText += pct >= 90
+            ? ` Puls ${hrState.currentBpm}, atme tief durch.`
+            : ` Puls ${hrState.currentBpm}, alles im grünen Bereich.`;
+        }
+        speakCoach(midText, false);
+      } else if (!wodTimer.inRoundCuesDone[cueKey('end')] && lapSec >= targetSec * 0.80 && lapSec < targetSec * 0.90) {
+        wodTimer.inRoundCuesDone[cueKey('end')] = true;
+        speakCoach(`${pickRandom(COACH_END_ROUND_TIPS)} ${pickRandom(COACH_MOTIVATION)}`, false);
+      } else if (!wodTimer.inRoundCuesDone[cueKey('over')] && lapSec >= targetSec * 1.12 && lapSec < targetSec * 1.25) {
+        wodTimer.inRoundCuesDone[cueKey('over')] = true;
+        speakCoach(pickRandom(COACH_OVERPACE_TIPS), false);
+      }
       const remTarget = settings.targetPaceSec - lapSec;
       if (remTarget <= 5 && remTarget > 4.6 && wodTimer.paceReminderRound !== round) {
         wodTimer.paceReminderRound = round;
@@ -1604,7 +1701,29 @@
       void overlay.offsetWidth;
       overlay.classList.add(lapSec <= settings.targetPaceSec ? 'screen-flash-volt' : 'screen-flash-danger');
       playTone(740, 0.11);
-      speakCoach(`Runde ${rNum}, ${lapSec} Sekunden` + milestoneCue(rNum));
+      const newAvg = (doneSec + lapSec) / rNum;
+      const avgStr = newAvg.toFixed(1).replace('.', ',');
+      const targetPace = Number(settings.targetPaceSec) || 55;
+      const avgDiff = newAvg - targetPace;
+      let avgFeedback = '';
+      if (Math.abs(avgDiff) <= 1.0) avgFeedback = 'Perfekt im Zieltempo.';
+      else if (avgDiff < 0) avgFeedback = `${Math.abs(avgDiff).toFixed(1).replace('.', ',')} Sekunden schneller als Ziel, stark!`;
+      else avgFeedback = `${avgDiff.toFixed(1).replace('.', ',')} Sekunden über Ziel, Übergänge straffen.`;
+
+      let hrSpeech = '';
+      const lastRoundHr = hrState.roundAvgHr[hrState.roundAvgHr.length - 1];
+      const liveBpm = hrState.currentBpm > 30 ? hrState.currentBpm : null;
+      const hrVal = Number.isFinite(lastRoundHr) ? lastRoundHr : liveBpm;
+      if (hrVal) {
+        const pct = Math.round((hrVal / (settings.maxHr || 190)) * 100);
+        if (pct >= 92) hrSpeech = ` Puls ${hrVal}, sehr hoch, tief durchatmen.`;
+        else if (pct >= 82) hrSpeech = ` Puls ${hrVal}, genau im Arbeitsbereich.`;
+        else hrSpeech = ` Puls ${hrVal}, du hast noch Luft nach oben.`;
+      }
+
+      const mCue = milestoneCue(rNum);
+      const roundSpeech = `Runde ${rNum} fertig in ${lapSec} Sekunden. Durchschnitt ${avgStr} Sekunden. ${avgFeedback}${hrSpeech}${mCue ? mCue + '.' : ''} ${pickRandom(COACH_MOTIVATION)}`;
+      speakCoach(roundSpeech, true);
       renderRecentSplits();
       updatePrimaryBtn();
       if (wodTimer.mode === 'fortime' && rNum >= FOR_TIME_ROUNDS) {
@@ -1674,23 +1793,62 @@
       if (wodTimer.status === 'running') {
         wodTimer.accumulatedMs = getElapsedMs();
         wodTimer.status = 'paused';
+        wodTimer.pauseCount += 1;
+        wodTimer.pauseStartedMs = Date.now();
         clearInterval(wodTimer.intervalId);
         btn.textContent = '▶️ Weiter';
         document.getElementById('primary-btn-title').textContent = '⏸️ PAUSIERT';
-        document.getElementById('primary-btn-sub').textContent = 'Tippen zum Fortsetzen';
+        document.getElementById('primary-btn-sub').textContent = 'Tippen zum Fortsetzen (zählt nicht fürs Leaderboard)';
         document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amberBox';
+        speakCoach('Pause. Hinweis: Dieses Workout zählt nicht für das Leaderboard.', true);
       } else if (wodTimer.status === 'paused') {
+        if (wodTimer.pauseStartedMs > 0) {
+          wodTimer.pausedMs += Math.max(0, Date.now() - wodTimer.pauseStartedMs);
+          wodTimer.pauseStartedMs = 0;
+        }
         wodTimer.startTimeMs = Date.now();
         wodTimer.status = 'running';
         wodTimer.intervalId = setInterval(tickWodClock, 100);
         btn.textContent = '⏸️ Pause';
         document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-volt animate-pulse';
         updatePrimaryBtn();
+        speakCoach('Weiter geht es! Zurück ins Tempo.', true);
       }
     }
+    let finishWasPaused = false;
     function finishWodEarly() {
       if (wodTimer.status !== 'running' && wodTimer.status !== 'paused') return;
-      completeWodAndOpenModal(Math.max(1, Math.round(getElapsedMs() / 1000)));
+      finishWasPaused = wodTimer.status === 'paused';
+      if (wodTimer.status === 'running') {
+        wodTimer.accumulatedMs = getElapsedMs();
+        clearInterval(wodTimer.intervalId);
+      }
+      const rounds = wodTimer.splits.length;
+      const infoEl = document.getElementById('finish-choice-text');
+      if (infoEl) {
+        infoEl.textContent = rounds === 0
+          ? 'Du hast noch keine Runde abgeschlossen. Hast du versehentlich gestartet? Du kannst das WOD sauber abbrechen.'
+          : `Aktuell ${rounds} Runde(n) (${formatClock(wodTimer.accumulatedMs / 1000)} Nettozeit${wodTimer.pauseCount > 0 ? `, ${wodTimer.pauseCount}× Pause` : ''}). Abschließen oder abbrechen?`;
+      }
+      document.getElementById('finish-choice-modal').classList.remove('hidden');
+    }
+    function confirmFinishWod() {
+      document.getElementById('finish-choice-modal').classList.add('hidden');
+      const totalSec = Math.max(1, Math.round(getElapsedMs() / 1000));
+      completeWodAndOpenModal(totalSec);
+    }
+    function confirmAbortWod() {
+      document.getElementById('finish-choice-modal').classList.add('hidden');
+      speakCoach('Workout abgebrochen.', true);
+      resetTimerToIdle();
+      showToast('🗑️ WOD abgebrochen (nicht gespeichert)');
+    }
+    function cancelFinishChoice() {
+      document.getElementById('finish-choice-modal').classList.add('hidden');
+      if (!finishWasPaused && wodTimer.status === 'running') {
+        wodTimer.startTimeMs = Date.now();
+        wodTimer.intervalId = setInterval(tickWodClock, 100);
+      }
     }
     function resetTimerToIdle() {
       clearInterval(wodTimer.intervalId);
@@ -1699,7 +1857,12 @@
       wodTimer.mode = settings.wodMode;
       wodTimer.splits = [];
       wodTimer.accumulatedMs = 0;
+      wodTimer.pauseCount = 0;
+      wodTimer.pausedMs = 0;
+      wodTimer.pauseStartedMs = 0;
+      wodTimer.firstStartWallMs = 0;
       wodTimer.cuesDone = {};
+      wodTimer.inRoundCuesDone = {};
       resetHrWorkoutTracking();
       setPreSelfieVisibility(true);
       document.getElementById('hero-clock').textContent = settings.wodMode === 'amrap' ? '20:00' : '00:00';
@@ -1818,17 +1981,29 @@
       const mode = wodTimer.mode;
       const avgHr = hrState.samples.length ? Math.round(hrState.samples.reduce((a, b) => a + b, 0) / hrState.samples.length) : null;
       const hasRoundHr = hrState.roundAvgHr.some(v => Number.isFinite(v));
+      const activePauseMs = (wodTimer.status === 'paused' && wodTimer.pauseStartedMs > 0) ? Math.max(0, Date.now() - wodTimer.pauseStartedMs) : 0;
+      const pausedSeconds = Math.max(0, Math.round((wodTimer.pausedMs + activePauseMs) / 1000));
+      const pauseCount = Math.max(0, Number(wodTimer.pauseCount) || 0);
+      const netSeconds = totalSec;
+      const grossSeconds = netSeconds + pausedSeconds;
       pendingSession = {
         id: 'w_' + Date.now(), date: localDateStr(), title: `Cindy — ${rounds} Runden`, mode,
         variant: mode === 'amrap' ? '20 Min AMRAP (RX)' : '20 Runden For Time (RX)',
-        rounds, totalSeconds: totalSec, splits: [...wodTimer.splits],
+        rounds, totalSeconds: netSeconds, netSeconds, grossSeconds, pausedSeconds, pauseCount,
+        splits: [...wodTimer.splits],
         roundAvgHr: hasRoundHr ? [...hrState.roundAvgHr] : [], roundMaxHr: hasRoundHr ? [...hrState.roundMaxHr] : [],
         rpe: 9, bottleneck: null, notes: '', avgHr, maxHr: hrState.maxBpm || null,
         beforePhoto: currentSelfies.before, afterPhoto: currentSelfies.after
       };
-      document.getElementById('summary-main-metric').textContent = `${rounds} Runden · ${formatClock(totalSec)}`;
+      document.getElementById('summary-main-metric').textContent = `${rounds} Runden · ${formatClock(netSeconds)}`;
       const hrText = avgHr ? ` · ❤️ Ø ${avgHr} BPM` : '';
       document.getElementById('summary-reps-metric').textContent = `${rounds * 5} Pull-ups · ${rounds * 10} Push-ups · ${rounds * 15} Air Squats${hrText}`;
+      const tbEl = document.getElementById('summary-time-breakdown');
+      if (tbEl) {
+        tbEl.textContent = pauseCount > 0
+          ? `Netto ${formatClock(netSeconds)} · Gesamt ${formatClock(grossSeconds)} (${pauseCount}× Pause / ${formatClock(pausedSeconds)}) — zählt nicht fürs Leaderboard`
+          : `Netto = Gesamtzeit ${formatClock(netSeconds)} · Ohne Pause (Leaderboard-gültig ✅)`;
+      }
       document.getElementById('summary-level-pill').textContent = computeLevel();
       document.getElementById('summary-variant').value = pendingSession.variant;
       document.getElementById('summary-rpe').value = 9;
@@ -1900,7 +2075,8 @@
         hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
         hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack, hasRpe10Survivor,
         hasHeartOfSteel, hasCoolHead, maxSingleWorkoutRounds, scaledCount,
-        streakStats, hasAvatar, hasNickname, isLightTheme, friendCount
+        streakStats, hasAvatar, hasNickname, isLightTheme, friendCount,
+        cleanWorkoutsCount, maxCleanRxRounds, bestCleanRxTime, cleanStreakMax
       } = ctx;
       return [
         // 52 bisherige Achievements
@@ -1972,7 +2148,14 @@
         { id: 'a65', icon: '🔥', title: '3-Tage-Streak', desc: 'An 3 Tagen in Folge trainiert', secret: false, unlocked: streakStats.longestStreak >= 3 },
         { id: 'a66', icon: '🗓️', title: '7-Tage-Streak', desc: 'Eine ganze Woche täglich trainiert', secret: false, unlocked: streakStats.longestStreak >= 7 },
         { id: 'a67', icon: '🏆', title: '14-Tage-Streak', desc: 'Zwei Wochen am Stück durchgezogen', secret: false, unlocked: streakStats.longestStreak >= 14 },
-        { id: 'a68', icon: '🤝', title: 'Box-Community', desc: 'Ersten Freund per PR-Code ins Leaderboard geholt', secret: false, unlocked: friendCount >= 1 }
+        { id: 'a68', icon: '🤝', title: 'Box-Community', desc: 'Ersten Freund per PR-Code ins Leaderboard geholt', secret: false, unlocked: friendCount >= 1 },
+        // 6 neue Achievements: Ohne Pause
+        { id: 'a69', icon: '🚫', title: 'Durchgezogen', desc: '1 Workout komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 1 },
+        { id: 'a70', icon: '🧱', title: 'Kein Stopp (5×)', desc: '5 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 5 },
+        { id: 'a71', icon: '🗿', title: 'Unbrechbar (10×)', desc: '10 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 10 },
+        { id: 'a72', icon: '🔥', title: '20 Runden nonstop', desc: '20+ RX-Runden komplett ohne Pause', secret: false, unlocked: maxCleanRxRounds >= 20 },
+        { id: 'a73', icon: '⚡', title: 'Sub-20 ohne Pause', desc: '20 RX-Runden unter 20:00 Min ohne Pause', secret: false, unlocked: bestCleanRxTime !== null && bestCleanRxTime < 1200 },
+        { id: 'a74', icon: '🏆', title: 'Eisen-Disziplin (3×)', desc: '3 Workouts in Folge ohne Pause', secret: false, unlocked: cleanStreakMax >= 3 }
       ];
     }
 
@@ -1982,9 +2165,13 @@
       updateStreakUI();
 
       const rx = workouts.filter(isRx);
+      const rxClean = rx.filter(isCleanWorkout);
       const ftAsc = rx.map(w => ({ ...w, benchSec: getTwentyRoundBenchmarkSec(w) })).filter(w => w.benchSec !== null).sort((a, b) => a.date.localeCompare(b.date));
+      const ftCleanAsc = rxClean.map(w => ({ ...w, benchSec: getTwentyRoundBenchmarkSec(w) })).filter(w => w.benchSec !== null).sort((a, b) => a.date.localeCompare(b.date));
       const bestTime = ftAsc.length ? Math.min(...ftAsc.map(w => w.benchSec)) : null;
+      const bestCleanTime = ftCleanAsc.length ? Math.min(...ftCleanAsc.map(w => w.benchSec)) : null;
       const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
+      const maxCleanRounds = rxClean.length ? Math.max(...rxClean.map(w => w.rounds)) : 0;
       const splitsAll = rx.flatMap(w => (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : (w.splits || []));
       const bestSplit = splitsAll.length ? Math.min(...splitsAll) : null;
 
@@ -2011,6 +2198,19 @@
       document.getElementById('stat-last-30d').textContent = String(workouts.filter(w => w.date >= d30 && w.date <= today).length);
       document.getElementById('stat-this-month').textContent = String(workouts.filter(w => w.date.startsWith(mPrefix)).length);
       document.getElementById('stat-total-reps').textContent = totalReps.toLocaleString('de-DE');
+      const netGrossEl = document.getElementById('stat-net-vs-gross');
+      if (netGrossEl) {
+        if (workouts.length) {
+          const avgNet = Math.round(workouts.reduce((s, w) => s + (Number(w.netSeconds ?? w.totalSeconds) || 0), 0) / workouts.length);
+          const avgGross = Math.round(workouts.reduce((s, w) => s + (Number(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0))) || 0), 0) / workouts.length);
+          netGrossEl.textContent = `${formatClock(avgNet)} / ${formatClock(avgGross)}`;
+        } else netGrossEl.textContent = '--';
+      }
+      const cleanEl = document.getElementById('stat-clean-sessions');
+      if (cleanEl) {
+        const cleanCount = workouts.filter(isCleanWorkout).length;
+        cleanEl.textContent = `${cleanCount} / ${workouts.length}`;
+      }
 
       if (progChart) progChart.destroy();
       progChart = makeChart(document.getElementById('progressionChart').getContext('2d'), {
@@ -2059,7 +2259,7 @@
         board = [
           { name: 'Games Elite', rounds: 31, bestTime: null, score: '31 Rnd' },
           { name: 'Box Top-Athlet', rounds: 27, bestTime: null, score: '27 Rnd' },
-          { name: `${nick} — PR`, rounds: maxRounds, bestTime: bestTime, score: `${maxRounds} Rnd${bestTime ? ` (${formatClock(bestTime)})` : ''}`, isUser: true },
+          { name: `${nick} — PR`, rounds: maxCleanRounds, bestTime: bestCleanTime, score: `${maxCleanRounds} Rnd${bestCleanTime ? ` (${formatClock(bestCleanTime)})` : ''}`, isUser: true },
           { name: 'Box RX Schnitt', rounds: 18, bestTime: null, score: '18 Rnd' },
           ...friendRows.map(f => ({ ...f, score: `${f.rounds} Rnd${f.bestTime ? ` (${formatClock(f.bestTime)})` : ''}` }))
         ].sort((a, b) => (b.rounds !== a.rounds) ? (b.rounds - a.rounds) : ((a.bestTime ?? Infinity) - (b.bestTime ?? Infinity)));
@@ -2160,7 +2360,18 @@
         hasAvatar,
         hasNickname: Boolean((settings.nickname || '').trim()),
         isLightTheme: settings.theme === 'light',
-        friendCount: friendPrs.length
+        friendCount: friendPrs.length,
+        cleanWorkoutsCount: workouts.filter(isCleanWorkout).length,
+        maxCleanRxRounds: maxCleanRounds,
+        bestCleanRxTime: bestCleanTime,
+        cleanStreakMax: (() => {
+          let cur = 0, best = 0;
+          workouts.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(w => {
+            if (isCleanWorkout(w)) { cur++; if (cur > best) best = cur; }
+            else cur = 0;
+          });
+          return best;
+        })()
       });
 
       // Besitzschutz: Einmal freigeschaltete Achievements bleiben bei Updates erhalten
@@ -2628,6 +2839,10 @@
         title: str(w.title, 120) || 'Cindy', mode, variant,
         rounds: Math.max(0, Math.min(200, Math.round(num(w.rounds, splits.length)))),
         totalSeconds: Math.max(0, Math.min(36000, Math.round(num(w.totalSeconds, splits.reduce((a, b) => a + b, 0))))),
+        netSeconds: Math.max(0, Math.min(36000, Math.round(num(w.netSeconds ?? w.totalSeconds, splits.reduce((a, b) => a + b, 0))))),
+        pausedSeconds: Math.max(0, Math.min(36000, Math.round(num(w.pausedSeconds, 0)))),
+        pauseCount: Math.max(0, Math.min(999, Math.round(num(w.pauseCount, 0)))),
+        grossSeconds: Math.max(0, Math.min(72000, Math.round(num(w.grossSeconds, num(w.netSeconds ?? w.totalSeconds, splits.reduce((a, b) => a + b, 0)) + num(w.pausedSeconds, 0))))),
         splits, roundAvgHr: Array.isArray(w.roundAvgHr) ? w.roundAvgHr.map(hr) : [], roundMaxHr: Array.isArray(w.roundMaxHr) ? w.roundMaxHr.map(hr) : [],
         rpe: Math.max(1, Math.min(10, Math.round(num(w.rpe, 9)))),
         bottleneck: ['pullups', 'pushups', 'squats', 'cardio'].includes(w.bottleneck) ? w.bottleneck : null,
@@ -2810,6 +3025,9 @@
                 <div class="text-[10px] font-mono text-slate-400">${escapeHtml(w.date)} · ${escapeHtml(w.variant)}</div>
                 <div class="text-sm font-black text-white mt-0.5">${escapeHtml(w.title)}</div>
                 ${hrInfo ? `<div class="text-[10px] font-mono font-bold text-dangerBox mt-0.5">${escapeHtml(hrInfo)}</div>` : ''}
+                ${(Number(w.pauseCount) > 0 || Number(w.pausedSeconds) > 0)
+                  ? `<div class="text-[10px] font-mono font-bold text-amberBox mt-0.5">⏸️ ${Number(w.pauseCount) || 1}× Pause (${formatClock(Number(w.pausedSeconds) || 0)}) · Gesamt ${formatClock(Number(w.grossSeconds) || (Number(w.totalSeconds) + (Number(w.pausedSeconds) || 0)))} · Nicht im Leaderboard</div>`
+                  : `<div class="text-[10px] font-mono text-volt/80 mt-0.5">✅ Ohne Pause · Netto = Gesamt</div>`}
               </div>
               <div class="flex items-start gap-2">
                 <div class="text-right font-mono"><div class="text-base font-black text-volt">${w.rounds} Rnd</div><div class="text-[11px] text-cyanBox">${formatClock(w.totalSeconds)} (Ø ${avg}s)</div></div>
