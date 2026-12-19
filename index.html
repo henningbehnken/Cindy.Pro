@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.26.0" />
-  <title>CINDY PRO v3.26.0</title>
+  <meta name="application-version" content="3.27.0" />
+  <title>CINDY PRO v3.27.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -101,8 +101,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.26.0</span>
-            <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Day-Streak">🔥 0d</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.27.0</span>
+            <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
           </div>
@@ -270,29 +270,33 @@
         </div>
       </div>
 
-      <!-- BL-04: DAY-STREAK & KONSTANZ-KARTE -->
+      <!-- BL-04 / v3.27: FLEXIBLE STREAK- & KONSTANZ-KARTE -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">🔥 Day-Streak &amp; Konstanz</h2>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 id="streak-card-title" class="text-xs font-black uppercase tracking-wider text-amberBox">🔥 Streak &amp; Konstanz</h2>
           <span id="streak-status-pill" class="px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-extrabold text-slate-400">--</span>
+        </div>
+        <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
+          <button id="streak-mode-pill-daily" onclick="setStreakMode('daily')" class="flex-1 py-1.5 rounded-lg bg-volt text-boxBg">Täglich</button>
+          <button id="streak-mode-pill-eod" onclick="setStreakMode('eod')" class="flex-1 py-1.5 rounded-lg text-slate-400">Alle 2 Tage</button>
+          <button id="streak-mode-pill-weekly" onclick="setStreakMode('weekly')" class="flex-1 py-1.5 rounded-lg text-slate-400">Weekly</button>
         </div>
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
             <div id="streak-current-val" class="font-mono font-black text-lg text-amberBox">0d</div>
-            <div class="text-[10px] text-slate-400">Aktueller Streak</div>
+            <div id="streak-current-label" class="text-[10px] text-slate-400">Aktueller Streak</div>
           </div>
           <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
             <div id="streak-longest-val" class="font-mono font-black text-lg text-volt">0d</div>
-            <div class="text-[10px] text-slate-400">Längster Streak</div>
+            <div id="streak-longest-label" class="text-[10px] text-slate-400">Längster Streak</div>
           </div>
           <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
             <div id="streak-weekly-val" class="font-mono font-black text-lg text-cyanBox">0 Rnd</div>
-            <div class="text-[10px] text-slate-400">Diese Woche (Mo–So)</div>
+            <div id="streak-weekly-label" class="text-[10px] text-slate-400">Diese Woche (Mo–So)</div>
           </div>
         </div>
-        <div id="streak-risk-banner" class="hidden rounded-xl bg-amberBox/15 border border-amberBox/45 px-3 py-2 text-xs font-extrabold text-amberBox">
-          ⚠️ Heute trainieren! Dein <span id="streak-risk-days">0</span>-Tage-Streak ist sonst morgen vorbei.
-        </div>
+        <div id="streak-mode-hint" class="text-[10px] text-slate-400 leading-snug px-0.5"></div>
+        <div id="streak-risk-banner" class="hidden rounded-xl bg-amberBox/15 border border-amberBox/45 px-3 py-2 text-xs font-extrabold text-amberBox"></div>
       </div>
 
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
@@ -673,6 +677,32 @@
         </div>
       </div>
 
+      <!-- v3.27: Streak-Modus & Wochenziel -->
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+        <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">🔥 Streak-Modus &amp; Wochenziel</h2>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button id="setup-streak-daily" onclick="setStreakMode('daily')" class="py-2.5 px-2 rounded-xl bg-volt text-boxBg font-black text-[11px]">🔥 Täglich</button>
+          <button id="setup-streak-eod" onclick="setStreakMode('eod')" class="py-2.5 px-2 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-[11px]">⏱️ Alle 2 Tage</button>
+          <button id="setup-streak-weekly" onclick="setStreakMode('weekly')" class="py-2.5 px-2 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-[11px]">📅 Weekly</button>
+        </div>
+        <div class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3">
+          <div>
+            <div class="text-xs font-extrabold text-white">Workouts pro Woche (Weekly Streak)</div>
+            <div class="text-[10px] text-slate-400">Mindestanzahl Mo–So für eine erfüllte Woche</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="adjustWeeklyGoal(-1)" class="w-9 h-9 rounded-xl bg-boxElevated border border-slate-700 font-black text-white">-</button>
+            <span id="setup-weekly-goal-val" class="font-mono font-black text-sm text-amberBox w-10 text-center">3×</span>
+            <button onclick="adjustWeeklyGoal(1)" class="w-9 h-9 rounded-xl bg-boxElevated border border-slate-700 font-black text-white">+</button>
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400 leading-relaxed">
+          <strong class="text-slate-200">Täglich:</strong> Jeden Tag trainieren. ·
+          <strong class="text-slate-200">Alle 2 Tage:</strong> Maximal 1 Ruhetag zwischen zwei Trainings. ·
+          <strong class="text-slate-200">Weekly:</strong> Jede Kalenderwoche (Mo–So) mindestens das Wochenziel schaffen.
+        </p>
+      </div>
+
       <!-- BL-01: Design-Umschalter -->
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <h2 class="text-xs font-black uppercase tracking-wider text-white">🎨 Erscheinungsbild</h2>
@@ -770,7 +800,7 @@
 
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">💾 Backup &amp; Wiederherstellung</h2>
-        <p class="text-[11px] text-slate-400">Exportiert Workouts (inkl. Splits, Puls &amp; Fotos), Freunde-Leaderboard und Einstellungen (inkl. Profilbild &amp; Design) als JSON-Datei. Webhook-URL und E-Mail werden bewusst nicht exportiert. Beim Import werden nur neue Sessions und fehlende/bessere Freunde-PRs ergänzt.</p>
+        <p class="text-[11px] text-slate-400">Exportiert Workouts (inkl. Splits, Puls &amp; Fotos), Freunde-Leaderboard und Einstellungen (inkl. Profilbild, Design &amp; Streak-Modus) als JSON-Datei. Webhook-URL und E-Mail werden bewusst nicht exportiert. Beim Import werden nur neue Sessions und fehlende/bessere Freunde-PRs ergänzt.</p>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="exportBackup()" class="py-2.5 rounded-xl bg-amberBox/15 border border-amberBox/40 text-amberBox font-extrabold text-xs hover:bg-amberBox/25 active:scale-95">⬇️ Backup exportieren</button>
           <label class="py-2.5 rounded-xl bg-boxElevated border border-slate-700 text-slate-200 font-extrabold text-xs text-center cursor-pointer active:scale-95">
@@ -926,9 +956,16 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.26.0';
+    const APP_VERSION = '3.27.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.27.0', date: '2026-12-19', title: 'Wählbare Streak-Modi: Täglich, Alle 2 Tage & Weekly Streak', items: [
+        ['Neu', 'Streak-Modus direkt in Analyse & Setup umschaltbar: Täglich, Alle 2 Tage (max. 1 Ruhetag) oder Weekly Streak'],
+        ['Neu', 'Wochenziel für Weekly Streak konfigurierbar (1–7 Workouts pro Woche, Mo–So)'],
+        ['Neu', 'Weekly Streak zählt aufeinanderfolgende erfüllte Kalenderwochen; laufende Woche bricht den Streak erst am Wochenwechsel'],
+        ['Neu', 'Alle-2-Tage-Streak bleibt über einen Ruhetag aktiv und warnt erst am 2. trainingsfreien Tag'],
+        ['Neu', 'Header-Badge, Risiko-Banner, Backup & CINDY:-Share-Code an den aktiven Streak-Modus angepasst (abwärtskompatibel)']
+      ]},
       { v: '3.26.0', date: '2026-12-19', title: 'CSV-Export, Desktop-Shortcuts, aufklappbare Splits & Kodierungs-/Bugfixes', items: [
         ['Neu', 'CSV-Export aller gespeicherten Workouts (inkl. Netto-/Gesamtzeit, Pausen, Puls & Splits) direkt im Verlauf-Tab'],
         ['Neu', 'Aufklappbare Runden-Splits direkt in jeder Session-Karte im Verlauf'],
@@ -1000,6 +1037,8 @@
       soundEnabled: true,
       voiceCoachEnabled: true,
       milestoneCoachEnabled: true,
+      streakMode: 'daily',
+      weeklyGoalWorkouts: 3,
       webhookUrl: '',
       recipientEmail: '',
       autoSendEmail: false
@@ -1174,83 +1213,233 @@
       }
     }
 
-    /* ---------- BL-04: Day-Streaks & Wochensumme (Mo–So) ---------- */
+    /* ---------- BL-04 / v3.27: Flexible Streaks (Täglich | Alle 2 Tage | Weekly) ---------- */
     function getWeekStartDateStr(refDate = new Date()) {
-      const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), 12, 0, 0);
       const day = d.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
       return localDateStr(d);
     }
+    function dayDiff(dateStrA, dateStrB) {
+      const a = new Date(dateStrA + 'T12:00:00').getTime();
+      const b = new Date(dateStrB + 'T12:00:00').getTime();
+      return Math.round((b - a) / 86400000);
+    }
+    function shiftWeekStart(weekStartStr, deltaWeeks) {
+      const d = new Date(weekStartStr + 'T12:00:00');
+      d.setDate(d.getDate() + deltaWeeks * 7);
+      return localDateStr(d);
+    }
+    function setStreakMode(mode) {
+      settings.streakMode = ['daily', 'eod', 'weekly'].includes(mode) ? mode : 'daily';
+      try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+      updateSettingsUI();
+      updateStreakUI();
+      if (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
+      const names = { daily: '🔥 Täglicher Streak', eod: '⏱️ Alle-2-Tage-Streak', weekly: '📅 Weekly Streak' };
+      showToast(`${names[settings.streakMode]} aktiv`);
+    }
+    function adjustWeeklyGoal(delta) {
+      const cur = Math.max(1, Math.min(7, Number(settings.weeklyGoalWorkouts) || 3));
+      settings.weeklyGoalWorkouts = Math.max(1, Math.min(7, cur + delta));
+      try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+      updateSettingsUI();
+      updateStreakUI();
+      if (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
+    }
     function computeDayStreakStats() {
       const todayDate = new Date();
+      todayDate.setHours(12, 0, 0, 0);
       const today = localDateStr(todayDate);
-      const yDate = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate(), 12, 0, 0);
-      yDate.setDate(yDate.getDate() - 1);
+      const yDate = new Date(todayDate); yDate.setDate(yDate.getDate() - 1);
       const yesterday = localDateStr(yDate);
-      const uniqueDates = [...new Set(workouts.map(w => w.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
+      const d2Date = new Date(todayDate); d2Date.setDate(d2Date.getDate() - 2);
+      const twoDaysAgo = localDateStr(d2Date);
+
+      const validWorkouts = workouts.filter(w => typeof w.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.date));
+      const uniqueDates = [...new Set(validWorkouts.map(w => w.date))].sort();
       const dateSet = new Set(uniqueDates);
 
-      let longestStreak = 0, run = 0;
+      // 1) Täglicher Streak (max. 0 Ruhetage)
+      let dailyLongest = 0, run = 0;
       for (let i = 0; i < uniqueDates.length; i++) {
-        if (i === 0) {
-          run = 1;
-        } else {
-          const prevMs = new Date(uniqueDates[i - 1] + 'T12:00:00').getTime();
-          const curMs = new Date(uniqueDates[i] + 'T12:00:00').getTime();
-          const diffDays = Math.round((curMs - prevMs) / 86400000);
-          run = diffDays === 1 ? run + 1 : 1;
-        }
-        if (run > longestStreak) longestStreak = run;
+        run = i === 0 ? 1 : (dayDiff(uniqueDates[i - 1], uniqueDates[i]) === 1 ? run + 1 : 1);
+        if (run > dailyLongest) dailyLongest = run;
       }
-
       const trainedToday = dateSet.has(today);
       const trainedYesterday = dateSet.has(yesterday);
-      let currentStreak = 0;
+      const trainedTwoDaysAgo = dateSet.has(twoDaysAgo);
+      let dailyCurrent = 0;
       if (trainedToday || trainedYesterday) {
-        let cursor = trainedToday
-          ? new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate(), 12, 0, 0)
-          : new Date(yDate.getFullYear(), yDate.getMonth(), yDate.getDate(), 12, 0, 0);
+        let cursor = new Date(trainedToday ? todayDate : yDate);
         while (dateSet.has(localDateStr(cursor))) {
-          currentStreak++;
-          cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1);
+          dailyCurrent++;
+          cursor.setDate(cursor.getDate() - 1);
         }
       }
-      const atRisk = !trainedToday && trainedYesterday && currentStreak > 0;
+      const dailyAtRisk = !trainedToday && trainedYesterday && dailyCurrent > 0;
 
-      const weekStart = getWeekStartDateStr();
-      const weeklyRounds = workouts
-        .filter(w => w.date >= weekStart && w.date <= today)
+      // 2) Alle-2-Tage-Streak (max. 1 Ruhetag -> Abstand <= 2 Tage)
+      let eodLongest = 0, eodRun = 0;
+      for (let i = 0; i < uniqueDates.length; i++) {
+        eodRun = i === 0 ? 1 : (dayDiff(uniqueDates[i - 1], uniqueDates[i]) <= 2 ? eodRun + 1 : 1);
+        if (eodRun > eodLongest) eodLongest = eodRun;
+      }
+      let eodCurrent = 0;
+      if (uniqueDates.length) {
+        const lastDate = uniqueDates[uniqueDates.length - 1];
+        if (dayDiff(lastDate, today) <= 2 && dayDiff(lastDate, today) >= 0) {
+          eodCurrent = 1;
+          for (let i = uniqueDates.length - 2; i >= 0; i--) {
+            if (dayDiff(uniqueDates[i], uniqueDates[i + 1]) <= 2) eodCurrent++;
+            else break;
+          }
+        }
+      }
+      const eodAtRisk = !trainedToday && !trainedYesterday && trainedTwoDaysAgo && eodCurrent > 0;
+
+      // 3) Weekly Streak (Mo-So, konfigurierbares Wochenziel)
+      const weeklyGoal = Math.max(1, Math.min(7, Number(settings.weeklyGoalWorkouts) || 3));
+      const weekCounts = new Map();
+      validWorkouts.forEach(w => {
+        const ws = getWeekStartDateStr(new Date(w.date + 'T12:00:00'));
+        weekCounts.set(ws, (weekCounts.get(ws) || 0) + 1);
+      });
+      const currentWeekStart = getWeekStartDateStr(todayDate);
+      const currentWeekWorkouts = weekCounts.get(currentWeekStart) || 0;
+      const weeklyRemaining = Math.max(0, weeklyGoal - currentWeekWorkouts);
+      const currentWeekFulfilled = currentWeekWorkouts >= weeklyGoal;
+
+      const fulfilledWeeks = [...weekCounts.entries()]
+        .filter(([, cnt]) => cnt >= weeklyGoal)
+        .map(([ws]) => ws)
+        .sort();
+      const fulfilledWeekSet = new Set(fulfilledWeeks);
+
+      let weeklyLongest = 0, wRun = 0;
+      for (let i = 0; i < fulfilledWeeks.length; i++) {
+        wRun = i === 0 ? 1 : (dayDiff(fulfilledWeeks[i - 1], fulfilledWeeks[i]) === 7 ? wRun + 1 : 1);
+        if (wRun > weeklyLongest) weeklyLongest = wRun;
+      }
+      let weeklyCurrent = 0;
+      let cursorWeek = currentWeekFulfilled ? currentWeekStart : shiftWeekStart(currentWeekStart, -1);
+      while (fulfilledWeekSet.has(cursorWeek)) {
+        weeklyCurrent++;
+        cursorWeek = shiftWeekStart(cursorWeek, -1);
+      }
+      const weeklyAtRisk = !currentWeekFulfilled && weeklyCurrent > 0 && weeklyRemaining > 0;
+
+      const weeklyRounds = validWorkouts
+        .filter(w => w.date >= currentWeekStart && w.date <= today)
         .reduce((sum, w) => sum + (Number(w.rounds) || 0), 0);
 
-      return { currentStreak, longestStreak, weeklyRounds, trainedToday, atRisk };
+      const mode = ['daily', 'eod', 'weekly'].includes(settings.streakMode) ? settings.streakMode : 'daily';
+      const activeCurrent = mode === 'weekly' ? weeklyCurrent : (mode === 'eod' ? eodCurrent : dailyCurrent);
+      const activeLongest = mode === 'weekly' ? weeklyLongest : (mode === 'eod' ? eodLongest : dailyLongest);
+      const activeAtRisk = mode === 'weekly' ? weeklyAtRisk : (mode === 'eod' ? eodAtRisk : dailyAtRisk);
+      const unit = mode === 'weekly' ? 'w' : (mode === 'eod' ? '×' : 'd');
+
+      return {
+        mode, unit,
+        currentStreak: activeCurrent,
+        longestStreak: activeLongest,
+        atRisk: activeAtRisk,
+        dailyCurrent, dailyLongest, dailyAtRisk,
+        eodCurrent, eodLongest, eodAtRisk,
+        weeklyCurrent, weeklyLongest, weeklyAtRisk,
+        weeklyGoal, currentWeekWorkouts, weeklyRemaining, currentWeekFulfilled,
+        weeklyRounds, trainedToday, trainedYesterday
+      };
     }
     function updateStreakUI() {
       const st = computeDayStreakStats();
+      ['daily', 'eod', 'weekly'].forEach(m => {
+        const pill = document.getElementById(`streak-mode-pill-${m}`);
+        if (pill) pill.className = m === st.mode
+          ? 'flex-1 py-1.5 rounded-lg bg-volt text-boxBg'
+          : 'flex-1 py-1.5 rounded-lg text-slate-400';
+      });
+
       const hBadge = document.getElementById('header-streak-badge');
       if (hBadge) {
-        hBadge.textContent = `🔥 ${st.currentStreak}d`;
+        const label = st.mode === 'weekly' ? `${st.currentStreak}w` : (st.mode === 'eod' ? `${st.currentStreak}×` : `${st.currentStreak}d`);
+        hBadge.textContent = `🔥 ${label}`;
+        hBadge.title = st.mode === 'weekly' ? 'Aktueller Weekly Streak' : (st.mode === 'eod' ? 'Aktueller Alle-2-Tage-Streak' : 'Aktueller Day-Streak');
         hBadge.className = st.currentStreak > 0
           ? 'px-1.5 py-0.5 rounded-md bg-amberBox/20 border border-amberBox/50 text-amberBox font-mono font-extrabold text-[10px]'
           : 'px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-400 font-mono font-bold text-[10px]';
       }
+
+      const titleEl = document.getElementById('streak-card-title');
+      if (titleEl) {
+        titleEl.textContent = st.mode === 'weekly'
+          ? '🔥 Weekly Streak & Konstanz'
+          : (st.mode === 'eod' ? '🔥 Alle-2-Tage-Streak & Konstanz' : '🔥 Day-Streak & Konstanz');
+      }
+
       const curEl = document.getElementById('streak-current-val');
       const longEl = document.getElementById('streak-longest-val');
       const wkEl = document.getElementById('streak-weekly-val');
+      const curLbl = document.getElementById('streak-current-label');
+      const longLbl = document.getElementById('streak-longest-label');
+      const wkLbl = document.getElementById('streak-weekly-label');
+      const hintEl = document.getElementById('streak-mode-hint');
       const pill = document.getElementById('streak-status-pill');
       const risk = document.getElementById('streak-risk-banner');
-      const riskDays = document.getElementById('streak-risk-days');
-      if (curEl) curEl.textContent = `${st.currentStreak}d`;
-      if (longEl) longEl.textContent = `${st.longestStreak}d`;
-      if (wkEl) wkEl.textContent = `${st.weeklyRounds} Rnd`;
-      if (pill) {
-        if (st.trainedToday) { pill.textContent = '✅ Heute erledigt'; pill.className = 'px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 text-[10px] font-extrabold text-volt'; }
-        else if (st.atRisk) { pill.textContent = '⚠️ Heute trainieren!'; pill.className = 'px-2 py-0.5 rounded-lg bg-amberBox/20 border border-amberBox/50 text-[10px] font-extrabold text-amberBox'; }
-        else { pill.textContent = 'Starte deinen Streak'; pill.className = 'px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-extrabold text-slate-400'; }
-      }
-      if (risk && riskDays) {
-        riskDays.textContent = String(st.currentStreak);
-        risk.classList.toggle('hidden', !st.atRisk);
+
+      if (st.mode === 'weekly') {
+        if (curEl) curEl.textContent = `${st.weeklyCurrent}w`;
+        if (longEl) longEl.textContent = `${st.weeklyLongest}w`;
+        if (wkEl) wkEl.textContent = `${st.currentWeekWorkouts}/${st.weeklyGoal}×`;
+        if (curLbl) curLbl.textContent = 'Wochen in Folge';
+        if (longLbl) longLbl.textContent = 'Bester Weekly';
+        if (wkLbl) wkLbl.textContent = `Wochenziel (${st.weeklyRounds} Rnd)`;
+        if (hintEl) hintEl.textContent = `Ziel: mind. ${st.weeklyGoal} Workout${st.weeklyGoal === 1 ? '' : 's'} pro Kalenderwoche (Mo–So).`;
+        if (pill) {
+          if (st.currentWeekFulfilled) { pill.textContent = '✅ Wochenziel erreicht'; pill.className = 'px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 text-[10px] font-extrabold text-volt'; }
+          else if (st.atRisk) { pill.textContent = `⚠️ Noch ${st.weeklyRemaining}× offen`; pill.className = 'px-2 py-0.5 rounded-lg bg-amberBox/20 border border-amberBox/50 text-[10px] font-extrabold text-amberBox'; }
+          else { pill.textContent = `${st.currentWeekWorkouts}/${st.weeklyGoal} diese Woche`; pill.className = 'px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-extrabold text-slate-400'; }
+        }
+        if (risk) {
+          risk.textContent = `⚠️ Diese Woche fehlen noch ${st.weeklyRemaining} Workout${st.weeklyRemaining === 1 ? '' : 's'}, um deinen ${st.weeklyCurrent}-Wochen-Streak zu halten.`;
+          risk.classList.toggle('hidden', !st.atRisk);
+        }
+      } else if (st.mode === 'eod') {
+        if (curEl) curEl.textContent = `${st.eodCurrent}×`;
+        if (longEl) longEl.textContent = `${st.eodLongest}×`;
+        if (wkEl) wkEl.textContent = `${st.weeklyRounds} Rnd`;
+        if (curLbl) curLbl.textContent = 'Trainingstage aktiv';
+        if (longLbl) longLbl.textContent = 'Längste Serie';
+        if (wkLbl) wkLbl.textContent = 'Diese Woche (Mo–So)';
+        if (hintEl) hintEl.textContent = 'Maximal 1 Ruhetag zwischen zwei Trainings. Gezählt werden aktive Trainingstage in der Serie.';
+        if (pill) {
+          if (st.trainedToday) { pill.textContent = '✅ Heute erledigt'; pill.className = 'px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 text-[10px] font-extrabold text-volt'; }
+          else if (st.trainedYesterday) { pill.textContent = '😌 Ruhetag erlaubt'; pill.className = 'px-2 py-0.5 rounded-lg bg-cyanBox/15 border border-cyanBox/40 text-[10px] font-extrabold text-cyanBox'; }
+          else if (st.atRisk) { pill.textContent = '⚠️ Heute trainieren!'; pill.className = 'px-2 py-0.5 rounded-lg bg-amberBox/20 border border-amberBox/50 text-[10px] font-extrabold text-amberBox'; }
+          else { pill.textContent = 'Starte deinen Rhythmus'; pill.className = 'px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-extrabold text-slate-400'; }
+        }
+        if (risk) {
+          risk.textContent = `⚠️ Heute trainieren! Dein letzter Trainingstag war vorgestern – sonst endet deine ${st.eodCurrent}×-Serie.`;
+          risk.classList.toggle('hidden', !st.atRisk);
+        }
+      } else {
+        if (curEl) curEl.textContent = `${st.dailyCurrent}d`;
+        if (longEl) longEl.textContent = `${st.dailyLongest}d`;
+        if (wkEl) wkEl.textContent = `${st.weeklyRounds} Rnd`;
+        if (curLbl) curLbl.textContent = 'Aktueller Streak';
+        if (longLbl) longLbl.textContent = 'Längster Streak';
+        if (wkLbl) wkLbl.textContent = 'Diese Woche (Mo–So)';
+        if (hintEl) hintEl.textContent = 'Jeder aufeinanderfolgende Kalendertag zählt (+1d). Ein Tag Pause setzt den Streak zurück.';
+        if (pill) {
+          if (st.trainedToday) { pill.textContent = '✅ Heute erledigt'; pill.className = 'px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 text-[10px] font-extrabold text-volt'; }
+          else if (st.atRisk) { pill.textContent = '⚠️ Heute trainieren!'; pill.className = 'px-2 py-0.5 rounded-lg bg-amberBox/20 border border-amberBox/50 text-[10px] font-extrabold text-amberBox'; }
+          else { pill.textContent = 'Starte deinen Streak'; pill.className = 'px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-extrabold text-slate-400'; }
+        }
+        if (risk) {
+          risk.textContent = `⚠️ Heute trainieren! Dein ${st.dailyCurrent}-Tage-Streak ist sonst morgen vorbei.`;
+          risk.classList.toggle('hidden', !st.atRisk);
+        }
       }
     }
 
@@ -2152,10 +2341,10 @@
         { id: 'a61', icon: '🥉', title: '300 Reps', desc: '300 Gesamt-Wiederholungen erreicht', secret: false, unlocked: totalReps >= 300 },
         { id: 'a62', icon: '⏱️', title: 'Sub-90 Split', desc: 'Eine RX-Runde unter 90s geschafft', secret: false, unlocked: bestSplit !== null && bestSplit < 90 },
         { id: 'a63', icon: '⚡', title: 'Sub-75 Split', desc: 'Eine RX-Runde unter 75s geschafft', secret: false, unlocked: bestSplit !== null && bestSplit < 75 },
-        { id: 'a64', icon: '🔥', title: '2-Tage-Streak', desc: 'An 2 Tagen in Folge trainiert', secret: false, unlocked: streakStats.longestStreak >= 2 },
-        { id: 'a65', icon: '🔥', title: '3-Tage-Streak', desc: 'An 3 Tagen in Folge trainiert', secret: false, unlocked: streakStats.longestStreak >= 3 },
-        { id: 'a66', icon: '🗓️', title: '7-Tage-Streak', desc: 'Eine ganze Woche täglich trainiert', secret: false, unlocked: streakStats.longestStreak >= 7 },
-        { id: 'a67', icon: '🏆', title: '14-Tage-Streak', desc: 'Zwei Wochen am Stück durchgezogen', secret: false, unlocked: streakStats.longestStreak >= 14 },
+        { id: 'a64', icon: '🔥', title: '2-Tage-Streak', desc: 'An 2 Tagen in Folge trainiert', secret: false, unlocked: streakStats.dailyLongest >= 2 },
+        { id: 'a65', icon: '🔥', title: '3-Tage-Streak', desc: 'An 3 Tagen in Folge trainiert', secret: false, unlocked: streakStats.dailyLongest >= 3 },
+        { id: 'a66', icon: '🗓️', title: '7-Tage-Streak', desc: 'Eine ganze Woche täglich trainiert', secret: false, unlocked: streakStats.dailyLongest >= 7 },
+        { id: 'a67', icon: '🏆', title: '14-Tage-Streak', desc: 'Zwei Wochen am Stück durchgezogen', secret: false, unlocked: streakStats.dailyLongest >= 14 },
         { id: 'a68', icon: '🤝', title: 'Box-Community', desc: 'Ersten Freund per PR-Code ins Leaderboard geholt', secret: false, unlocked: friendCount >= 1 },
         { id: 'a69', icon: '🚫', title: 'Durchgezogen', desc: '1 Workout komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 1 },
         { id: 'a70', icon: '🧱', title: 'Kein Stopp (5×)', desc: '5 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 5 },
@@ -2257,9 +2446,11 @@
         weeklyRounds: Number(f.weeklyRounds) || 0,
         streak: Number(f.streak) || 0,
         bestStreak: Number(f.bestStreak) || 0,
+        streakMode: f.streakMode || 'daily',
         isFriend: true
       }));
 
+      const streakUnit = u => u === 'weekly' ? 'w' : (u === 'eod' ? '×' : 'd');
       let board = [];
       if (leaderboardTab === 'alltime') {
         board = [
@@ -2275,9 +2466,13 @@
           ...friendRows.map(f => ({ ...f, score: `${f.weeklyRounds} Rnd (Woche)` }))
         ].sort((a, b) => (b.weeklyRounds !== a.weeklyRounds) ? (b.weeklyRounds - a.weeklyRounds) : (b.rounds - a.rounds));
       } else {
+        const myUnit = streakUnit(streakStats.mode);
         board = [
-          { name: `${nick}`, streak: streakStats.currentStreak, bestStreak: streakStats.longestStreak, score: `🔥 ${streakStats.currentStreak}d (Best ${streakStats.longestStreak}d)`, isUser: true },
-          ...friendRows.map(f => ({ ...f, score: `🔥 ${f.streak}d (Best ${f.bestStreak}d)` }))
+          { name: `${nick}`, streak: streakStats.currentStreak, bestStreak: streakStats.longestStreak, score: `🔥 ${streakStats.currentStreak}${myUnit} (Best ${streakStats.longestStreak}${myUnit})`, isUser: true },
+          ...friendRows.map(f => {
+            const fu = streakUnit(f.streakMode);
+            return { ...f, score: `🔥 ${f.streak}${fu} (Best ${f.bestStreak}${fu})` };
+          })
         ].sort((a, b) => (b.streak !== a.streak) ? (b.streak - a.streak) : (b.bestStreak - a.bestStreak));
       }
 
@@ -2843,563 +3038,717 @@
         totalSeconds: Math.max(0, Math.min(36000, Math.round(num(w.totalSeconds, splits.reduce((a, b) => a + b, 0))))),
         netSeconds: Math.max(0, Math.min(36000, Math.round(num(w.netSeconds ?? w.totalSeconds, splits.reduce((a, b) => a + b, 0))))),
         pausedSeconds: Math.max(0, Math.min(36000, Math.round(num(w.pausedSeconds, 0)))),
-        pauseCount: Math.max(0, Math.min(999, Math.round(num(w.pauseCount, 0)))),
-        grossSeconds: Math.max(0, Math.min(72000, Math.round(num(w.grossSeconds, num(w.netSeconds ?? w.totalSeconds, splits.reduce((a, b) => a + b, 0)) + num(w.pausedSeconds, 0))))),
-        splits, roundAvgHr: Array.isArray(w.roundAvgHr) ? w.roundAvgHr.map(hr) : [], roundMaxHr: Array.isArray(w.roundMaxHr) ? w.roundMaxHr.map(hr) : [],
+        pauseCount: Math.max(0, Math.min(500, Math.round(num(w.pauseCount, 0)))),
+        grossSeconds: Math.max(0, Math.min(72000, Math.round(num(w.grossSeconds, (Number(w.netSeconds ?? w.totalSeconds) || 0) + (Number(w.pausedSeconds) || 0))))),
+        splits,
+        roundAvgHr: Array.isArray(w.roundAvgHr) ? w.roundAvgHr.slice(0, 200).map(hr) : [],
+        roundMaxHr: Array.isArray(w.roundMaxHr) ? w.roundMaxHr.slice(0, 200).map(hr) : [],
         rpe: Math.max(1, Math.min(10, Math.round(num(w.rpe, 9)))),
         bottleneck: ['pullups', 'pushups', 'squats', 'cardio'].includes(w.bottleneck) ? w.bottleneck : null,
         notes: str(w.notes, 1000), avgHr: hr(w.avgHr), maxHr: hr(w.maxHr),
         beforePhoto: photo(w.beforePhoto), afterPhoto: photo(w.afterPhoto)
       };
     }
-    function sortWorkouts() { workouts.sort((a, b) => b.date.localeCompare(a.date)); }
-    function sanitizeImportedSettings(raw) {
-      if (!raw || typeof raw !== 'object') return null;
-      const out = {};
-      if (raw.theme === 'light' || raw.theme === 'dark') out.theme = raw.theme;
-      if (typeof raw.nickname === 'string') out.nickname = raw.nickname.trim().slice(0, 24);
-      if (raw.avatarDataUrl === null) out.avatarDataUrl = null;
-      else if (typeof raw.avatarDataUrl === 'string' && raw.avatarDataUrl.length < 250000 && PHOTO_RE.test(raw.avatarDataUrl)) out.avatarDataUrl = raw.avatarDataUrl;
-      if (raw.wodMode === 'amrap' || raw.wodMode === 'fortime') out.wodMode = raw.wodMode;
-      if (Number.isFinite(Number(raw.targetPaceSec))) out.targetPaceSec = Math.max(30, Math.min(120, Math.round(Number(raw.targetPaceSec) * 10) / 10));
-      if (['rampup', 'even', 'negative', 'push'].includes(raw.pacingStrategy)) out.pacingStrategy = raw.pacingStrategy;
-      if (Number.isFinite(Number(raw.maxHr))) out.maxHr = Math.max(140, Math.min(220, Math.round(Number(raw.maxHr))));
-      ['hrCoachingEnabled', 'soundEnabled', 'voiceCoachEnabled', 'milestoneCoachEnabled', 'autoSendEmail'].forEach(k => {
-        if (typeof raw[k] === 'boolean') out[k] = raw[k];
-      });
-      return Object.keys(out).length ? out : null;
-    }
-    function sanitizeFriendEntry(f) {
-      if (!f || typeof f !== 'object' || typeof f.name !== 'string') return null;
-      const name = f.name.trim().slice(0, 24);
-      if (!name || !Number.isFinite(Number(f.rounds))) return null;
+
+    function sanitizeFriendPr(f) {
+      if (!f || typeof f !== 'object') return null;
+      const name = String(f.name || '').trim().slice(0, 24);
+      const rounds = Math.max(0, Math.min(200, Math.round(Number(f.rounds) || 0)));
+      if (!name || !rounds) return null;
+      const bt = Number.isFinite(Number(f.bestTime)) && Number(f.bestTime) > 0 && Number(f.bestTime) < 36000 ? Math.round(Number(f.bestTime)) : null;
+      const date = (typeof f.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.date)) ? f.date : localDateStr();
+      const sMode = ['daily', 'eod', 'weekly'].includes(f.streakMode) ? f.streakMode : 'daily';
       return {
-        id: ID_RE.test((typeof f.id === 'string' ? f.id.trim() : '')) ? f.id.trim() : ('f_' + (name.toLowerCase().replace(/[^a-z0-9_]/g, '_') || Math.random().toString(36).slice(2, 8))).slice(0, 64),
+        id: sanitizeId(f.id, 'f_'),
         name,
-        rounds: Math.max(0, Math.min(200, Math.round(Number(f.rounds)))),
-        bestTime: (f.bestTime != null && Number(f.bestTime) > 0) ? Math.round(Number(f.bestTime)) : null,
-        weeklyRounds: Math.max(0, Math.round(Number(f.weeklyRounds) || 0)),
-        streak: Math.max(0, Math.round(Number(f.streak) || 0)),
-        bestStreak: Math.max(0, Math.round(Number(f.bestStreak) || 0)),
-        date: (typeof f.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f.date)) ? f.date : localDateStr()
+        rounds,
+        bestTime: bt,
+        weeklyRounds: Math.max(0, Math.min(2000, Math.round(Number(f.weeklyRounds) || 0))),
+        streak: Math.max(0, Math.min(3650, Math.round(Number(f.streak) || 0))),
+        bestStreak: Math.max(0, Math.min(3650, Math.round(Number(f.bestStreak) || 0))),
+        streakMode: sMode,
+        date
       };
     }
+    function sanitizeImportedSettings(s) {
+      if (!s || typeof s !== 'object') return null;
+      const out = {};
+      if (s.theme === 'light' || s.theme === 'dark') out.theme = s.theme;
+      if (typeof s.nickname === 'string') out.nickname = s.nickname.trim().slice(0, 24);
+      if (s.avatarDataUrl === null) out.avatarDataUrl = null;
+      else if (typeof s.avatarDataUrl === 'string' && s.avatarDataUrl.length < 300000 && PHOTO_RE.test(s.avatarDataUrl)) out.avatarDataUrl = s.avatarDataUrl;
+      if (s.wodMode === 'amrap' || s.wodMode === 'fortime') out.wodMode = s.wodMode;
+      if (Number.isFinite(Number(s.targetPaceSec))) out.targetPaceSec = Math.max(25, Math.min(180, Math.round(Number(s.targetPaceSec) * 10) / 10));
+      if (['rampup', 'even', 'negative', 'push'].includes(s.pacingStrategy)) out.pacingStrategy = s.pacingStrategy;
+      if (Number.isFinite(Number(s.maxHr))) out.maxHr = Math.max(140, Math.min(220, Math.round(Number(s.maxHr))));
+      if (['daily', 'eod', 'weekly'].includes(s.streakMode)) out.streakMode = s.streakMode;
+      if (Number.isFinite(Number(s.weeklyGoalWorkouts))) out.weeklyGoalWorkouts = Math.max(1, Math.min(7, Math.round(Number(s.weeklyGoalWorkouts))));
+      ['hrCoachingEnabled', 'soundEnabled', 'voiceCoachEnabled', 'milestoneCoachEnabled'].forEach(k => {
+        if (typeof s[k] === 'boolean') out[k] = s[k];
+      });
+      return out;
+    }
+
     function exportBackup() {
-      const { webhookUrl, recipientEmail, ...safeSettings } = settings;
+      const safeSettings = {
+        theme: settings.theme,
+        nickname: settings.nickname,
+        avatarDataUrl: settings.avatarDataUrl,
+        wodMode: settings.wodMode,
+        targetPaceSec: settings.targetPaceSec,
+        pacingStrategy: settings.pacingStrategy,
+        maxHr: settings.maxHr,
+        hrCoachingEnabled: settings.hrCoachingEnabled,
+        soundEnabled: settings.soundEnabled,
+        voiceCoachEnabled: settings.voiceCoachEnabled,
+        milestoneCoachEnabled: settings.milestoneCoachEnabled,
+        streakMode: settings.streakMode,
+        weeklyGoalWorkouts: settings.weeklyGoalWorkouts
+      };
       const payload = {
         app: 'cindy-pro',
         version: APP_VERSION,
         schema: SCHEMA_VERSION,
         exportedAt: new Date().toISOString(),
-        settings: safeSettings,
         workouts,
         friendPrs,
-        checklistState,
-        mobilityState
+        settings: safeSettings
       };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = `cindy-pro-backup-${localDateStr()}.json`;
       document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast('💾 Vollständiges Backup exportiert');
-    }
-    function exportWorkoutsCsv() {
-      if (!workouts.length) { showToast('Keine Workouts zum Exportieren'); return; }
-      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const header = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit_s', 'Gesamtzeit_s', 'Pausen', 'Pausenzeit_s', 'RPE', 'Avg_BPM', 'Max_BPM', 'Engpass', 'Splits_s', 'Notizen'];
-      const rows = workouts.map(w => [
-        w.date, w.title, w.variant, modeOf(w), w.rounds,
-        Number(w.netSeconds ?? w.totalSeconds) || 0,
-        Number(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0))) || 0,
-        Number(w.pauseCount) || 0, Number(w.pausedSeconds) || 0,
-        w.rpe ?? '', w.avgHr ?? '', w.maxHr ?? '', w.bottleneck ?? '',
-        (w.splits || []).join(';'), w.notes ?? ''
-      ].map(escCsv).join(','));
-      const csv = '\uFEFF' + [header.map(escCsv).join(','), ...rows].join('\r\n');
-      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      const a = document.createElement('a'); a.href = url; a.download = `cindy-pro-workouts-${localDateStr()}.csv`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      showToast('⬇️ CSV exportiert');
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Backup exportiert (inkl. Freunde & Einstellungen)');
     }
     function importBackup(event) {
       const file = event.target.files && event.target.files[0]; event.target.value = '';
-      if (!file || file.size > 15 * 1024 * 1024) return;
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (!data || data.app !== 'cindy-pro' || !Array.isArray(data.workouts)) throw new Error('format');
-          const known = new Set(workouts.map(w => w.id));
-          const freshWorkouts = data.workouts.map(sanitizeWorkout).filter(w => w && !known.has(w.id));
-          const freshFriends = Array.isArray(data.friendPrs) ? data.friendPrs.map(sanitizeFriendEntry).filter(Boolean) : [];
-          const importedSettings = sanitizeImportedSettings(data.settings);
-          const importedChecklist = Array.isArray(data.checklistState) ? CHECKLIST_ITEMS.map((_, i) => Boolean(data.checklistState[i])) : null;
-          const importedMobility = Array.isArray(data.mobilityState) ? MOBILITY_ITEMS.map((_, i) => Boolean(data.mobilityState[i])) : null;
+          const list = Array.isArray(data) ? data : (Array.isArray(data && data.workouts) ? data.workouts : null);
+          if (!list) { showToast('Kein gültiges Backup'); return; }
+          const clean = list.map(sanitizeWorkout).filter(Boolean);
+          const existing = new Set(workouts.map(w => w.id));
+          const add = clean.filter(w => !existing.has(w.id));
 
-          if (!freshWorkouts.length && !freshFriends.length && !importedSettings) {
-            showToast('Nichts Neues im Backup');
-            return;
+          const rawFriends = Array.isArray(data && data.friendPrs) ? data.friendPrs : [];
+          const cleanFriends = rawFriends.map(sanitizeFriendPr).filter(Boolean);
+          const friendsToAdd = cleanFriends.filter(f => {
+            const idx = friendPrs.findIndex(x => x.name.toLowerCase() === f.name.toLowerCase());
+            if (idx === -1) return true;
+            const cur = friendPrs[idx];
+            return f.rounds > cur.rounds || (f.rounds === cur.rounds && (f.bestTime ?? Infinity) < (cur.bestTime ?? Infinity));
+          });
+
+          const importedSettings = sanitizeImportedSettings(data && data.settings);
+          const hasSettings = Boolean(importedSettings && Object.keys(importedSettings).length > 0);
+
+          if (!add.length && !friendsToAdd.length && !hasSettings) {
+            showToast('Keine neuen Daten im Backup'); return;
           }
-          pendingImportPayload = { freshWorkouts, freshFriends, importedSettings, importedChecklist, importedMobility };
+          pendingImportPayload = { workouts: add, friends: friendsToAdd, settings: importedSettings };
           const parts = [];
-          if (freshWorkouts.length) parts.push(`${freshWorkouts.length} neue Session(s)`);
-          if (freshFriends.length) parts.push(`${freshFriends.length} Freund(e) im Leaderboard`);
-          if (importedSettings) parts.push('Einstellungen & Profil');
-          document.getElementById('import-confirm-text').textContent = `Aus dem Backup übernehmen: ${parts.join(', ')}? (Bestehende Sessions sowie Webhook-URL/E-Mail bleiben erhalten.)`;
+          if (add.length) parts.push(`${add.length} neue Session(s)`);
+          if (friendsToAdd.length) parts.push(`${friendsToAdd.length} Freunde-PR(s)`);
+          if (hasSettings) parts.push('Einstellungen & Profil (ohne Webhook/E-Mail)');
+          document.getElementById('import-confirm-text').textContent = `Aus Backup übernehmen: ${parts.join(', ')}. Bestehende Daten bleiben erhalten.`;
           document.getElementById('import-confirm-modal').classList.remove('hidden');
-        } catch (e) { showToast('Backup ungültig'); }
+        } catch (e) { showToast('Backup konnte nicht gelesen werden'); }
       };
       reader.readAsText(file);
     }
-    function cancelImportBackup() { pendingImportPayload = null; document.getElementById('import-confirm-modal').classList.add('hidden'); }
-    function applyPendingImport() {
-      if (!pendingImportPayload) return;
-      const { freshWorkouts, freshFriends, importedSettings, importedChecklist, importedMobility } = pendingImportPayload;
+    function cancelImportBackup() {
       pendingImportPayload = null;
       document.getElementById('import-confirm-modal').classList.add('hidden');
-
-      if (freshWorkouts.length) {
-        workouts = workouts.concat(freshWorkouts);
+    }
+    function applyPendingImport() {
+      if (!pendingImportPayload) return;
+      const { workouts: addW, friends: addF, settings: impS } = pendingImportPayload;
+      let changed = false;
+      if (addW && addW.length) {
+        workouts = [...addW, ...workouts];
         appMeta.clearedByUser = false;
         try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
         sortWorkouts();
         persistWorkouts();
+        changed = true;
       }
-      let friendsChanged = 0;
-      freshFriends.forEach(f => {
-        const res = upsertFriendPr(f);
-        if (res === 'added' || res === 'updated') friendsChanged++;
-      });
-      if (importedSettings) {
-        settings = { ...settings, ...importedSettings };
-        lastConfirmedNickname = settings.nickname || lastConfirmedNickname;
+      if (addF && addF.length) {
+        addF.forEach(f => {
+          const idx = friendPrs.findIndex(x => x.name.toLowerCase() === f.name.toLowerCase());
+          if (idx >= 0) friendPrs[idx] = f;
+          else friendPrs.unshift(f);
+        });
+        saveFriendPrs();
+        changed = true;
+      }
+      if (impS && Object.keys(impS).length) {
+        settings = { ...settings, ...impS };
+        lastConfirmedNickname = settings.nickname || '';
         try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
         applyTheme();
+        updateSettingsUI();
+        changed = true;
       }
-      if (importedChecklist) { checklistState = importedChecklist; saveChecklist(); renderChecklist(); }
-      if (importedMobility) { mobilityState = importedMobility; saveMobilityChecklist(); renderMobilityChecklist(); }
-
-      refreshAllViews();
-      const summary = [];
-      if (freshWorkouts.length) summary.push(`${freshWorkouts.length} Session(s)`);
-      if (friendsChanged) summary.push(`${friendsChanged} Freund(e)`);
-      if (importedSettings) summary.push('Einstellungen');
-      showToast(`✅ Importiert: ${summary.join(', ') || 'OK'}`);
+      pendingImportPayload = null;
+      document.getElementById('import-confirm-modal').classList.add('hidden');
+      if (changed) { refreshAllViews(); showToast('Backup erfolgreich importiert!'); }
     }
 
-    /* ---------- Versionierung ---------- */
-    function loadMeta() {
-      let meta = null;
-      try { meta = JSON.parse(localStorage.getItem(STORAGE_KEY_META)); } catch (e) {}
-      if (!meta || typeof meta !== 'object') meta = { version: null, schema: SCHEMA_VERSION, history: [], clearedByUser: false };
-      if (!Array.isArray(meta.history)) meta.history = [];
-      appMeta = meta; return meta;
+    /* ---------- CSV Export ---------- */
+    function csvCell(v) {
+      const s = String(v == null ? '' : v);
+      return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
-    function initVersioning(hadData) {
-      if (appMeta.version !== APP_VERSION || appMeta.schema !== SCHEMA_VERSION) {
-        const prev = typeof appMeta.version === 'string' ? appMeta.version : (hadData ? '≤3.8.0' : null);
-        appMeta.history = appMeta.history.slice(-19);
-        appMeta.history.push({ v: APP_VERSION, from: prev, at: new Date().toISOString() });
-        appMeta.version = APP_VERSION; appMeta.schema = SCHEMA_VERSION;
-        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
-      }
-    }
-    function renderVersionInfo() {
-      const cur = document.getElementById('version-current');
-      if (!cur) return;
-      cur.textContent = `v${APP_VERSION} · Schema ${SCHEMA_VERSION}`;
-      const hist = (appMeta.history || []).slice().reverse();
-      document.getElementById('version-history').innerHTML = hist.length
-        ? hist.map(h => `<div class="flex justify-between bg-boxBg border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-300"><span>v${escapeHtml(h.v)}</span><span class="text-slate-500">${escapeHtml(String(h.at).slice(0, 10))}</span></div>`).join('')
-        : '<div class="text-[11px] text-slate-500">Noch kein Verlauf</div>';
-      const tone = { 'Neu': 'text-volt', 'Fix': 'text-amberBox', 'Sicherheit': 'text-dangerBox', 'Änderung': 'text-cyanBox', 'Info': 'text-slate-400' };
-      document.getElementById('changelog-list').innerHTML = CHANGELOG.map((c, i) => `
-        <details ${i === 0 ? 'open' : ''} class="bg-boxBg border border-slate-800 rounded-xl p-2.5">
-          <summary class="cursor-pointer text-xs font-black text-white">v${escapeHtml(c.v)} <span class="font-mono font-bold text-slate-400">· ${escapeHtml(c.date)}</span> — ${escapeHtml(c.title)}</summary>
-          <ul class="mt-1.5 space-y-1 text-[11px] text-slate-300">${c.items.map(([t, x]) => `<li><span class="font-extrabold ${tone[t] || 'text-slate-400'}">${escapeHtml(t)}</span> · ${escapeHtml(x)}</li>`).join('')}</ul>
-        </details>`).join('');
+    function exportWorkoutsCsv() {
+      if (!workouts.length) { showToast('Keine Workouts zum Exportieren'); return; }
+      const headers = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit (s)', 'Gesamtzeit (s)', 'Pausenanzahl', 'Pausendauer (s)', 'Ø Split (s)', 'RPE', 'Engpass', 'Ø Puls (BPM)', 'Max Puls (BPM)', 'Splits (s)', 'Notizen'];
+      const rows = workouts.map(w => {
+        const net = Number(w.netSeconds ?? w.totalSeconds) || 0;
+        const paused = Number(w.pausedSeconds) || 0;
+        const gross = Number(w.grossSeconds ?? (net + paused)) || 0;
+        const sp = Array.isArray(w.splits) ? w.splits : [];
+        const avg = sp.length ? (sp.reduce((a, b) => a + b, 0) / sp.length).toFixed(1).replace('.', ',') : '';
+        return [
+          w.date, w.title || 'Cindy', w.variant || '', modeOf(w), w.rounds,
+          net, gross, Number(w.pauseCount) || 0, paused, avg, w.rpe || '',
+          w.bottleneck || '', w.avgHr || '', w.maxHr || '', sp.join(','), w.notes || ''
+        ].map(csvCell).join(';');
+      });
+      const csv = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cindy-pro-workouts-${localDateStr()}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`⬇️ CSV mit ${workouts.length} Session(s) exportiert`);
     }
 
     /* ---------- History ---------- */
     function renderHistory() {
       document.getElementById('history-count-badge').textContent = `${workouts.length} Sessions`;
-      const clearAllBtn = document.getElementById('history-clear-all-btn');
-      if (clearAllBtn) clearAllBtn.classList.toggle('hidden', workouts.length === 0);
+      const clearBtn = document.getElementById('history-clear-all-btn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', workouts.length === 0);
       const csvBtn = document.getElementById('history-export-csv-btn');
       if (csvBtn) csvBtn.classList.toggle('hidden', workouts.length === 0);
       if (!workouts.length) {
         document.getElementById('history-list').innerHTML = `
-          <div class="bg-boxCard border border-slate-800 rounded-3xl p-6 text-center space-y-2.5">
-            <div class="text-2xl">🏁</div>
+          <div class="bg-boxCard border border-slate-800 rounded-3xl p-6 text-center space-y-3">
+            <div class="text-2xl">🏋️</div>
             <div class="text-sm font-black text-white">Noch keine Workouts gespeichert</div>
-            <p class="text-xs text-slate-400">Starte dein erstes Cindy-Workout im Timer-Tab.</p>
-            <button onclick="restoreDemoWorkouts()" class="mt-1 px-3 py-1.5 rounded-xl bg-boxElevated border border-slate-700 text-[11px] font-bold text-slate-300 active:scale-95">Demo-Beispieldaten laden</button>
+            <p class="text-xs text-slate-400">Starte dein erstes Cindy-WOD im Timer-Tab – deine Ergebnisse erscheinen hier.</p>
+            <button onclick="restoreDemoWorkouts()" class="px-3.5 py-2 rounded-xl bg-boxElevated border border-slate-700 text-[11px] font-bold text-slate-300 active:scale-95">Demo-Daten laden</button>
           </div>`;
         return;
       }
+      const BN_LABELS = { pullups: '💪 Pull-ups / Griff', pushups: '🔥 Push-ups / Trizeps', squats: '🦵 Squats / Beine', cardio: '🫁 Lunge / Puls' };
       document.getElementById('history-list').innerHTML = workouts.map(w => {
-        const avg = (w.totalSeconds / (w.rounds || 1)).toFixed(1);
-        const hrInfo = w.avgHr ? `❤️ Ø ${w.avgHr}${w.maxHr ? ` / Max ${w.maxHr}` : ''} BPM` : '';
-        const splitsHtml = (Array.isArray(w.splits) && w.splits.length)
-          ? `<details class="bg-boxBg/60 border border-slate-800/80 rounded-xl px-3 py-2"><summary class="cursor-pointer text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Runden-Splits anzeigen (${w.splits.length})</summary><div class="flex flex-wrap gap-1.5 mt-2">${w.splits.map((s, idx) => `<span class="px-1.5 py-0.5 rounded bg-boxCard border border-slate-800 font-mono text-[10px] text-slate-200"><span class="text-slate-500">R${idx + 1}</span> ${s}s</span>`).join('')}</div></details>`
-          : '';
-        return `
-          <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(w.date)} · ${escapeHtml(w.variant)}</div>
-                <div class="text-sm font-black text-white mt-0.5">${escapeHtml(w.title)}</div>
-                ${hrInfo ? `<div class="text-[10px] font-mono font-bold text-dangerBox mt-0.5">${escapeHtml(hrInfo)}</div>` : ''}
-                ${(Number(w.pauseCount) > 0 || Number(w.pausedSeconds) > 0)
-                  ? `<div class="text-[10px] font-mono font-bold text-amberBox mt-0.5">⏸️ ${Number(w.pauseCount) || 1}× Pause (${formatClock(Number(w.pausedSeconds) || 0)}) · Gesamt ${formatClock(Number(w.grossSeconds) || (Number(w.totalSeconds) + (Number(w.pausedSeconds) || 0)))} · Nicht im Leaderboard</div>`
-                  : `<div class="text-[10px] font-mono text-volt/80 mt-0.5">✅ Ohne Pause · Netto = Gesamt</div>`}
-              </div>
-              <div class="flex items-start gap-2">
-                <div class="text-right font-mono"><div class="text-base font-black text-volt">${w.rounds} Rnd</div><div class="text-[11px] text-cyanBox">${formatClock(w.totalSeconds)} (Ø ${avg}s)</div></div>
-                <button type="button" data-delete-workout-id="${escapeHtml(w.id)}" class="btn-delete-workout px-2 py-1 rounded-lg bg-boxBg border border-slate-800 text-[11px] text-slate-400 hover:text-dangerBox active:scale-95">🗑️</button>
-              </div>
+        const net = Number(w.netSeconds ?? w.totalSeconds) || 0;
+        const paused = Number(w.pausedSeconds) || 0;
+        const gross = Number(w.grossSeconds ?? (net + paused)) || 0;
+        const pCount = Number(w.pauseCount) || 0;
+        const sp = Array.isArray(w.splits) ? w.splits : [];
+        const avg = sp.length ? (sp.reduce((a, b) => a + b, 0) / sp.length).toFixed(1) : '0';
+        const photos = (w.beforePhoto || w.afterPhoto) ? `<div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
+          ${w.beforePhoto ? `<div><div class="text-[9px] font-bold text-slate-400 uppercase mb-1">Vorher</div><img src="${w.beforePhoto}" class="w-full h-28 object-cover rounded-xl border border-slate-700" /></div>` : ''}
+          ${w.afterPhoto ? `<div><div class="text-[9px] font-bold text-amberBox uppercase mb-1">Nachher</div><img src="${w.afterPhoto}" class="w-full h-28 object-cover rounded-xl border border-amberBox/40" /></div>` : ''}
+        </div>` : '';
+        const bnChip = (w.bottleneck && BN_LABELS[w.bottleneck]) ? `<span class="px-2 py-0.5 rounded bg-boxElevated border border-slate-700 text-slate-200 font-bold">Fokus: ${BN_LABELS[w.bottleneck]}</span>` : '';
+        const pauseChip = pCount > 0
+          ? `<span class="px-2 py-0.5 rounded bg-amberBox/15 border border-amberBox/40 text-amberBox font-bold">⏸️ ${pCount}× Pause (${formatClock(paused)}) · Kein Leaderboard</span>`
+          : `<span class="px-2 py-0.5 rounded bg-volt/10 border border-volt/30 text-volt font-bold">✅ Ohne Pause</span>`;
+        const splitsHtml = sp.length ? `
+          <details class="pt-1.5 border-t border-slate-800/60">
+            <summary class="cursor-pointer text-[11px] font-bold text-slate-400 hover:text-cyanBox">📊 Runden-Splits anzeigen (${sp.length})</summary>
+            <div class="grid grid-cols-5 sm:grid-cols-6 gap-1 mt-2 font-mono text-[10px]">
+              ${sp.map((s, idx) => `<div class="bg-boxBg border border-slate-800 rounded-lg px-1.5 py-1 text-center"><span class="text-slate-500">R${idx + 1}</span> <strong class="text-slate-100">${s}s</strong></div>`).join('')}
             </div>
-            ${w.notes ? `<p class="text-xs text-slate-300 bg-boxBg/80 rounded-xl px-3 py-2">${escapeHtml(w.notes)}</p>` : ''}
-            ${splitsHtml}
-            ${(w.beforePhoto || w.afterPhoto) ? `<div class="grid grid-cols-2 gap-2 pt-1"><div class="bg-boxBg rounded-xl p-1.5 text-center"><div class="text-[9px] text-slate-400 mb-1">VORHER</div>${w.beforePhoto ? `<img src="${w.beforePhoto}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-24 flex items-center justify-center text-[10px] text-slate-600">-</div>`}</div><div class="bg-boxBg rounded-xl p-1.5 text-center"><div class="text-[9px] text-amberBox mb-1">NACHHER</div>${w.afterPhoto ? `<img src="${w.afterPhoto}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-24 flex items-center justify-center text-[10px] text-slate-600">-</div>`}</div></div>` : ''}
-          </div>`;
+          </details>` : '';
+        return `<div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-volt/15 text-volt font-bold text-[10px]">${escapeHtml(w.variant)}</span>
+              <h3 class="font-black text-sm text-white mt-1">${escapeHtml(w.title)}</h3>
+              <p class="text-[11px] text-slate-400">${escapeHtml(w.date)} · RPE ${escapeHtml(w.rpe)}/10${w.avgHr ? ` · ❤️ Ø ${escapeHtml(w.avgHr)} BPM` : ''}</p>
+            </div>
+            <div class="flex items-start gap-2 shrink-0">
+              <div class="text-right font-mono">
+                <div class="font-black text-lg text-volt leading-none">${w.rounds} Rnd</div>
+                <div class="text-xs text-cyanBox">${formatClock(net)}</div>
+                ${pCount > 0 ? `<div class="text-[10px] text-slate-400">Gesamt ${formatClock(gross)}</div>` : ''}
+              </div>
+              <button type="button" data-delete-workout-id="${escapeHtml(w.id)}" title="Session löschen" class="btn-delete-workout w-7 h-7 rounded-lg bg-boxBg border border-slate-800 text-slate-500 hover:text-dangerBox text-xs font-bold">✕</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-boxBg">Ø ${avg}s / Rnd</span>
+            <span class="px-2 py-0.5 rounded bg-boxBg">${w.rounds * 30} Reps</span>
+            ${pauseChip}
+            ${bnChip}
+          </div>
+          ${w.notes ? `<p class="text-xs text-slate-400 italic">"${escapeHtml(w.notes)}"</p>` : ''}
+          ${splitsHtml}
+          ${photos}
+        </div>`;
       }).join('');
     }
 
     /* ---------- Make.com Webhook ---------- */
-    async function sendWorkoutToMake(w, isTest = false) {
-      const url = (settings.webhookUrl || '').trim();
-      if (!url) { showToast('Kein Webhook hinterlegt (Setup)'); return; }
-      const rounds = Number(w && w.rounds) || 0;
-      const totalSec = Number(w && w.totalSeconds) || 0;
+    async function sendWorkoutToMake(w, isTest) {
+      if (!settings.webhookUrl) { showToast('Bitte Webhook-URL eintragen'); return; }
+      const splits = w.splits || [];
+      const avg = splits.length ? (splits.reduce((a, b) => a + b, 0) / splits.length).toFixed(1) : '0';
       const payload = {
-        athlet: (settings.nickname || 'Athlet').trim() || 'Athlet',
-        datum: (w && w.date) || localDateStr(),
-        titel: (w && w.title) || `Cindy — ${rounds} Runden`,
-        variante: (w && w.variant) || '20 Min AMRAP (RX)',
-        runden: rounds, gesamtzeit: formatClock(totalSec),
-        email: (settings.recipientEmail || '').trim(),
-        test_modus: Boolean(isTest), app_version: APP_VERSION
+        app: 'CINDY PRO', app_version: APP_VERSION, is_test: isTest,
+        athlete: settings.nickname || 'Athlet',
+        to_email: settings.recipientEmail, date: w.date, variant: w.variant,
+        rounds: w.rounds, total_time: formatClock(w.netSeconds ?? w.totalSeconds),
+        net_time: formatClock(w.netSeconds ?? w.totalSeconds),
+        gross_time: formatClock(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0))),
+        pause_count: Number(w.pauseCount) || 0,
+        paused_seconds: Number(w.pausedSeconds) || 0,
+        leaderboard_eligible: isCleanWorkout(w),
+        avg_pace: `${avg}s`,
+        total_reps: w.rounds * 30, avg_hr: w.avgHr || 'n/a', max_hr: w.maxHr || 'n/a',
+        rpe: w.rpe, bottleneck: w.bottleneck || '', notes: w.notes || '', splits,
+        has_before_photo: Boolean(w.beforePhoto), has_after_photo: Boolean(w.afterPhoto)
       };
       try {
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        showToast(res.ok ? (isTest ? '🧪 Test an Make gesendet!' : '📧 Bericht gesendet!') : `Webhook HTTP ${res.status}`);
-      } catch (e) { showToast('Webhook-Fehler (CORS/Netzwerk)'); }
+        const res = await fetch(settings.webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        showToast(isTest ? 'Test-Mail gesendet!' : 'Report an Make gesendet!');
+      } catch (e) { showToast('Fehler beim Senden an Make'); }
     }
-    function sendTestWebhook() { sendWorkoutToMake(workouts[0] || buildSeedWorkouts()[0], true); }
-
-    /* ---------- Meilenstein-Ansagen ---------- */
-    function milestoneCue(rNum) {
-      if (!settings.milestoneCoachEnabled) return '';
-      const done = wodTimer.splits.reduce((a, b) => a + b, 0);
-      const delta = Math.round(rNum * settings.targetPaceSec - done);
-      const gap = delta >= 0 ? `${delta} Sekunden Vorsprung` : `${-delta} Sekunden Rückstand`;
-      if (wodTimer.mode === 'fortime') {
-        if (rNum === 10) return `Halbzeit, ${gap}.`;
-        if (rNum === 15) return `Noch fünf Runden, ${gap}.`;
-        if (rNum === FOR_TIME_ROUNDS - 1) return 'Letzte Runde!';
-        if (rNum === 5) return `${gap}.`;
-        return '';
-      }
-      return rNum % 5 === 0 ? `${gap}.` : '';
+    function sendTestWebhook() {
+      sendWorkoutToMake({ date: localDateStr(), variant: '20 Min AMRAP (RX)', rounds: 21, totalSeconds: 1200, splits: Array(21).fill(57), rpe: 9, bottleneck: 'pushups', notes: 'Test', avgHr: 168, maxHr: 184 }, true);
     }
 
-    /* ---------- Freunde-Leaderboard ---------- */
+    /* ---------- Freunde-Leaderboard & Teilen (v3.27: inkl. streakMode) ---------- */
     const STORAGE_KEY_FRIENDS = 'cindy_pro_friends_v1';
     let friendPrs = [];
+
     function loadFriendPrs() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_FRIENDS));
-        friendPrs = Array.isArray(raw) ? raw.filter(f => f && typeof f.name === 'string' && Number.isFinite(Number(f.rounds))) : [];
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_FRIENDS) || '[]');
+        friendPrs = Array.isArray(raw) ? raw.map(sanitizeFriendPr).filter(Boolean) : [];
       } catch (e) { friendPrs = []; }
     }
-    function persistFriendPrs() { try { localStorage.setItem(STORAGE_KEY_FRIENDS, JSON.stringify(friendPrs)); } catch (e) {} }
-    function utf8ToBase64(str) {
-      if (window.TextEncoder) {
-        const bytes = new TextEncoder().encode(str);
-        let bin = '';
-        bytes.forEach(b => { bin += String.fromCharCode(b); });
-        return btoa(bin);
-      }
-      return btoa(unescape(encodeURIComponent(str)));
+    function saveFriendPrs() {
+      try { localStorage.setItem(STORAGE_KEY_FRIENDS, JSON.stringify(friendPrs)); } catch (e) {}
     }
-    function base64ToUtf8(b64) {
-      const bin = atob(b64);
-      if (window.TextDecoder) {
-        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-        return new TextDecoder().decode(bytes);
-      }
-      return decodeURIComponent(escape(bin));
-    }
-    function encodePrCode(entry) {
-      const payload = JSON.stringify({
-        n: String(entry.name || 'Athlet').trim().slice(0, 24),
-        r: Math.max(0, Math.round(Number(entry.rounds) || 0)),
-        t: (entry.bestTime && entry.bestTime > 0) ? Math.round(Number(entry.bestTime)) : null,
-        d: entry.date || localDateStr(),
-        w: Math.max(0, Math.round(Number(entry.weeklyRounds) || 0)),
-        s: Math.max(0, Math.round(Number(entry.streak) || 0)),
-        bs: Math.max(0, Math.round(Number(entry.bestStreak) || 0))
-      });
-      return 'CINDY:' + utf8ToBase64(payload);
-    }
-    function decodePrCode(rawText) {
-      const match = String(rawText || '').match(/CINDY:([A-Za-z0-9+/=]+)/);
-      if (!match) return null;
+    function encodePrCode(obj) {
       try {
-        const data = JSON.parse(base64ToUtf8(match[1]));
-        if (!data || typeof data.n !== 'string' || !Number.isFinite(Number(data.r))) return null;
-        const name = data.n.trim().slice(0, 24);
-        return {
-          id: 'f_' + name.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '_'),
-          name,
-          rounds: Math.max(0, Math.min(200, Math.round(Number(data.r)))),
-          bestTime: (data.t != null && Number(data.t) > 0) ? Math.round(Number(data.t)) : null,
-          weeklyRounds: Math.max(0, Math.round(Number(data.w) || 0)),
-          streak: Math.max(0, Math.round(Number(data.s) || 0)),
-          bestStreak: Math.max(0, Math.round(Number(data.bs) || 0)),
-          date: localDateStr()
-        };
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return 'CINDY:' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (e) { return ''; }
+    }
+    function decodePrCode(text) {
+      const m = String(text || '').match(/CINDY:([A-Za-z0-9\-_]+)/);
+      if (!m) return null;
+      try {
+        let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        const name = String(data.n || '').trim().slice(0, 24);
+        const rounds = Math.max(0, Math.min(200, Math.round(Number(data.r) || 0)));
+        if (!name || !rounds) return null;
+        const bt = Number.isFinite(Number(data.t)) && Number(data.t) > 0 && Number(data.t) < 36000 ? Math.round(Number(data.t)) : null;
+        const date = (typeof data.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.d)) ? data.d : localDateStr();
+        const weeklyRounds = Math.max(0, Math.min(2000, Math.round(Number(data.w) || 0)));
+        const streak = Math.max(0, Math.min(3650, Math.round(Number(data.s) || 0)));
+        const bestStreak = Math.max(0, Math.min(3650, Math.round(Number(data.bs) || 0)));
+        const streakMode = ['daily', 'eod', 'weekly'].includes(data.sm) ? data.sm : 'daily';
+        return { name, rounds, bestTime: bt, date, weeklyRounds, streak, bestStreak, streakMode };
       } catch (e) { return null; }
     }
-    function upsertFriendPr(entry) {
-      if (!entry) return 'invalid';
-      const idx = friendPrs.findIndex(f => f.name.toLowerCase() === entry.name.toLowerCase());
-      if (idx === -1) { friendPrs.push(entry); persistFriendPrs(); return 'added'; }
-      const ex = friendPrs[idx];
-      if (entry.rounds > ex.rounds || (entry.rounds === ex.rounds && (entry.bestTime ?? Infinity) < (ex.bestTime ?? Infinity))) {
-        friendPrs[idx] = { ...ex, ...entry }; persistFriendPrs(); return 'updated';
-      }
-      return 'kept';
-    }
-    function removeFriendPr(id) { friendPrs = friendPrs.filter(f => f.id !== id); persistFriendPrs(); renderAnalytics(); showToast('Eintrag entfernt'); }
-    function importFriendPrFromInput() {
-      const inp = document.getElementById('friend-pr-import-input');
-      if (!inp || !inp.value.trim()) { showToast('Bitte Code einfügen'); return; }
-      const entry = decodePrCode(inp.value.trim());
-      if (!entry) { showToast('Kein gültiger CINDY:-Code gefunden'); return; }
-      const status = upsertFriendPr(entry);
-      inp.value = ''; renderAnalytics();
-      showToast(status === 'added' ? `✅ ${entry.name} (${entry.rounds} Rnd) hinzugefügt!` : (status === 'updated' ? `🔥 Neuer PR für ${entry.name}!` : `ℹ️ ${entry.name} hat bereits einen besseren PR.`));
-    }
-    function buildMyPrShareText(overrideEntry = null) {
-      const pr = getAthleteRxPr();
+    function buildPrSharePayload(sessionObj) {
+      const rxClean = workouts.filter(w => isRx(w) && isCleanWorkout(w));
+      const ft = rxClean.map(w => getTwentyRoundBenchmarkSec(w)).filter(v => v !== null);
+      const bestTime = sessionObj
+        ? (sessionObj.rounds >= FOR_TIME_ROUNDS ? (getTwentyRoundBenchmarkSec(sessionObj) ?? sessionObj.totalSeconds) : sessionObj.totalSeconds)
+        : (ft.length ? Math.min(...ft) : null);
+      const rounds = sessionObj ? sessionObj.rounds : (rxClean.length ? Math.max(...rxClean.map(w => w.rounds)) : 0);
+      const date = sessionObj ? sessionObj.date : localDateStr();
+      const name = (settings.nickname || 'Athlet').trim().slice(0, 24);
       const st = computeDayStreakStats();
-      const entry = overrideEntry || { name: (settings.nickname || 'Athlet').trim() || 'Athlet', rounds: pr.maxRounds, bestTime: pr.bestTimeSec, weeklyRounds: st.weeklyRounds, streak: st.currentStreak, bestStreak: st.longestStreak, date: localDateStr() };
-      const code = encodePrCode(entry);
-      const linkLine = (location.protocol === 'http:' || location.protocol === 'https:') ? `\nDirekt übernehmen: ${location.origin}${location.pathname}?add=${encodeURIComponent(code)}` : '';
-      return `🔥 Mein neuer CINDY PRO PR!\nAthlet: ${entry.name}\nBestleistung: ${entry.rounds} Rnd${entry.bestTime ? ` (${formatClock(entry.bestTime)})` : ''}\nCode: ${code}${linkLine}`;
+      const code = encodePrCode({
+        n: name, r: rounds, t: bestTime, d: date,
+        w: st.weeklyRounds, s: st.currentStreak, bs: st.longestStreak, sm: st.mode
+      });
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const shareLink = /^https?:/.test(baseUrl) ? `${baseUrl}?add=${encodeURIComponent(code)}` : '';
+      const timeStr = bestTime ? ` (${formatClock(bestTime)})` : '';
+      const su = st.unit;
+      const streakStr = st.currentStreak > 0 ? ` · Streak: ${st.currentStreak}${su}` : '';
+      const msg = `🔥 CINDY PRO Challenge!\n${name}: ${rounds} Runden${timeStr}${streakStr} – ${rounds * 30} Reps!\n\nCode für dein Leaderboard:\n${code}` + (shareLink ? `\n\nDirekt-Link:\n${shareLink}` : '');
+      return { name, rounds, bestTime, code, msg };
     }
-    async function shareMyPr(channel = 'whatsapp', overrideEntry = null) {
-      const text = buildMyPrShareText(overrideEntry);
-      if (channel === 'whatsapp') { window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer'); return; }
-      if (navigator.share) { try { await navigator.share({ title: 'CINDY PRO PR', text }); return; } catch (e) {} }
-      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast('📋 PR-Nachricht & Code kopiert!'); } catch (e) {}
-      ta.remove();
+    function shareMyPr(channel, sessionObj = null) {
+      const p = buildPrSharePayload(sessionObj);
+      if (!p.rounds) { showToast('Erst ein Workout abschließen!'); return; }
+      if (channel === 'whatsapp') {
+        window.open('https://wa.me/?text=' + encodeURIComponent(p.msg), '_blank', 'noopener');
+        return;
+      }
+      if (navigator.share) {
+        navigator.share({ title: 'CINDY PRO PR', text: p.msg }).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(p.msg).then(() => showToast('📋 PR-Code in Zwischenablage kopiert!')).catch(() => showToast('Kopieren fehlgeschlagen'));
+      } else {
+        prompt('PR-Nachricht kopieren:', p.msg);
+      }
     }
-    function shareCurrentPendingOrPr(channel = 'whatsapp') {
-      if (pendingSession) shareMyPr(channel, { name: (settings.nickname || 'Athlet').trim() || 'Athlet', rounds: pendingSession.rounds, bestTime: getTwentyRoundBenchmarkSec(pendingSession), date: pendingSession.date || localDateStr() });
-      else shareMyPr(channel);
+    function shareCurrentPendingOrPr(channel) {
+      if (pendingSession) shareMyPr(channel, pendingSession);
+      else shareMyPr(channel, null);
+    }
+    function upsertFriendPr(entry) {
+      const idx = friendPrs.findIndex(f => f.name.toLowerCase() === entry.name.toLowerCase());
+      if (idx >= 0) {
+        const cur = friendPrs[idx];
+        const isBetterPr = entry.rounds > cur.rounds || (entry.rounds === cur.rounds && (entry.bestTime ?? Infinity) < (cur.bestTime ?? Infinity));
+        friendPrs[idx] = {
+          id: cur.id,
+          name: entry.name,
+          rounds: isBetterPr ? entry.rounds : cur.rounds,
+          bestTime: isBetterPr ? entry.bestTime : cur.bestTime,
+          date: entry.date || cur.date,
+          weeklyRounds: Math.max(cur.weeklyRounds || 0, entry.weeklyRounds || 0),
+          streak: entry.streak || cur.streak || 0,
+          bestStreak: Math.max(cur.bestStreak || 0, entry.bestStreak || 0),
+          streakMode: entry.streakMode || cur.streakMode || 'daily'
+        };
+      } else {
+        friendPrs.unshift({
+          id: 'f_' + Date.now(),
+          name: entry.name,
+          rounds: entry.rounds,
+          bestTime: entry.bestTime,
+          date: entry.date,
+          weeklyRounds: entry.weeklyRounds || 0,
+          streak: entry.streak || 0,
+          bestStreak: entry.bestStreak || 0,
+          streakMode: entry.streakMode || 'daily'
+        });
+      }
+      saveFriendPrs();
+      renderAnalytics();
+    }
+    function importFriendPrFromInput() {
+      const el = document.getElementById('friend-pr-import-input');
+      const entry = decodePrCode(el ? el.value : '');
+      if (!entry) { showToast('Kein gültiger CINDY:-Code gefunden'); return; }
+      upsertFriendPr(entry);
+      if (el) el.value = '';
+      showToast(`🤝 ${entry.name} (${entry.rounds} Rnd) im Leaderboard!`);
+    }
+    function removeFriendPr(id) {
+      friendPrs = friendPrs.filter(f => f.id !== id);
+      saveFriendPrs();
+      renderAnalytics();
+      showToast('Freund entfernt');
     }
     function checkUrlPrImport() {
       try {
         const params = new URLSearchParams(window.location.search);
-        const raw = params.get('add');
-        if (!raw) return;
-        const entry = decodePrCode(raw);
-        if (!entry || entry.rounds < 1 || entry.rounds > 200) return;
-        if (confirm(`Freundes-PR importieren?\nAthlet: ${entry.name}\nBestleistung: ${entry.rounds} Runden`)) {
-          upsertFriendPr(entry);
-          showToast(`✅ ${entry.name} (${entry.rounds} Rnd) ins Leaderboard importiert!`);
+        const add = params.get('add');
+        if (!add) return;
+        const entry = decodePrCode(add);
+        if (entry) {
+          const cleanUrl = window.location.pathname + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+          if (confirm(`Freundes-PR importieren?\n\n${entry.name}: ${entry.rounds} Runden${entry.bestTime ? ` (${formatClock(entry.bestTime)})` : ''}`)) {
+            upsertFriendPr(entry);
+            setTimeout(() => showToast(`🤝 ${entry.name} (${entry.rounds} Rnd) hinzugefügt!`), 400);
+          }
         }
       } catch (e) {}
     }
 
-    /* ---------- Navigation & settings ---------- */
-    function switchTab(tab) {
-      ['timer', 'dashboard', 'coach', 'history', 'setup'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.tab === tab;
-        btn.className = active
+    /* ---------- Tabs, Settings & Version ---------- */
+    function switchTab(id) {
+      ['timer', 'dashboard', 'coach', 'history', 'setup'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== id));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const act = b.dataset.tab === id;
+        b.className = act
           ? 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-volt bg-volt/10 font-extrabold text-[10px]'
           : 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]';
       });
-      if (tab === 'dashboard') renderAnalytics();
-      if (tab === 'history') renderHistory();
-      if (tab === 'coach') { renderMobilityChecklist(); calibrateSliderToPr(); renderCoachDebrief(); updateCoachCalculator(); }
-      if (tab === 'setup') renderVersionInfo();
-      window.scrollTo({ top: 0 });
+      if (id === 'dashboard') renderAnalytics();
+      if (id === 'coach') { calibrateSliderToPr(); updateCoachCalculator(); renderCoachDebrief(); renderChecklist(); renderMobilityChecklist(); }
+      if (id === 'history') renderHistory();
     }
-    function setWodMode(m) { if (wodTimer.status !== 'idle') { showToast('Modus nur im Leerlauf änderbar'); return; } settings.wodMode = m; saveSettings(); resetTimerToIdle(); }
-    function adjustTargetPace(d) { settings.targetPaceSec = Math.max(30, Math.min(120, +(settings.targetPaceSec + d).toFixed(1))); saveSettings(); }
+    function setWodMode(mode) {
+      if (wodTimer.status !== 'idle') { showToast('Erst WOD beenden'); return; }
+      settings.wodMode = mode; saveSettings(); resetTimerToIdle();
+    }
+    function adjustTargetPace(delta) {
+      settings.targetPaceSec = Math.max(25, Math.min(180, Math.round((settings.targetPaceSec + delta) * 10) / 10));
+      saveSettings();
+    }
     function saveSettings() {
-      const el = id => document.getElementById(id);
-      if (el('athlete-nickname-input')) settings.nickname = el('athlete-nickname-input').value.trim();
-      if (el('max-hr-input')) settings.maxHr = Math.max(140, Math.min(220, parseInt(el('max-hr-input').value, 10) || 190));
-      if (el('hr-coaching-toggle')) settings.hrCoachingEnabled = el('hr-coaching-toggle').checked;
-      if (el('voice-coach-toggle')) settings.voiceCoachEnabled = el('voice-coach-toggle').checked;
-      if (el('milestone-toggle')) settings.milestoneCoachEnabled = el('milestone-toggle').checked;
-      if (el('make-webhook-input')) settings.webhookUrl = el('make-webhook-input').value.trim();
-      if (el('make-email-input')) settings.recipientEmail = el('make-email-input').value.trim();
-      if (el('make-autosend-toggle')) settings.autoSendEmail = el('make-autosend-toggle').checked;
+      const nickEl = document.getElementById('athlete-nickname-input');
+      if (nickEl) settings.nickname = nickEl.value.trim();
+      const planSel = document.getElementById('plan-strategy');
+      if (planSel) settings.pacingStrategy = planSel.value;
+      settings.maxHr = parseInt(document.getElementById('max-hr-input').value, 10) || 190;
+      settings.hrCoachingEnabled = document.getElementById('hr-coaching-toggle').checked;
+      settings.voiceCoachEnabled = document.getElementById('voice-coach-toggle').checked;
+      settings.milestoneCoachEnabled = document.getElementById('milestone-toggle').checked;
+      settings.webhookUrl = document.getElementById('make-webhook-input').value.trim();
+      settings.recipientEmail = document.getElementById('make-email-input').value.trim();
+      settings.autoSendEmail = document.getElementById('make-autosend-toggle').checked;
       try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
       updateSettingsUI();
     }
     function updateSettingsUI() {
-      const nickBadge = document.getElementById('header-nickname-badge');
-      const nickInput = document.getElementById('athlete-nickname-input');
-      if (nickInput && document.activeElement !== nickInput) nickInput.value = settings.nickname || '';
-      if (settings.nickname) { nickBadge.textContent = `👤 ${settings.nickname}`; nickBadge.classList.remove('hidden'); } else nickBadge.classList.add('hidden');
-      const countEl = document.getElementById('setup-workouts-count');
-      if (countEl) countEl.textContent = `${workouts.length} Session${workouts.length === 1 ? '' : 's'} gespeichert`;
-      const pace = settings.targetPaceSec.toFixed(1).replace('.', ',');
-      document.getElementById('timer-mode-badge').textContent = `${settings.wodMode === 'amrap' ? '20:00 AMRAP' : '20 RND FOR TIME'} · ZIEL ${pace}s`;
-      document.getElementById('setup-target-pace-val').textContent = `${pace}s`;
+      document.getElementById('sound-icon').textContent = settings.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = settings.soundEnabled ? 'AN' : 'AUS';
+      document.getElementById('setup-target-pace-val').textContent = `${settings.targetPaceSec.toFixed(1).replace('.', ',')}s`;
+      document.getElementById('timer-mode-badge').textContent = `${settings.wodMode === 'amrap' ? '20:00 AMRAP' : '20 RND FOR TIME'} · ZIEL ${settings.targetPaceSec.toFixed(1).replace('.', ',')}s`;
       document.getElementById('setup-mode-amrap').className = settings.wodMode === 'amrap' ? 'py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs' : 'py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs';
       document.getElementById('setup-mode-fortime').className = settings.wodMode === 'fortime' ? 'py-2.5 px-3 rounded-xl bg-volt text-boxBg font-black text-xs' : 'py-2.5 px-3 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-xs';
-      const el = id => document.getElementById(id);
-      if (el('max-hr-input') && document.activeElement !== el('max-hr-input')) el('max-hr-input').value = settings.maxHr ?? 190;
-      if (el('make-webhook-input') && document.activeElement !== el('make-webhook-input')) el('make-webhook-input').value = settings.webhookUrl || '';
-      if (el('make-email-input') && document.activeElement !== el('make-email-input')) el('make-email-input').value = settings.recipientEmail || '';
-      if (el('make-autosend-toggle')) el('make-autosend-toggle').checked = Boolean(settings.autoSendEmail);
-      if (el('voice-coach-toggle')) el('voice-coach-toggle').checked = Boolean(settings.voiceCoachEnabled);
-      if (el('milestone-toggle')) el('milestone-toggle').checked = Boolean(settings.milestoneCoachEnabled);
-      if (el('hr-coaching-toggle')) el('hr-coaching-toggle').checked = Boolean(settings.hrCoachingEnabled);
-      el('sound-icon').textContent = settings.soundEnabled ? '🔊' : '🔇';
-      el('sound-label').textContent = settings.soundEnabled ? 'AN' : 'AUS';
-      el('header-level-badge').textContent = computeLevel();
+      const sMode = ['daily', 'eod', 'weekly'].includes(settings.streakMode) ? settings.streakMode : 'daily';
+      ['daily', 'eod', 'weekly'].forEach(m => {
+        const btn = document.getElementById(`setup-streak-${m}`);
+        if (btn) btn.className = m === sMode
+          ? 'py-2.5 px-2 rounded-xl bg-volt text-boxBg font-black text-[11px]'
+          : 'py-2.5 px-2 rounded-xl bg-boxBg border border-slate-700 text-slate-300 font-extrabold text-[11px]';
+      });
+      const wgEl = document.getElementById('setup-weekly-goal-val');
+      if (wgEl) wgEl.textContent = `${Math.max(1, Math.min(7, Number(settings.weeklyGoalWorkouts) || 3))}×`;
+      const nickInput = document.getElementById('athlete-nickname-input');
+      if (nickInput && document.activeElement !== nickInput) nickInput.value = settings.nickname || '';
+      const nickBadge = document.getElementById('header-nickname-badge');
+      if (nickBadge) {
+        if (settings.nickname) { nickBadge.textContent = `👤 ${settings.nickname.toUpperCase()}`; nickBadge.classList.remove('hidden'); }
+        else nickBadge.classList.add('hidden');
+      }
+      const maxHrEl = document.getElementById('max-hr-input');
+      if (maxHrEl && document.activeElement !== maxHrEl) maxHrEl.value = settings.maxHr || 190;
+      const hrCoachEl = document.getElementById('hr-coaching-toggle');
+      if (hrCoachEl) hrCoachEl.checked = Boolean(settings.hrCoachingEnabled);
+      const voiceEl = document.getElementById('voice-coach-toggle');
+      if (voiceEl) voiceEl.checked = Boolean(settings.voiceCoachEnabled);
+      const mileEl = document.getElementById('milestone-toggle');
+      if (mileEl) mileEl.checked = Boolean(settings.milestoneCoachEnabled);
+      const whEl = document.getElementById('make-webhook-input');
+      if (whEl && document.activeElement !== whEl) whEl.value = settings.webhookUrl || '';
+      const emEl = document.getElementById('make-email-input');
+      if (emEl && document.activeElement !== emEl) emEl.value = settings.recipientEmail || '';
+      const autoEl = document.getElementById('make-autosend-toggle');
+      if (autoEl) autoEl.checked = Boolean(settings.autoSendEmail);
+      const planSel = document.getElementById('plan-strategy');
+      if (planSel) planSel.value = settings.pacingStrategy || 'rampup';
+      const cntEl = document.getElementById('setup-workouts-count');
+      if (cntEl) cntEl.textContent = workouts.length === 1 ? '1 Session gespeichert' : `${workouts.length} Sessions gespeichert`;
+      const rstBtn = document.getElementById('setup-reset-results-btn');
+      if (rstBtn) { rstBtn.disabled = workouts.length === 0; rstBtn.classList.toggle('opacity-40', workouts.length === 0); }
       updateAvatarUI();
     }
-
-    /* ---------- IndexedDB Photo Store (schützt localStorage vor 5-MB-Limit) ---------- */
-    const PhotoDB = (() => {
-      const DB_NAME = 'cindy_pro_photos_db';
-      const STORE = 'photos';
-      let dbPromise = null;
-      const open = () => dbPromise || (dbPromise = new Promise((resolve, reject) => {
-        if (!window.indexedDB) { reject(new Error('no-idb')); return; }
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      }));
-      return {
-        async set(key, dataUrl) {
-          const db = await open();
-          return new Promise((res, rej) => {
-            const tx = db.transaction(STORE, 'readwrite');
-            tx.objectStore(STORE).put(dataUrl, key);
-            tx.oncomplete = () => res(true);
-            tx.onerror = () => rej(tx.error);
-          });
-        },
-        async get(key) {
-          const db = await open();
-          return new Promise((res, rej) => {
-            const tx = db.transaction(STORE, 'readonly');
-            const req = tx.objectStore(STORE).get(key);
-            req.onsuccess = () => res(req.result || null);
-            req.onerror = () => rej(req.error);
-          });
-        }
-      };
-    })();
-
-    async function migratePhotosToIndexedDB() {
+    function sortWorkouts() { workouts.sort((a, b) => b.date.localeCompare(a.date)); }
+    const PHOTO_DB_NAME = 'cindy_pro_photos_v1';
+    const PHOTO_STORE = 'photos';
+    function openPhotoDb() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) { resolve(null); return; }
+        try {
+          const req = indexedDB.open(PHOTO_DB_NAME, 1);
+          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(PHOTO_STORE)) req.result.createObjectStore(PHOTO_STORE); };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    async function savePhotoToIdb(key, dataUrl) {
+      if (!dataUrl) return false;
+      const db = await openPhotoDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(PHOTO_STORE, 'readwrite');
+          tx.objectStore(PHOTO_STORE).put(dataUrl, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      });
+    }
+    async function loadPhotoFromIdb(key) {
+      const db = await openPhotoDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(PHOTO_STORE, 'readonly');
+          const req = tx.objectStore(PHOTO_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+    async function hydratePhotosFromIdb() {
+      let changed = false;
       for (const w of workouts) {
-        if (w.beforePhoto && w.beforePhoto.startsWith('data:image/')) {
-          try { await PhotoDB.set(`${w.id}_before`, w.beforePhoto); } catch (e) {}
+        if (!w.beforePhoto && w.hasBeforePhotoIdb) {
+          const p = await loadPhotoFromIdb(`${w.id}_before`);
+          if (p) { w.beforePhoto = p; changed = true; }
         }
-        if (w.afterPhoto && w.afterPhoto.startsWith('data:image/')) {
-          try { await PhotoDB.set(`${w.id}_after`, w.afterPhoto); } catch (e) {}
+        if (!w.afterPhoto && w.hasAfterPhotoIdb) {
+          const p = await loadPhotoFromIdb(`${w.id}_after`);
+          if (p) { w.afterPhoto = p; changed = true; }
         }
       }
+      if (changed) {
+        const histTab = document.getElementById('tab-history');
+        if (histTab && !histTab.classList.contains('hidden')) renderHistory();
+      }
     }
-
     function persistWorkouts() {
       try {
         localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(workouts));
         return true;
       } catch (e) {
-        console.error('Speichern fehlgeschlagen (Quota?):', e);
-        showToast('⚠️ Speicher voll! Workout NICHT gesichert – bitte Backup exportieren & alte Fotos/Sessions löschen.');
-        return false;
+        const stripped = workouts.map(w => {
+          const copy = { ...w };
+          if (copy.beforePhoto) { savePhotoToIdb(`${w.id}_before`, copy.beforePhoto); copy.hasBeforePhotoIdb = true; copy.beforePhoto = null; }
+          if (copy.afterPhoto) { savePhotoToIdb(`${w.id}_after`, copy.afterPhoto); copy.hasAfterPhotoIdb = true; copy.afterPhoto = null; }
+          return copy;
+        });
+        try {
+          localStorage.setItem(STORAGE_KEY_WORKOUTS, JSON.stringify(stripped));
+          showToast('💾 Speicher voll — Fotos in IndexedDB ausgelagert');
+          return true;
+        } catch (e2) {
+          showToast('⚠️ Speicher voll! Bitte Backup exportieren & alte Sessions löschen.');
+          return false;
+        }
       }
     }
-    function refreshAllViews() { renderAnalytics(); renderHistory(); renderCoachDebrief(); renderVersionInfo(); updateSettingsUI(); updateStreakUI(); }
+    function refreshAllViews() {
+      document.getElementById('header-level-badge').textContent = computeLevel();
+      updateSettingsUI();
+      updateStreakUI();
+      renderAnalytics();
+      renderHistory();
+      renderCoachDebrief();
+    }
+    function milestoneCue(rNum) {
+      if (!settings.milestoneCoachEnabled) return '';
+      if (rNum === 2 && (settings.pacingStrategy === 'rampup')) return 'Warm-up geschafft, jetzt Ziel-Tempo halten!';
+      if (wodTimer.mode === 'fortime' && rNum === 10) return 'Halbzeit, zehn Runden!';
+      if (wodTimer.mode === 'fortime' && rNum === 15) return 'Noch fünf Runden!';
+      if (wodTimer.mode === 'fortime' && rNum === 19) return 'Letzte Runde!';
+      if (wodTimer.mode === 'amrap' && rNum % 5 === 0) return `Stark, ${rNum} Runden!`;
+      return '';
+    }
     function showToast(msg) {
-      const t = document.getElementById('toast-banner'); t.textContent = msg; t.classList.remove('hidden');
-      clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 2400);
+      const t = document.getElementById('toast-banner');
+      t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(t._tid); t._tid = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+    function trackVersion() {
+      try { const raw = localStorage.getItem(STORAGE_KEY_META); if (raw) appMeta = { ...appMeta, ...JSON.parse(raw) }; } catch (e) {}
+      if (!Array.isArray(appMeta.history)) appMeta.history = [];
+      if (!Array.isArray(appMeta.unlockedAchievements)) appMeta.unlockedAchievements = [];
+      const prev = appMeta.version;
+      if (prev !== APP_VERSION) {
+        appMeta.version = APP_VERSION;
+        appMeta.schema = SCHEMA_VERSION;
+        appMeta.history.unshift({ v: APP_VERSION, at: new Date().toISOString(), from: prev || null });
+        appMeta.history = appMeta.history.slice(0, 20);
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
+        if (prev) setTimeout(() => showToast(`🎉 Auf v${APP_VERSION} aktualisiert`), 700);
+      }
+      renderVersionInfo();
+    }
+    function renderVersionInfo() {
+      const cur = document.getElementById('version-current');
+      if (cur) cur.textContent = `v${APP_VERSION}`;
+      const badge = document.getElementById('app-version-badge');
+      if (badge) badge.textContent = `v${APP_VERSION}`;
+      const hEl = document.getElementById('version-history');
+      if (hEl) {
+        hEl.innerHTML = appMeta.history.map(h => {
+          const d = new Date(h.at);
+          const dateStr = isNaN(d) ? '' : `${d.toLocaleDateString('de-DE')} ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+          return `<div class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] font-mono"><span class="text-volt font-bold">v${escapeHtml(h.v)}</span><span class="text-slate-400">${escapeHtml(dateStr)}${h.from ? ` (von v${escapeHtml(h.from)})` : ' (Erststart)'}</span></div>`;
+        }).join('') || '<div class="text-[11px] text-slate-500">Kein Verlauf</div>';
+      }
+      const cEl = document.getElementById('changelog-list');
+      if (cEl) {
+        cEl.innerHTML = CHANGELOG.map((c, idx) => `<details ${idx === 0 ? 'open' : ''} class="bg-boxBg border border-slate-800 rounded-2xl p-2.5"><summary class="cursor-pointer flex items-center justify-between gap-2 text-xs font-extrabold text-slate-100"><span><span class="font-mono text-cyanBox">v${escapeHtml(c.v)}</span> · ${escapeHtml(c.title)}</span><span class="text-[10px] font-mono text-slate-500 shrink-0">${escapeHtml(c.date)}</span></summary><ul class="mt-2 space-y-1 text-[11px] text-slate-300 pl-1">${c.items.map(([tag, txt]) => `<li><span class="px-1.5 py-0.5 rounded bg-slate-800 text-[9px] font-black text-volt mr-1.5">${escapeHtml(tag)}</span>${escapeHtml(txt)}</li>`).join('')}</ul></details>`).join('');
+      }
     }
 
-    /* ---------- Desktop-Tastatursteuerung (Timer-Tab) ---------- */
-    document.addEventListener('keydown', (e) => {
-      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
-      const timerTab = document.getElementById('tab-timer');
-      if (!timerTab || timerTab.classList.contains('hidden')) return;
-      const anyModalOpen = ['summary-modal', 'finish-choice-modal', 'reset-results-modal', 'import-confirm-modal']
-        .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
-      if (anyModalOpen) return;
-
-      if (e.code === 'Space') {
-        e.preventDefault();
-        handlePrimaryWodAction();
-      } else if (e.key === 'p' || e.key === 'P') {
-        if (wodTimer.status === 'running' || wodTimer.status === 'paused') togglePauseWod();
-      } else if (e.key === 'z' || e.key === 'Z') {
-        if (wodTimer.status === 'running' || wodTimer.status === 'paused') undoLastRound();
-      }
-    });
-
-    window.addEventListener('DOMContentLoaded', () => {
-      loadMeta();
-      try {
-        const s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
-        if (s) settings = { ...DEFAULT_SETTINGS, ...s };
-      } catch (e) {}
+    document.addEventListener('DOMContentLoaded', () => {
+      try { const s = localStorage.getItem(STORAGE_KEY_SETTINGS); if (s) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(s) }; } catch (e) {}
       lastConfirmedNickname = settings.nickname || '';
-      applyTheme();
-      updateAvatarUI();
-      let stored = null;
-      try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY_WORKOUTS)); } catch (e) {}
-      const hasStoredKey = stored !== null && Array.isArray(stored);
-      workouts = (hasStoredKey && stored.length > 0) ? stored.map(sanitizeWorkout).filter(Boolean) : [];
-      if (!workouts.length && !hasStoredKey && !appMeta.clearedByUser) workouts = buildSeedWorkouts();
+      trackVersion();
+      try {
+        const w = localStorage.getItem(STORAGE_KEY_WORKOUTS);
+        if (w !== null) {
+          const parsed = JSON.parse(w);
+          workouts = Array.isArray(parsed) ? parsed.map(sanitizeWorkout).filter(Boolean) : [];
+        } else {
+          workouts = appMeta.clearedByUser ? [] : buildSeedWorkouts();
+        }
+      } catch (e) { workouts = appMeta.clearedByUser ? [] : buildSeedWorkouts(); }
       sortWorkouts();
-      initVersioning(hasStoredKey && stored.length > 0);
       loadFriendPrs();
       loadChecklist();
       loadMobilityChecklist();
+      applyTheme();
+      updateSettingsUI();
       renderChecklist();
       renderMobilityChecklist();
-
-      const histListEl = document.getElementById('history-list');
-      if (histListEl) {
-        histListEl.addEventListener('click', (e) => {
-          const btn = e.target.closest('.btn-delete-workout');
-          if (btn && btn.dataset.deleteWorkoutId) deleteSingleWorkout(btn.dataset.deleteWorkoutId);
-        });
-      }
-      const lbListEl = document.getElementById('box-leaderboard-list');
-      if (lbListEl) {
-        lbListEl.addEventListener('click', (e) => {
-          const btn = e.target.closest('.btn-remove-friend');
-          if (btn && btn.dataset.removeFriendId) removeFriendPr(btn.dataset.removeFriendId);
-        });
-      }
-
-      const verBadge = document.getElementById('app-version-badge');
-      if (verBadge) verBadge.textContent = `v${APP_VERSION}`;
-      const planSel = document.getElementById('plan-strategy');
-      if (planSel && settings.pacingStrategy) planSel.value = settings.pacingStrategy;
-
       resetTimerToIdle();
       refreshAllViews();
+      hydratePhotosFromIdb();
       checkUrlPrImport();
-      migratePhotosToIndexedDB();
+
+      document.body.addEventListener('click', (ev) => {
+        const delBtn = ev.target.closest('.btn-delete-workout');
+        if (delBtn) {
+          const wid = delBtn.getAttribute('data-delete-workout-id');
+          if (wid && confirm('Diese Session wirklich löschen?')) deleteSingleWorkout(wid);
+          return;
+        }
+        const remFriend = ev.target.closest('.btn-remove-friend');
+        if (remFriend) {
+          const fid = remFriend.getAttribute('data-remove-friend-id');
+          if (fid && confirm('Diesen Freund aus dem Leaderboard entfernen?')) removeFriendPr(fid);
+        }
+      });
+
+      document.addEventListener('keydown', (ev) => {
+        const tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toLowerCase() : '';
+        if (['input', 'textarea', 'select'].includes(tag) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        const timerTab = document.getElementById('tab-timer');
+        if (!timerTab || timerTab.classList.contains('hidden')) return;
+        if (!document.getElementById('summary-modal').classList.contains('hidden')) return;
+        if (!document.getElementById('finish-choice-modal').classList.contains('hidden')) return;
+        const k = ev.key.toLowerCase();
+        if (ev.code === 'Space') {
+          ev.preventDefault();
+          handlePrimaryWodAction();
+        } else if (k === 'p' && (wodTimer.status === 'running' || wodTimer.status === 'paused')) {
+          ev.preventDefault();
+          togglePauseWod();
+        } else if (k === 'z' && (wodTimer.status === 'running' || wodTimer.status === 'paused')) {
+          ev.preventDefault();
+          undoLastRound();
+        }
+      });
     });
   </script>
 </body>
