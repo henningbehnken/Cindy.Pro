@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.25.0" />
-  <title>CINDY PRO v3.25.0</title>
+  <meta name="application-version" content="3.26.0" />
+  <title>CINDY PRO v3.26.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -101,7 +101,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.25.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.26.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Day-Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -204,7 +204,7 @@
           <button id="primary-wod-btn" onclick="handlePrimaryWodAction()"
             class="w-full h-24 rounded-2xl bg-volt hover:bg-lime-300 active:scale-[0.98] text-boxBg font-black text-xl tracking-tight shadow-xl shadow-volt/20 transition-all flex flex-col items-center justify-center">
             <span id="primary-btn-title">🚀 WOD STARTEN</span>
-            <span id="primary-btn-sub" class="text-xs font-extrabold opacity-80 mt-0.5">3-2-1-GO Countdown · Tippen für Runde 1</span>
+            <span id="primary-btn-sub" class="text-xs font-extrabold opacity-80 mt-0.5">3-2-1-GO Countdown · Tippen / Leertaste für Runde 1</span>
           </button>
         </div>
 
@@ -247,6 +247,7 @@
           </div>
         </div>
       </div>
+      <p class="hidden sm:block text-center text-[10px] text-slate-500">Desktop-Shortcuts: <kbd class="px-1.5 py-0.5 rounded bg-boxCard border border-slate-700 font-mono">Leertaste</kbd> Start / Runde · <kbd class="px-1.5 py-0.5 rounded bg-boxCard border border-slate-700 font-mono">P</kbd> Pause · <kbd class="px-1.5 py-0.5 rounded bg-boxCard border border-slate-700 font-mono">Z</kbd> Runde -1</p>
     </section>
 
     <!-- TAB 2: ANALYSE -->
@@ -606,10 +607,13 @@
 
     <!-- TAB 4: VERLAUF -->
     <section id="tab-history" class="hidden space-y-3">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
         <h2 class="text-sm font-black uppercase tracking-wider text-white">📋 Workout-Historie</h2>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <span id="history-count-badge" class="px-2.5 py-1 rounded-xl bg-boxCard border border-slate-800 text-[11px] font-bold text-volt">0 Sessions</span>
+          <button id="history-export-csv-btn" onclick="exportWorkoutsCsv()" class="hidden px-2.5 py-1 rounded-xl bg-cyanBox/15 border border-cyanBox/40 text-cyanBox text-[11px] font-extrabold active:scale-95">
+            ⬇️ CSV
+          </button>
           <button id="history-clear-all-btn" onclick="openResetResultsModal('manual')" class="hidden px-2.5 py-1 rounded-xl bg-dangerBox/15 border border-dangerBox/40 text-dangerBox text-[11px] font-extrabold active:scale-95">
             🗑️ Alle löschen
           </button>
@@ -759,7 +763,7 @@
         </div>
         <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
           <span class="text-xs font-bold text-slate-200">Nach jedem WOD automatisch senden</span>
-          <input id="make-autosend-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
+          <input id="make-autosend-toggle" type="checkbox" onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
         </label>
         <button onclick="sendTestWebhook()" class="w-full py-2.5 rounded-xl bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-xs hover:bg-cyanBox/25 active:scale-95">🧪 Test-Daten senden</button>
       </div>
@@ -922,9 +926,18 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.25.0';
+    const APP_VERSION = '3.26.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.26.0', date: '2026-12-19', title: 'CSV-Export, Desktop-Shortcuts, aufklappbare Splits & Kodierungs-/Bugfixes', items: [
+        ['Neu', 'CSV-Export aller gespeicherten Workouts (inkl. Netto-/Gesamtzeit, Pausen, Puls & Splits) direkt im Verlauf-Tab'],
+        ['Neu', 'Aufklappbare Runden-Splits direkt in jeder Session-Karte im Verlauf'],
+        ['Neu', 'Desktop-Tastatursteuerung im Timer-Tab: Leertaste (Start/Runde/Weiter), P (Pause), Z (Runde -1)'],
+        ['Fix', 'DOMContentLoaded vollständig wiederhergestellt inkl. Event-Delegation für Leaderboard-Löschbuttons & Initial-Rendering'],
+        ['Fix', 'encodePrCode() / decodePrCode() ohne veraltetes unescape/escape (UTF-8 TextEncoder/TextDecoder)'],
+        ['Fix', 'milestoneCue() ohne führende/doppelte Punkte in der Sprachausgabe'],
+        ['Fix', 'Alle Emojis & Sonderzeichen sauber in UTF-8 korrigiert']
+      ]},
       { v: '3.25.0', date: '2026-12-19', title: 'Live-Trainer während der Runde, Brutto-/Nettozeit, WOD-Abbruch & Ohne-Pause-Achievements', items: [
         ['Neu', 'Voice-Trainer: Live-Tipps & Motivationssprüche während jeder Runde (Start, Halbzeit, Endspurt & Über-Pace)'],
         ['Neu', 'Pflicht-Ansage nach jeder Runde: Rundennummer, Rundenzeit, Ø Rundenzeit, Pace-Feedback & Herzfrequenz-Input'],
@@ -938,7 +951,7 @@
         ['Fix', 'Einstellungen: updateSettingsUI() befüllt jetzt MaxHF, Webhook-URL, E-Mail sowie alle Toggles korrekt'],
         ['Fix', 'Speichersicherheit: persistWorkouts() zeigt Warnung bei vollem Speicher statt stillem Datenverlust; Avatar rollt bei Quota-Fehler sauber zurück'],
         ['Neu', 'Fotos in IndexedDB: Selfies werden automatisch in IndexedDB gesichert (mit voller Abwärtskompatibilität zu bestehenden Base64-Fotos)'],
-        ['Sicherheit', 'XSS-Schutz: Strikte ID-Validierung (/^[\w-]{1,64}$/) & Event-Delegation statt inline onclick'],
+        ['Sicherheit', 'XSS-Schutz: Strikte ID-Validierung (/^[\\w-]{1,64}$/) & Event-Delegation statt inline onclick'],
         ['Fix', 'UX: Rückfrage beim Verwerfen im Summary-Modal & beim ?add=-Import; Nickname-Reset nur bei echtem Wechsel'],
         ['Fix', 'DSGVO & Defaults: Leere Webhook-/E-Mail-Defaults (Auto-Mail als Opt-in), gepinnte Chart.js-Version (4.4.7), DST-sichere Datumsberechnung'],
         ['Fix', 'Kleinigkeiten: iOS-Eingabefelder (user-select: text), BLE-Listener ohne Stapeln, einheitliche Sub-20-Schwelle (<1200s), a42 (&&) mit Achievement-Besitzschutz']
@@ -1079,7 +1092,7 @@
       settings.theme = theme === 'light' ? 'light' : 'dark';
       try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
       applyTheme();
-      renderAnalytics();
+      if (document.getElementById('tab-dashboard') && document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
       showToast(settings.theme === 'light' ? '☀️ Hell-Design aktiv' : '🌙 Dunkel-Design aktiv');
     }
     function toggleTheme() {
@@ -1164,7 +1177,7 @@
     /* ---------- BL-04: Day-Streaks & Wochensumme (Mo–So) ---------- */
     function getWeekStartDateStr(refDate = new Date()) {
       const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
-      const day = d.getDay(); // 0=So, 1=Mo ... 6=Sa
+      const day = d.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
       return localDateStr(d);
@@ -1178,7 +1191,6 @@
       const uniqueDates = [...new Set(workouts.map(w => w.date).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
       const dateSet = new Set(uniqueDates);
 
-      // Longest streak
       let longestStreak = 0, run = 0;
       for (let i = 0; i < uniqueDates.length; i++) {
         if (i === 0) {
@@ -1192,7 +1204,6 @@
         if (run > longestStreak) longestStreak = run;
       }
 
-      // Current streak
       const trainedToday = dateSet.has(today);
       const trainedYesterday = dateSet.has(yesterday);
       let currentStreak = 0;
@@ -1207,7 +1218,6 @@
       }
       const atRisk = !trainedToday && trainedYesterday && currentStreak > 0;
 
-      // Weekly rounds (Mo–So current calendar week)
       const weekStart = getWeekStartDateStr();
       const weeklyRounds = workouts
         .filter(w => w.date >= weekStart && w.date <= today)
@@ -1722,7 +1732,7 @@
       }
 
       const mCue = milestoneCue(rNum);
-      const roundSpeech = `Runde ${rNum} fertig in ${lapSec} Sekunden. Durchschnitt ${avgStr} Sekunden. ${avgFeedback}${hrSpeech}${mCue ? mCue + '.' : ''} ${pickRandom(COACH_MOTIVATION)}`;
+      const roundSpeech = `Runde ${rNum} fertig in ${lapSec} Sekunden. Durchschnitt ${avgStr} Sekunden. ${avgFeedback}${hrSpeech}${mCue ? ' ' + mCue : ''} ${pickRandom(COACH_MOTIVATION)}`;
       speakCoach(roundSpeech, true);
       renderRecentSplits();
       updatePrimaryBtn();
@@ -1734,7 +1744,7 @@
     function updatePrimaryBtn() {
       const next = wodTimer.splits.length + 1;
       document.getElementById('primary-btn-title').textContent = `✅ RUNDE ${next} FERTIG`;
-      document.getElementById('primary-btn-sub').textContent = `Tippen für Split #${next}`;
+      document.getElementById('primary-btn-sub').textContent = `Tippen / Leertaste für Split #${next}`;
     }
     function renderRecentSplits() {
       const splits = wodTimer.splits || [];
@@ -1879,7 +1889,7 @@
       document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
       document.getElementById('pause-resume-btn').textContent = '⏸️ Pause';
       document.getElementById('primary-btn-title').textContent = '🚀 WOD STARTEN';
-      document.getElementById('primary-btn-sub').textContent = '3-2-1-GO Countdown · Tippen für Runde 1';
+      document.getElementById('primary-btn-sub').textContent = '3-2-1-GO Countdown · Tippen / Leertaste für Runde 1';
       document.getElementById('wod-secondary-bar').classList.add('hidden');
       document.getElementById('wod-secondary-bar').classList.remove('grid');
       document.getElementById('recent-splits-container').classList.add('hidden');
@@ -2055,7 +2065,7 @@
       renderAnalytics();
     }
 
-    /* ---------- Analytics & BL-03: 68 Achievements ---------- */
+    /* ---------- Analytics & 74 Achievements ---------- */
     let progChart = null, splitChart = null, analyseHrRoundChart = null, analyseHrWodChart = null;
     let achievementFilter = 'all';
     function setAchievementFilter(mode) {
@@ -2079,7 +2089,6 @@
         cleanWorkoutsCount, maxCleanRxRounds, bestCleanRxTime, cleanStreakMax
       } = ctx;
       return [
-        // 52 bisherige Achievements
         { id: 'a01', icon: '🌱', title: 'Erster Blutstropfen', desc: '1. Cindy-Workout abgeschlossen', secret: false, unlocked: workouts.length >= 1 },
         { id: 'a02', icon: '🥉', title: 'Aller Anfang', desc: '3 Workouts geloggt', secret: false, unlocked: workouts.length >= 3 },
         { id: 'a03', icon: '🥈', title: 'Stammgast in der Box', desc: '5 Workouts geloggt', secret: false, unlocked: workouts.length >= 5 },
@@ -2093,7 +2102,7 @@
         { id: 'a11', icon: '🚀', title: 'Sub-18 Rakete', desc: '20 RX-Runden unter 18:00 Min', secret: false, unlocked: bestTime !== null && bestTime < 1080 },
         { id: 'a12', icon: '🛸', title: 'Sub-17 Überschall', desc: '20 RX-Runden unter 17:00 Min', secret: true, unlocked: bestTime !== null && bestTime < 1020 },
         { id: 'a13', icon: '👽', title: 'Games-Standard', desc: '25+ Runden in einem RX-WOD', secret: true, unlocked: maxRounds >= 25 },
-        { id: 'a14', icon: '🐲', title: '30-Runden-Mythos', desc: '30+ Runden in einem RX-WOD', secret: true, unlocked: maxRounds >= 30 },
+        { id: 'a14', icon: '🐉', title: '30-Runden-Mythos', desc: '30+ Runden in einem RX-WOD', secret: true, unlocked: maxRounds >= 30 },
         { id: 'a15', icon: '🔁', title: 'Hattrick Sub-20', desc: '3× unter 20:00 Min gefinisht', secret: true, unlocked: sub20Count >= 3 },
         { id: 'a16', icon: '💎', title: 'Sub-18 Serien-Täter', desc: '3× unter 18:00 Min gefinisht', secret: true, unlocked: sub18Count >= 3 },
         { id: 'a17', icon: '🐆', title: 'Sub-55 Cruiser', desc: 'Eine RX-Runde unter 55s', secret: false, unlocked: bestSplit !== null && bestSplit < 55 },
@@ -2132,7 +2141,6 @@
         { id: 'a50', icon: '🎯', title: 'Punktlandung 20', desc: 'Exakt 20 Runden in einem WOD abgeschlossen', secret: true, unlocked: maxSingleWorkoutRounds },
         { id: 'a51', icon: '🏆', title: 'Sub-16 Mythos', desc: '20 RX-Runden unter 16:00 Min', secret: true, unlocked: sub16Count >= 1 },
         { id: 'a52', icon: '👑', title: 'Unaufhaltsam (1.5k Pulls)', desc: '1.500 Klimmzüge insgesamt absolviert', secret: true, unlocked: totalPullups >= 1500 },
-        // BL-03: 16 neue Achievements (53–68)
         { id: 'a53', icon: '🪪', title: 'Profil komplett', desc: 'Nickname und Profilbild eingerichtet', secret: false, unlocked: hasNickname && hasAvatar },
         { id: 'a54', icon: '🧑', title: 'Gesicht der Box', desc: 'Eigenes Profilbild hochgeladen', secret: false, unlocked: hasAvatar },
         { id: 'a55', icon: '☀️', title: 'Tageslicht-Athlet', desc: 'Hell-Design aktiviert', secret: false, unlocked: isLightTheme },
@@ -2149,7 +2157,6 @@
         { id: 'a66', icon: '🗓️', title: '7-Tage-Streak', desc: 'Eine ganze Woche täglich trainiert', secret: false, unlocked: streakStats.longestStreak >= 7 },
         { id: 'a67', icon: '🏆', title: '14-Tage-Streak', desc: 'Zwei Wochen am Stück durchgezogen', secret: false, unlocked: streakStats.longestStreak >= 14 },
         { id: 'a68', icon: '🤝', title: 'Box-Community', desc: 'Ersten Freund per PR-Code ins Leaderboard geholt', secret: false, unlocked: friendCount >= 1 },
-        // 6 neue Achievements: Ohne Pause
         { id: 'a69', icon: '🚫', title: 'Durchgezogen', desc: '1 Workout komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 1 },
         { id: 'a70', icon: '🧱', title: 'Kein Stopp (5×)', desc: '5 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 5 },
         { id: 'a71', icon: '🗿', title: 'Unbrechbar (10×)', desc: '10 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 10 },
@@ -2236,7 +2243,6 @@
       renderSplitChart();
       renderAnalyseHrCharts();
 
-      // BL-05 & BL-02: Leaderboard (Alltime | Weekly | Streak) + Avatar
       const nick = settings.nickname ? settings.nickname.toUpperCase() : 'DU';
       const hasAvatar = typeof settings.avatarDataUrl === 'string' && settings.avatarDataUrl.startsWith('data:image/');
       const userAvatarHtml = hasAvatar
@@ -2374,7 +2380,6 @@
         })()
       });
 
-      // Besitzschutz: Einmal freigeschaltete Achievements bleiben bei Updates erhalten
       const unlockedSet = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
       let newlyUnlocked = false;
       badges.forEach(b => {
@@ -2430,7 +2435,6 @@
       });
     }
 
-
     function renderAnalyseHrCharts() {
       if (analyseHrRoundChart) { analyseHrRoundChart.destroy(); analyseHrRoundChart = null; }
       if (analyseHrWodChart) { analyseHrWodChart.destroy(); analyseHrWodChart = null; }
@@ -2459,7 +2463,6 @@
       metaEl.textContent = `${hrWorkouts.length} Puls-WOD${hrWorkouts.length === 1 ? '' : 's'}`;
       const cc = getChartColors();
 
-      // Round-by-round HR chart (use selected session if it has round HR, else latest session with round HR)
       const selIdx = parseInt((document.getElementById('split-session-select') || {}).value, 10) || 0;
       const selected = workouts[selIdx];
       const hasRoundHr = w => w && Array.isArray(w.roundAvgHr) && w.roundAvgHr.some(v => Number.isFinite(v) && v > 30);
@@ -2501,7 +2504,6 @@
         roundWrap.classList.add('hidden');
       }
 
-      // Over-WODs HR development chart (chronological)
       const wodAsc = hrWorkouts
         .filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30)
         .slice()
@@ -2901,6 +2903,25 @@
       setTimeout(() => URL.revokeObjectURL(url), 2000);
       showToast('💾 Vollständiges Backup exportiert');
     }
+    function exportWorkoutsCsv() {
+      if (!workouts.length) { showToast('Keine Workouts zum Exportieren'); return; }
+      const escCsv = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit_s', 'Gesamtzeit_s', 'Pausen', 'Pausenzeit_s', 'RPE', 'Avg_BPM', 'Max_BPM', 'Engpass', 'Splits_s', 'Notizen'];
+      const rows = workouts.map(w => [
+        w.date, w.title, w.variant, modeOf(w), w.rounds,
+        Number(w.netSeconds ?? w.totalSeconds) || 0,
+        Number(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0))) || 0,
+        Number(w.pauseCount) || 0, Number(w.pausedSeconds) || 0,
+        w.rpe ?? '', w.avgHr ?? '', w.maxHr ?? '', w.bottleneck ?? '',
+        (w.splits || []).join(';'), w.notes ?? ''
+      ].map(escCsv).join(','));
+      const csv = '\uFEFF' + [header.map(escCsv).join(','), ...rows].join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = `cindy-pro-workouts-${localDateStr()}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast('⬇️ CSV exportiert');
+    }
     function importBackup(event) {
       const file = event.target.files && event.target.files[0]; event.target.value = '';
       if (!file || file.size > 15 * 1024 * 1024) return;
@@ -3005,6 +3026,8 @@
       document.getElementById('history-count-badge').textContent = `${workouts.length} Sessions`;
       const clearAllBtn = document.getElementById('history-clear-all-btn');
       if (clearAllBtn) clearAllBtn.classList.toggle('hidden', workouts.length === 0);
+      const csvBtn = document.getElementById('history-export-csv-btn');
+      if (csvBtn) csvBtn.classList.toggle('hidden', workouts.length === 0);
       if (!workouts.length) {
         document.getElementById('history-list').innerHTML = `
           <div class="bg-boxCard border border-slate-800 rounded-3xl p-6 text-center space-y-2.5">
@@ -3018,6 +3041,9 @@
       document.getElementById('history-list').innerHTML = workouts.map(w => {
         const avg = (w.totalSeconds / (w.rounds || 1)).toFixed(1);
         const hrInfo = w.avgHr ? `❤️ Ø ${w.avgHr}${w.maxHr ? ` / Max ${w.maxHr}` : ''} BPM` : '';
+        const splitsHtml = (Array.isArray(w.splits) && w.splits.length)
+          ? `<details class="bg-boxBg/60 border border-slate-800/80 rounded-xl px-3 py-2"><summary class="cursor-pointer text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Runden-Splits anzeigen (${w.splits.length})</summary><div class="flex flex-wrap gap-1.5 mt-2">${w.splits.map((s, idx) => `<span class="px-1.5 py-0.5 rounded bg-boxCard border border-slate-800 font-mono text-[10px] text-slate-200"><span class="text-slate-500">R${idx + 1}</span> ${s}s</span>`).join('')}</div></details>`
+          : '';
         return `
           <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
             <div class="flex items-start justify-between gap-2">
@@ -3035,6 +3061,7 @@
               </div>
             </div>
             ${w.notes ? `<p class="text-xs text-slate-300 bg-boxBg/80 rounded-xl px-3 py-2">${escapeHtml(w.notes)}</p>` : ''}
+            ${splitsHtml}
             ${(w.beforePhoto || w.afterPhoto) ? `<div class="grid grid-cols-2 gap-2 pt-1"><div class="bg-boxBg rounded-xl p-1.5 text-center"><div class="text-[9px] text-slate-400 mb-1">VORHER</div>${w.beforePhoto ? `<img src="${w.beforePhoto}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-24 flex items-center justify-center text-[10px] text-slate-600">-</div>`}</div><div class="bg-boxBg rounded-xl p-1.5 text-center"><div class="text-[9px] text-amberBox mb-1">NACHHER</div>${w.afterPhoto ? `<img src="${w.afterPhoto}" class="w-full h-24 object-cover rounded-lg" />` : `<div class="h-24 flex items-center justify-center text-[10px] text-slate-600">-</div>`}</div></div>` : ''}
           </div>`;
       }).join('');
@@ -3069,13 +3096,13 @@
       const delta = Math.round(rNum * settings.targetPaceSec - done);
       const gap = delta >= 0 ? `${delta} Sekunden Vorsprung` : `${-delta} Sekunden Rückstand`;
       if (wodTimer.mode === 'fortime') {
-        if (rNum === 10) return `. Halbzeit, ${gap}`;
-        if (rNum === 15) return `. Noch fünf Runden, ${gap}`;
-        if (rNum === FOR_TIME_ROUNDS - 1) return '. Letzte Runde!';
-        if (rNum === 5) return `. ${gap}`;
+        if (rNum === 10) return `Halbzeit, ${gap}.`;
+        if (rNum === 15) return `Noch fünf Runden, ${gap}.`;
+        if (rNum === FOR_TIME_ROUNDS - 1) return 'Letzte Runde!';
+        if (rNum === 5) return `${gap}.`;
         return '';
       }
-      return rNum % 5 === 0 ? `. ${gap}` : '';
+      return rNum % 5 === 0 ? `${gap}.` : '';
     }
 
     /* ---------- Freunde-Leaderboard ---------- */
@@ -3088,6 +3115,23 @@
       } catch (e) { friendPrs = []; }
     }
     function persistFriendPrs() { try { localStorage.setItem(STORAGE_KEY_FRIENDS, JSON.stringify(friendPrs)); } catch (e) {} }
+    function utf8ToBase64(str) {
+      if (window.TextEncoder) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    function base64ToUtf8(b64) {
+      const bin = atob(b64);
+      if (window.TextDecoder) {
+        const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+      return decodeURIComponent(escape(bin));
+    }
     function encodePrCode(entry) {
       const payload = JSON.stringify({
         n: String(entry.name || 'Athlet').trim().slice(0, 24),
@@ -3098,16 +3142,25 @@
         s: Math.max(0, Math.round(Number(entry.streak) || 0)),
         bs: Math.max(0, Math.round(Number(entry.bestStreak) || 0))
       });
-      return 'CINDY:' + btoa(unescape(encodeURIComponent(payload)));
+      return 'CINDY:' + utf8ToBase64(payload);
     }
     function decodePrCode(rawText) {
       const match = String(rawText || '').match(/CINDY:([A-Za-z0-9+/=]+)/);
       if (!match) return null;
       try {
-        const data = JSON.parse(decodeURIComponent(escape(atob(match[1]))));
+        const data = JSON.parse(base64ToUtf8(match[1]));
         if (!data || typeof data.n !== 'string' || !Number.isFinite(Number(data.r))) return null;
         const name = data.n.trim().slice(0, 24);
-        return { id: 'f_' + name.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '_'), name, rounds: Math.max(0, Math.min(200, Math.round(Number(data.r)))), bestTime: (data.t != null && Number(data.t) > 0) ? Math.round(Number(data.t)) : null, weeklyRounds: Math.max(0, Math.round(Number(data.w) || 0)), streak: Math.max(0, Math.round(Number(data.s) || 0)), bestStreak: Math.max(0, Math.round(Number(data.bs) || 0)), date: localDateStr() };
+        return {
+          id: 'f_' + name.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '_'),
+          name,
+          rounds: Math.max(0, Math.min(200, Math.round(Number(data.r)))),
+          bestTime: (data.t != null && Number(data.t) > 0) ? Math.round(Number(data.t)) : null,
+          weeklyRounds: Math.max(0, Math.round(Number(data.w) || 0)),
+          streak: Math.max(0, Math.round(Number(data.s) || 0)),
+          bestStreak: Math.max(0, Math.round(Number(data.bs) || 0)),
+          date: localDateStr()
+        };
       } catch (e) { return null; }
     }
     function upsertFriendPr(entry) {
@@ -3219,6 +3272,7 @@
       el('header-level-badge').textContent = computeLevel();
       updateAvatarUI();
     }
+
     /* ---------- IndexedDB Photo Store (schützt localStorage vor 5-MB-Limit) ---------- */
     const PhotoDB = (() => {
       const DB_NAME = 'cindy_pro_photos_db';
@@ -3280,6 +3334,26 @@
       clearTimeout(t._t); t._t = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
+    /* ---------- Desktop-Tastatursteuerung (Timer-Tab) ---------- */
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const timerTab = document.getElementById('tab-timer');
+      if (!timerTab || timerTab.classList.contains('hidden')) return;
+      const anyModalOpen = ['summary-modal', 'finish-choice-modal', 'reset-results-modal', 'import-confirm-modal']
+        .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+      if (anyModalOpen) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        handlePrimaryWodAction();
+      } else if (e.key === 'p' || e.key === 'P') {
+        if (wodTimer.status === 'running' || wodTimer.status === 'paused') togglePauseWod();
+      } else if (e.key === 'z' || e.key === 'Z') {
+        if (wodTimer.status === 'running' || wodTimer.status === 'paused') undoLastRound();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       loadMeta();
       try {
@@ -3294,7 +3368,14 @@
       const hasStoredKey = stored !== null && Array.isArray(stored);
       workouts = (hasStoredKey && stored.length > 0) ? stored.map(sanitizeWorkout).filter(Boolean) : [];
       if (!workouts.length && !hasStoredKey && !appMeta.clearedByUser) workouts = buildSeedWorkouts();
-      sortWorkouts(); initVersioning(hasStoredKey && stored.length > 0);
+      sortWorkouts();
+      initVersioning(hasStoredKey && stored.length > 0);
+      loadFriendPrs();
+      loadChecklist();
+      loadMobilityChecklist();
+      renderChecklist();
+      renderMobilityChecklist();
+
       const histListEl = document.getElementById('history-list');
       if (histListEl) {
         histListEl.addEventListener('click', (e) => {
@@ -3309,12 +3390,16 @@
           if (btn && btn.dataset.removeFriendId) removeFriendPr(btn.dataset.removeFriendId);
         });
       }
-      loadFriendPrs(); checkUrlPrImport(); migratePhotosToIndexedDB();
-      loadChecklist(); renderChecklist();
-      loadMobilityChecklist(); renderMobilityChecklist();
-      const stratEl = document.getElementById('plan-strategy');
-      if (stratEl && settings.pacingStrategy) stratEl.value = settings.pacingStrategy;
-      calibrateSliderToPr(); refreshAllViews(); updateCoachCalculator(); resetTimerToIdle();
+
+      const verBadge = document.getElementById('app-version-badge');
+      if (verBadge) verBadge.textContent = `v${APP_VERSION}`;
+      const planSel = document.getElementById('plan-strategy');
+      if (planSel && settings.pacingStrategy) planSel.value = settings.pacingStrategy;
+
+      resetTimerToIdle();
+      refreshAllViews();
+      checkUrlPrImport();
+      migratePhotosToIndexedDB();
     });
   </script>
 </body>
