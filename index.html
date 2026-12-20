@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.28.0" />
-  <title>CINDY PRO v3.28.0</title>
+  <meta name="application-version" content="3.29.0" />
+  <title>CINDY PRO v3.29.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -101,7 +101,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.28.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.29.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -251,189 +251,220 @@
     </section>
 
     <!-- TAB 2: ANALYSE -->
-    <section id="tab-dashboard" class="hidden space-y-4">
-      <div class="grid grid-cols-3 gap-2.5">
-        <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
-          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Bestzeit 20 Rnd</div>
-          <div id="pr-best-time" class="font-mono font-black text-xl text-volt mt-0.5">--</div>
-          <div id="pr-best-time-sub" class="text-[10px] text-slate-400">--</div>
-        </div>
-        <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
-          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Max Runden</div>
-          <div id="pr-max-rounds" class="font-mono font-black text-xl text-cyanBox mt-0.5">--</div>
-          <div id="pr-max-rounds-sub" class="text-[10px] text-slate-400">--</div>
-        </div>
-        <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
-          <div class="text-[10px] font-extrabold text-slate-400 uppercase">Best Split</div>
-          <div id="pr-best-split" class="font-mono font-black text-xl text-amberBox mt-0.5">--</div>
-          <div id="pr-best-split-sub" class="text-[10px] text-slate-400">Schnellste Rnd</div>
-        </div>
+    <section id="tab-dashboard" class="hidden space-y-3">
+      <!-- 4er Pill Sub-Navigation -->
+      <div class="bg-boxCard border border-slate-800 rounded-2xl p-1 grid grid-cols-4 gap-1 text-[10px] sm:text-[11px] font-extrabold">
+        <button id="dash-subtab-overview" onclick="setDashboardSubTab('overview')" class="py-2 px-1 rounded-xl bg-volt text-boxBg transition truncate">📊 Übersicht</button>
+        <button id="dash-subtab-details" onclick="setDashboardSubTab('details')" class="py-2 px-1 rounded-xl text-slate-400 transition truncate">📈 WOD-Details</button>
+        <button id="dash-subtab-ranking" onclick="setDashboardSubTab('ranking')" class="py-2 px-1 rounded-xl text-slate-400 transition truncate">🏆 Ranking</button>
+        <button id="dash-subtab-trophies" onclick="setDashboardSubTab('trophies')" class="py-2 px-1 rounded-xl text-slate-400 transition truncate">🎖️ Trophäen</button>
       </div>
 
-      <!-- BL-04 / v3.27: FLEXIBLE STREAK- & KONSTANZ-KARTE -->
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 id="streak-card-title" class="text-xs font-black uppercase tracking-wider text-amberBox">🔥 Streak &amp; Konstanz</h2>
-          <span id="streak-status-pill" class="px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-extrabold text-slate-400">--</span>
-        </div>
-        <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
-          <button id="streak-mode-pill-daily" onclick="setStreakMode('daily')" class="flex-1 py-1.5 rounded-lg bg-volt text-boxBg">Täglich</button>
-          <button id="streak-mode-pill-eod" onclick="setStreakMode('eod')" class="flex-1 py-1.5 rounded-lg text-slate-400">Alle 2 Tage</button>
-          <button id="streak-mode-pill-weekly" onclick="setStreakMode('weekly')" class="flex-1 py-1.5 rounded-lg text-slate-400">Weekly</button>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="streak-current-val" class="font-mono font-black text-lg text-amberBox">0d</div>
-            <div id="streak-current-label" class="text-[10px] text-slate-400">Aktueller Streak</div>
+      <!-- SUB-TAB: ÜBERSICHT -->
+      <div id="dash-panel-overview" class="space-y-4">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold text-slate-400 uppercase">Bestzeit 20 Rnd</div>
+            <div id="pr-best-time" class="font-mono font-black text-xl text-volt mt-0.5">--</div>
+            <div id="pr-best-time-sub" class="text-[10px] text-slate-400">--</div>
           </div>
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="streak-longest-val" class="font-mono font-black text-lg text-volt">0d</div>
-            <div id="streak-longest-label" class="text-[10px] text-slate-400">Längster Streak</div>
+          <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold text-slate-400 uppercase">Max Runden</div>
+            <div id="pr-max-rounds" class="font-mono font-black text-xl text-cyanBox mt-0.5">--</div>
+            <div id="pr-max-rounds-sub" class="text-[10px] text-slate-400">--</div>
           </div>
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="streak-weekly-val" class="font-mono font-black text-lg text-cyanBox">0 Rnd</div>
-            <div id="streak-weekly-label" class="text-[10px] text-slate-400">Diese Woche (Mo–So)</div>
+          <div class="bg-boxCard border border-slate-800 rounded-2xl p-3">
+            <div class="text-[10px] font-extrabold text-slate-400 uppercase">Best Split</div>
+            <div id="pr-best-split" class="font-mono font-black text-xl text-amberBox mt-0.5">--</div>
+            <div id="pr-best-split-sub" class="text-[10px] text-slate-400">Schnellste Rnd</div>
           </div>
         </div>
-        <div id="streak-mode-hint" class="text-[10px] text-slate-400 leading-snug px-0.5"></div>
-        <div id="streak-risk-banner" class="hidden rounded-xl bg-amberBox/15 border border-amberBox/45 px-3 py-2 text-xs font-extrabold text-amberBox"></div>
-      </div>
 
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <h2 class="text-xs font-black uppercase tracking-wider text-white">📅 Trainingsfrequenz &amp; Volumen</h2>
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-last-30d" class="font-mono font-black text-lg text-white">0</div>
-            <div class="text-[10px] text-slate-400">Letzte 30 Tage</div>
+        <!-- BL-04 / v3.27: FLEXIBLE STREAK- & KONSTANZ-KARTE -->
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 id="streak-card-title" class="text-xs font-black uppercase tracking-wider text-amberBox">🔥 Streak &amp; Konstanz</h2>
+            <span id="streak-status-pill" class="px-2 py-0.5 rounded-lg bg-slate-800 text-[10px] font-extrabold text-slate-400">--</span>
           </div>
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-this-month" class="font-mono font-black text-lg text-volt">0</div>
-            <div class="text-[10px] text-slate-400">Dieser Monat</div>
-          </div>
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-total-reps" class="font-mono font-black text-lg text-cyanBox">0</div>
-            <div class="text-[10px] text-slate-400">Gesamt-Reps</div>
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-center pt-1">
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-net-vs-gross" class="font-mono font-black text-xs text-white">--</div>
-            <div class="text-[10px] text-slate-400">Netto / Gesamt (Ø)</div>
-          </div>
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-clean-sessions" class="font-mono font-black text-xs text-volt">0 / 0</div>
-            <div class="text-[10px] text-slate-400">Ohne Pause</div>
-          </div>
-          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-total-kcal" class="font-mono font-black text-xs text-amberBox">0 kcal</div>
-            <div class="text-[10px] text-slate-400">Gesamt-Verbrauch</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black uppercase tracking-wider text-white">📈 Zeit-Progression (20 Runden)</h2>
-          <span id="progress-delta-label" class="text-[10px] font-bold text-volt"></span>
-        </div>
-        <div class="h-48"><canvas id="progressionChart"></canvas></div>
-      </div>
-
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-black uppercase tracking-wider text-white">⚡ Runden-Splits &amp; Pacing</h2>
-          <select id="split-session-select" onchange="renderSplitChart(); renderAnalyseHrCharts();" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none"></select>
-        </div>
-        <div class="h-44"><canvas id="splitBarChart"></canvas></div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <div class="bg-boxBg rounded-xl p-2.5 border border-slate-800/80">
-            <div class="text-[10px] text-slate-400 font-bold">Ermüdungs-Index (1. vs 2. Hälfte)</div>
-            <div id="fatigue-index-value" class="font-mono font-black text-sm text-white mt-0.5">--</div>
-          </div>
-          <div class="bg-boxBg rounded-xl p-2.5 border border-slate-800/80">
-            <div class="text-[10px] text-slate-400 font-bold">Pacing-Konstanz</div>
-            <div id="consistency-score-value" class="font-mono font-black text-sm text-cyanBox mt-0.5">--</div>
-          </div>
-        </div>
-      </div>
-
-      <div id="analyse-hr-card" class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Entwicklung</h2>
-          <span id="analyse-hr-meta" class="font-mono text-[10px] font-bold text-slate-400">0 Puls-WODs</span>
-        </div>
-        <div id="analyse-hr-empty" class="bg-boxBg border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-400">
-          Noch keine Herzfrequenz-Daten gespeichert. Kopple im Setup deinen Brustgurt – nach dem WOD siehst du hier den Puls-Verlauf pro Runde und über alle WODs.
-        </div>
-        <div id="analyse-hr-content" class="hidden space-y-3">
-          <div id="analyse-hr-round-wrap" class="hidden space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
-              <span>Ø Herzfrequenz pro Runde</span>
-              <span id="analyse-hr-round-sub" class="font-mono text-dangerBox text-right"></span>
-            </div>
-            <div class="h-44 bg-boxBg border border-slate-800 rounded-2xl p-2">
-              <canvas id="analyseHrRoundChart"></canvas>
-            </div>
-          </div>
-          <div id="analyse-hr-wod-wrap" class="hidden space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
-              <span>Entwicklung über WODs (Ø &amp; Max BPM)</span>
-              <span id="analyse-hr-wod-sub" class="font-mono text-cyanBox text-right"></span>
-            </div>
-            <div class="h-44 bg-boxBg border border-slate-800 rounded-2xl p-2">
-              <canvas id="analyseHrWodChart"></canvas>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-xs font-black uppercase tracking-wider text-white">🏆 Box-Leaderboard &amp; Level</h2>
-          <!-- BL-05: Leaderboard-Tabs (Alltime | Weekly | Streak) -->
           <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
-            <button id="lb-tab-alltime" onclick="setLeaderboardTab('alltime')" class="px-2 py-0.5 rounded-lg bg-volt text-boxBg">Alltime</button>
-            <button id="lb-tab-weekly" onclick="setLeaderboardTab('weekly')" class="px-2 py-0.5 rounded-lg text-slate-400">Weekly</button>
-            <button id="lb-tab-streak" onclick="setLeaderboardTab('streak')" class="px-2 py-0.5 rounded-lg text-slate-400">Streak</button>
+            <button id="streak-mode-pill-daily" onclick="setStreakMode('daily')" class="flex-1 py-1.5 rounded-lg bg-volt text-boxBg">Täglich</button>
+            <button id="streak-mode-pill-eod" onclick="setStreakMode('eod')" class="flex-1 py-1.5 rounded-lg text-slate-400">Alle 2 Tage</button>
+            <button id="streak-mode-pill-weekly" onclick="setStreakMode('weekly')" class="flex-1 py-1.5 rounded-lg text-slate-400">Weekly</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="streak-current-val" class="font-mono font-black text-lg text-amberBox">0d</div>
+              <div id="streak-current-label" class="text-[10px] text-slate-400">Aktueller Streak</div>
+            </div>
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="streak-longest-val" class="font-mono font-black text-lg text-volt">0d</div>
+              <div id="streak-longest-label" class="text-[10px] text-slate-400">Längster Streak</div>
+            </div>
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="streak-weekly-val" class="font-mono font-black text-lg text-cyanBox">0 Rnd</div>
+              <div id="streak-weekly-label" class="text-[10px] text-slate-400">Diese Woche (Mo–So)</div>
+            </div>
+          </div>
+          <div id="streak-mode-hint" class="text-[10px] text-slate-400 leading-snug px-0.5"></div>
+          <div id="streak-risk-banner" class="hidden rounded-xl bg-amberBox/15 border border-amberBox/45 px-3 py-2 text-xs font-extrabold text-amberBox"></div>
+        </div>
+
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <h2 class="text-xs font-black uppercase tracking-wider text-white">📅 Trainingsfrequenz &amp; Volumen</h2>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="stat-last-30d" class="font-mono font-black text-lg text-white">0</div>
+              <div class="text-[10px] text-slate-400">Letzte 30 Tage</div>
+            </div>
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="stat-this-month" class="font-mono font-black text-lg text-volt">0</div>
+              <div class="text-[10px] text-slate-400">Dieser Monat</div>
+            </div>
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="stat-total-reps" class="font-mono font-black text-lg text-cyanBox">0</div>
+              <div class="text-[10px] text-slate-400">Gesamt-Reps</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center pt-1">
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="stat-net-vs-gross" class="font-mono font-black text-xs text-white">--</div>
+              <div class="text-[10px] text-slate-400">Netto / Gesamt (Ø)</div>
+            </div>
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="stat-clean-sessions" class="font-mono font-black text-xs text-volt">0 / 0</div>
+              <div class="text-[10px] text-slate-400">Ohne Pause</div>
+            </div>
+            <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+              <div id="stat-total-kcal" class="font-mono font-black text-xs text-amberBox">0 kcal</div>
+              <div class="text-[10px] text-slate-400">Gesamt-Verbrauch</div>
+            </div>
           </div>
         </div>
-        <div id="box-leaderboard-list" class="space-y-1.5"></div>
-        <div class="pt-2 border-t border-slate-800 space-y-2">
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="shareMyPr('whatsapp')" class="py-2 px-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-extrabold text-[11px] hover:bg-emerald-500/25 active:scale-95">
-              📲 PR per WhatsApp
-            </button>
-            <button onclick="shareMyPr('native')" class="py-2 px-2.5 rounded-xl bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[11px] hover:bg-cyanBox/25 active:scale-95">
-              📤 Teilen / Kopieren
-            </button>
+      </div>
+
+      <!-- SUB-TAB: WOD-DETAILS -->
+      <div id="dash-panel-details" class="hidden space-y-4">
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-black uppercase tracking-wider text-white">📈 Zeit-Progression (20 Runden)</h2>
+            <span id="progress-delta-label" class="text-[10px] font-bold text-volt"></span>
           </div>
-          <div class="bg-boxBg border border-slate-800 rounded-2xl p-2.5 space-y-1.5">
-            <label for="friend-pr-import-input" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">+ PR aus Messenger importieren</label>
-            <div class="flex gap-1.5">
-              <input id="friend-pr-import-input" type="text" placeholder="WhatsApp-Nachricht oder CINDY:-Code einfügen..."
-                class="flex-1 min-w-0 bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-volt" />
-              <button onclick="importFriendPrFromInput()" class="px-3 py-2 rounded-xl bg-volt text-boxBg font-black text-[11px] shrink-0 active:scale-95">
-                Übernehmen
+          <div class="h-48"><canvas id="progressionChart"></canvas></div>
+        </div>
+
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-black uppercase tracking-wider text-white">⚡ Runden-Splits &amp; Pacing</h2>
+            <select id="split-session-select" onchange="renderSplitChart(); renderAnalyseHrCharts();" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none"></select>
+          </div>
+          <div class="h-44"><canvas id="splitBarChart"></canvas></div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <div class="bg-boxBg rounded-xl p-2.5 border border-slate-800/80">
+              <div class="text-[10px] text-slate-400 font-bold">Ermüdungs-Index (1. vs 2. Hälfte)</div>
+              <div id="fatigue-index-value" class="font-mono font-black text-sm text-white mt-0.5">--</div>
+            </div>
+            <div class="bg-boxBg rounded-xl p-2.5 border border-slate-800/80">
+              <div class="text-[10px] text-slate-400 font-bold">Pacing-Konstanz</div>
+              <div id="consistency-score-value" class="font-mono font-black text-sm text-cyanBox mt-0.5">--</div>
+            </div>
+          </div>
+
+          <!-- v3.29: Interaktive Split-Korrektur / Ausreißer taggen -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">🏷️ Fehlerhafte Runden ausschließen</span>
+              <span id="split-excluded-meta" class="font-mono text-[10px] font-bold text-slate-400">Tippen zum Taggen</span>
+            </div>
+            <div id="split-outlier-hint" class="hidden rounded-xl bg-amberBox/15 border border-amberBox/40 px-2.5 py-1.5 text-[10px] font-bold text-amberBox"></div>
+            <div id="analyse-split-chips" class="grid grid-cols-5 sm:grid-cols-6 gap-1 font-mono text-[10px]"></div>
+            <p class="text-[10px] text-slate-500 leading-snug">Hinweis: Markierte Runden werden bei Best Split, Ø-Pacing, Ermüdungs-Index, Konstanz, Coach-Debrief &amp; Split-Trophäen ignoriert. Die gesamte WOD-Zeit bleibt unverändert.</p>
+          </div>
+        </div>
+
+        <div id="analyse-hr-card" class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Entwicklung</h2>
+            <span id="analyse-hr-meta" class="font-mono text-[10px] font-bold text-slate-400">0 Puls-WODs</span>
+          </div>
+          <div id="analyse-hr-empty" class="bg-boxBg border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-400">
+            Noch keine Herzfrequenz-Daten gespeichert. Kopple im Setup deinen Brustgurt – nach dem WOD siehst du hier den Puls-Verlauf pro Runde und über alle WODs.
+          </div>
+          <div id="analyse-hr-content" class="hidden space-y-3">
+            <div id="analyse-hr-round-wrap" class="hidden space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
+                <span>Ø Herzfrequenz pro Runde</span>
+                <span id="analyse-hr-round-sub" class="font-mono text-dangerBox text-right"></span>
+              </div>
+              <div class="h-44 bg-boxBg border border-slate-800 rounded-2xl p-2">
+                <canvas id="analyseHrRoundChart"></canvas>
+              </div>
+            </div>
+            <div id="analyse-hr-wod-wrap" class="hidden space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 font-bold">
+                <span>Entwicklung über WODs (Ø &amp; Max BPM)</span>
+                <span id="analyse-hr-wod-sub" class="font-mono text-cyanBox text-right"></span>
+              </div>
+              <div class="h-44 bg-boxBg border border-slate-800 rounded-2xl p-2">
+                <canvas id="analyseHrWodChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB: RANKING -->
+      <div id="dash-panel-ranking" class="hidden space-y-4">
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h2 class="text-xs font-black uppercase tracking-wider text-white">🏆 Box-Leaderboard &amp; Level</h2>
+            <!-- BL-05: Leaderboard-Tabs (Alltime | Weekly | Streak) -->
+            <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
+              <button id="lb-tab-alltime" onclick="setLeaderboardTab('alltime')" class="px-2 py-0.5 rounded-lg bg-volt text-boxBg">Alltime</button>
+              <button id="lb-tab-weekly" onclick="setLeaderboardTab('weekly')" class="px-2 py-0.5 rounded-lg text-slate-400">Weekly</button>
+              <button id="lb-tab-streak" onclick="setLeaderboardTab('streak')" class="px-2 py-0.5 rounded-lg text-slate-400">Streak</button>
+            </div>
+          </div>
+          <div id="box-leaderboard-list" class="space-y-1.5"></div>
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="shareMyPr('whatsapp')" class="py-2 px-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-extrabold text-[11px] hover:bg-emerald-500/25 active:scale-95">
+                📲 PR per WhatsApp
+              </button>
+              <button onclick="shareMyPr('native')" class="py-2 px-2.5 rounded-xl bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[11px] hover:bg-cyanBox/25 active:scale-95">
+                📤 Teilen / Kopieren
               </button>
             </div>
+            <div class="bg-boxBg border border-slate-800 rounded-2xl p-2.5 space-y-1.5">
+              <label for="friend-pr-import-input" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">+ PR aus Messenger importieren</label>
+              <div class="flex gap-1.5">
+                <input id="friend-pr-import-input" type="text" placeholder="WhatsApp-Nachricht oder CINDY:-Code einfügen..."
+                  class="flex-1 min-w-0 bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-volt" />
+                <button onclick="importFriendPrFromInput()" class="px-3 py-2 rounded-xl bg-volt text-boxBg font-black text-[11px] shrink-0 active:scale-95">
+                  Übernehmen
+                </button>
+              </div>
+            </div>
           </div>
+          <div id="level-roadmap-box" class="pt-2 border-t border-slate-800 space-y-2"></div>
         </div>
-        <div id="level-roadmap-box" class="pt-2 border-t border-slate-800 space-y-2"></div>
       </div>
 
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-2">
-            <h2 class="text-xs font-black uppercase tracking-wider text-white">🎖️ Achievements</h2>
-            <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 81</span>
+      <!-- SUB-TAB: TROPHÄEN -->
+      <div id="dash-panel-trophies" class="hidden space-y-4">
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xs font-black uppercase tracking-wider text-white">🎖️ Achievements</h2>
+              <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 81</span>
+            </div>
+            <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
+              <button id="ach-filter-all" onclick="setAchievementFilter('all')" class="px-2 py-0.5 rounded-lg bg-volt text-boxBg">Alle</button>
+              <button id="ach-filter-unlocked" onclick="setAchievementFilter('unlocked')" class="px-2 py-0.5 rounded-lg text-slate-400">Frei</button>
+              <button id="ach-filter-locked" onclick="setAchievementFilter('locked')" class="px-2 py-0.5 rounded-lg text-slate-400">Offen</button>
+            </div>
           </div>
-          <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
-            <button id="ach-filter-all" onclick="setAchievementFilter('all')" class="px-2 py-0.5 rounded-lg bg-volt text-boxBg">Alle</button>
-            <button id="ach-filter-unlocked" onclick="setAchievementFilter('unlocked')" class="px-2 py-0.5 rounded-lg text-slate-400">Frei</button>
-            <button id="ach-filter-locked" onclick="setAchievementFilter('locked')" class="px-2 py-0.5 rounded-lg text-slate-400">Offen</button>
-          </div>
+          <div id="achievements-grid" class="grid grid-cols-2 gap-2"></div>
         </div>
-        <div id="achievements-grid" class="grid grid-cols-2 gap-2"></div>
       </div>
     </section>
 
@@ -1048,9 +1079,16 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.28.0';
+    const APP_VERSION = '3.29.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.29.0', date: '2026-12-20', title: 'Analyse 4er Pill-Navigation & fehlerhafte Splits ausschließen', items: [
+        ['Neu', 'Analyse-Tab neu gegliedert mit 4er Pill-Sub-Navigation (Übersicht | WOD-Details | Ranking | Trophäen)'],
+        ['Neu', 'Fehlerhafte/versehentlich zu früh getippte Runden-Splits direkt in Analyse (WOD-Details) und Verlauf als ungültig taggen'],
+        ['Neu', 'Automatischer Ausreißer-Hinweis für auffällig zu schnelle Splits (< 68% des Medians)'],
+        ['Änderung', 'Ausgeschlossene Splits werden bei Best Split, Ermüdungs-Index, Pacing-Konstanz, Coach-Debrief & Split-Achievements ignoriert'],
+        ['Neu', 'Ausgeschlossene Runden bleiben im JSON-Backup & CSV-Export erhalten']
+      ]},
       { v: '3.28.0', date: '2026-12-20', title: 'Coach-Redesign, Körperparameter & Kalorienrechner (81 Achievements)', items: [
         ['Neu', 'Coach-Tab aufgeräumt mit Pill-Sub-Navigation (Plan | Check | Technik)'],
         ['Neu', 'Pre-WOD Ready: Express-Mobility & Kurz-Check in einer gemeinsamen Karte mit Gesamt-Fortschritt (0/7)'],
@@ -1195,6 +1233,70 @@
     function modeOf(w) { return w.mode || (/amrap/i.test(w.variant || '') ? 'amrap' : 'fortime'); }
     function isRx(w) { return !/scaled/i.test(w.variant || ''); }
     function isCleanWorkout(w) { return !((Number(w && w.pauseCount) || 0) > 0 || (Number(w && w.pausedSeconds) || 0) > 0); }
+    /* ---------- v3.29: Analyse Sub-Tabs & fehlerhafte Splits ausschließen ---------- */
+    let dashboardSubTab = 'overview';
+    function setDashboardSubTab(sub) {
+      dashboardSubTab = ['overview', 'details', 'ranking', 'trophies'].includes(sub) ? sub : 'overview';
+      ['overview', 'details', 'ranking', 'trophies'].forEach(k => {
+        const panel = document.getElementById(`dash-panel-${k}`);
+        const btn = document.getElementById(`dash-subtab-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== dashboardSubTab);
+        if (btn) btn.className = k === dashboardSubTab
+          ? 'py-2 px-1 rounded-xl bg-volt text-boxBg transition truncate'
+          : 'py-2 px-1 rounded-xl text-slate-400 transition truncate';
+      });
+      if (dashboardSubTab === 'details') {
+        renderAnalytics();
+      }
+    }
+    function getExcludedIndexSet(w) {
+      const arr = Array.isArray(w && w.excludedSplitIndices) ? w.excludedSplitIndices : [];
+      return new Set(arr.map(Number).filter(n => Number.isInteger(n) && n >= 0));
+    }
+    function getValidSplits(w) {
+      const sp = Array.isArray(w && w.splits) ? w.splits : [];
+      const exSet = getExcludedIndexSet(w);
+      const valid = sp.filter((_, idx) => !exSet.has(idx));
+      return { all: sp, valid, exSet, excludedCount: [...exSet].filter(i => i < sp.length).length };
+    }
+    function getMedianSplit(splits) {
+      if (!splits.length) return 0;
+      const sorted = [...splits].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+    }
+    function getSuspectedFastIndices(w) {
+      const { all, valid, exSet } = getValidSplits(w);
+      const ref = valid.length >= 3 ? valid : all;
+      if (ref.length < 3) return new Set();
+      const med = getMedianSplit(ref);
+      const threshold = med * 0.68;
+      const out = new Set();
+      all.forEach((s, i) => {
+        if (!exSet.has(i) && s < threshold) out.add(i);
+      });
+      return out;
+    }
+    function toggleExcludedSplit(workoutId, roundIdx) {
+      const w = workouts.find(x => x.id === workoutId);
+      if (!w || !Array.isArray(w.splits) || roundIdx < 0 || roundIdx >= w.splits.length) return;
+      const exSet = getExcludedIndexSet(w);
+      let added = false;
+      if (exSet.has(roundIdx)) {
+        exSet.delete(roundIdx);
+      } else {
+        exSet.add(roundIdx);
+        added = true;
+      }
+      w.excludedSplitIndices = [...exSet].sort((a, b) => a - b);
+      persistWorkouts();
+      renderAnalytics();
+      renderHistory();
+      renderCoachDebrief();
+      showToast(added
+        ? `Runde ${roundIdx + 1} (${w.splits[roundIdx]}s) als fehlerhaft ausgeschlossen`
+        : `Runde ${roundIdx + 1} wieder in Analyse aufgenommen`);
+    }
     /* ---------- v3.28: Körperparameter (BMI, BMR) & Kalorienrechner ---------- */
     function getBodyProfile() {
       return {
@@ -2554,7 +2656,7 @@
       const bestCleanTime = ftCleanAsc.length ? Math.min(...ftCleanAsc.map(w => w.benchSec)) : null;
       const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
       const maxCleanRounds = rxClean.length ? Math.max(...rxClean.map(w => w.rounds)) : 0;
-      const splitsAll = rx.flatMap(w => (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : (w.splits || []));
+      const splitsAll = rx.flatMap(w => (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : getValidSplits(w).valid);
       const bestSplit = splitsAll.length ? Math.min(...splitsAll) : null;
 
       document.getElementById('pr-best-time').textContent = bestTime ? formatClock(bestTime) : '--';
@@ -2707,7 +2809,7 @@
         if (Math.round((new Date(sortedDates[i] + 'T12:00:00') - new Date(sortedDates[i - 1] + 'T12:00:00')) / 86400000) === 1) hasBackToBack = true;
       }
       workouts.forEach(w => {
-        const sp = Array.isArray(w.splits) ? w.splits : [];
+        const sp = getValidSplits(w).valid;
         if (sp.length >= 10) {
           const half = Math.floor(sp.length / 2);
           const fAvg = sp.slice(0, half).reduce((a, b) => a + b, 0) / half;
@@ -2793,25 +2895,41 @@
     function renderSplitChart() {
       if (splitChart) { splitChart.destroy(); splitChart = null; }
       const session = workouts[parseInt(document.getElementById('split-session-select').value, 10) || 0];
+      const chipsEl = document.getElementById('analyse-split-chips');
+      const metaEl = document.getElementById('split-excluded-meta');
+      const hintEl = document.getElementById('split-outlier-hint');
       if (!session) {
         document.getElementById('fatigue-index-value').textContent = '--';
         document.getElementById('consistency-score-value').textContent = '--';
+        if (chipsEl) chipsEl.innerHTML = '';
+        if (metaEl) metaEl.textContent = 'Keine Session';
+        if (hintEl) hintEl.classList.add('hidden');
         return;
       }
       const cc = getChartColors();
-      const splits = session.splits || [];
-      const avg = splits.reduce((a, b) => a + b, 0) / (splits.length || 1);
-      const half = Math.floor(splits.length / 2);
-      const fAvg = splits.slice(0, half).reduce((a, b) => a + b, 0) / (half || 1);
-      const sAvg = splits.slice(half).reduce((a, b) => a + b, 0) / ((splits.length - half) || 1);
-      const drift = (((sAvg - fAvg) / (fAvg || 1)) * 100).toFixed(1);
+      const { all: splits, valid, exSet, excludedCount } = getValidSplits(session);
+      const suspected = getSuspectedFastIndices(session);
+      const avg = valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
+      const half = Math.floor(valid.length / 2);
+      const fAvg = half ? valid.slice(0, half).reduce((a, b) => a + b, 0) / half : 0;
+      const sAvg = (valid.length - half) ? valid.slice(half).reduce((a, b) => a + b, 0) / (valid.length - half) : 0;
+      const drift = half && fAvg > 0 ? (((sAvg - fAvg) / fAvg) * 100).toFixed(1) : '0.0';
       document.getElementById('fatigue-index-value').textContent = half ? `${drift > 0 ? '+' : ''}${drift}% (${fAvg.toFixed(1)}s → ${sAvg.toFixed(1)}s)` : '--';
-      const std = Math.sqrt(splits.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / (splits.length || 1));
-      document.getElementById('consistency-score-value').textContent = `${Math.max(0, Math.min(100, Math.round(100 - std * 4)))}% (±${std.toFixed(1)}s)`;
+      if (valid.length) {
+        const std = Math.sqrt(valid.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / valid.length);
+        document.getElementById('consistency-score-value').textContent = `${Math.max(0, Math.min(100, Math.round(100 - std * 4)))}% (±${std.toFixed(1)}s)`;
+      } else {
+        document.getElementById('consistency-score-value').textContent = '--';
+      }
+
+      const labels = splits.map((_, i) => exSet.has(i) ? `R${i + 1}✕` : `R${i + 1}`);
+      const colors = splits.map((s, i) => exSet.has(i)
+        ? 'rgba(100,116,139,0.35)'
+        : (suspected.has(i) ? '#ffaa00' : (s <= avg ? cc.barGood : cc.barSlow)));
 
       splitChart = makeChart(document.getElementById('splitBarChart').getContext('2d'), {
         type: 'bar',
-        data: { labels: splits.map((_, i) => `R${i + 1}`), datasets: [{ data: splits, backgroundColor: splits.map(s => s <= avg ? cc.barGood : cc.barSlow), borderRadius: 4 }] },
+        data: { labels, datasets: [{ data: splits, backgroundColor: colors, borderRadius: 4 }] },
         options: {
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
@@ -2821,6 +2939,36 @@
           }
         }
       });
+
+      if (metaEl) {
+        metaEl.textContent = excludedCount > 0
+          ? `${excludedCount} ausgeschlossen · Ø ${fmt1(avg)}s`
+          : 'Tippen zum Taggen';
+        metaEl.className = excludedCount > 0
+          ? 'font-mono text-[10px] font-bold text-dangerBox'
+          : 'font-mono text-[10px] font-bold text-slate-400';
+      }
+      if (hintEl) {
+        if (suspected.size > 0) {
+          const listStr = [...suspected].map(i => `R${i + 1} (${splits[i]}s)`).join(', ');
+          hintEl.textContent = `⚠️ Auffällig schneller Split erkannt: ${listStr} — unten antippen, um aus der Analyse auszuschließen.`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+      }
+      if (chipsEl) {
+        chipsEl.innerHTML = splits.map((s, idx) => {
+          const isEx = exSet.has(idx);
+          const isSus = suspected.has(idx);
+          const cls = isEx
+            ? 'bg-dangerBox/15 border border-dangerBox/50 text-dangerBox line-through opacity-80'
+            : (isSus
+              ? 'bg-amberBox/15 border border-amberBox/50 text-amberBox font-bold'
+              : 'bg-boxBg border border-slate-800 text-slate-100 hover:border-cyanBox');
+          return `<button type="button" onclick="toggleExcludedSplit('${escapeHtml(session.id)}', ${idx})" title="${isEx ? 'Wieder in Analyse aufnehmen' : 'Als fehlerhaft ausschließen'}" class="${cls} rounded-lg px-1.5 py-1.5 text-center active:scale-95 transition"><span class="text-[9px] opacity-75">R${idx + 1}</span> <strong>${s}s</strong>${isEx ? ' ✕' : (isSus ? ' !' : '')}</button>`;
+        }).join('');
+      }
     }
 
     function renderAnalyseHrCharts() {
@@ -3119,14 +3267,14 @@
       const box = document.getElementById('coach-debrief');
       if (!box) return;
       const dateEl = document.getElementById('debrief-date');
-      const w = workouts.find(x => (x.splits || []).length >= 4);
+      const w = workouts.find(x => getValidSplits(x).valid.length >= 4);
       if (!w) {
         box.innerHTML = '<p class="text-slate-400">Noch keine Auswertung – absolviere ein WOD mit mindestens 4 Runden-Splits.</p>';
         dateEl.textContent = '';
         renderCoachHrAnalysis();
         return;
       }
-      const sp = w.splits, n = sp.length;
+      const sp = getValidSplits(w).valid, n = sp.length;
       const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
       const avg = mean(sp), half = Math.floor(n / 2);
       const fAvg = mean(sp.slice(0, half)), sAvg = mean(sp.slice(half));
@@ -3267,6 +3415,7 @@
         pauseCount: Math.max(0, Math.min(500, Math.round(num(w.pauseCount, 0)))),
         grossSeconds: Math.max(0, Math.min(72000, Math.round(num(w.grossSeconds, (Number(w.netSeconds ?? w.totalSeconds) || 0) + (Number(w.pausedSeconds) || 0))))),
         splits,
+        excludedSplitIndices: Array.isArray(w.excludedSplitIndices) ? [...new Set(w.excludedSplitIndices.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < splits.length))].sort((a, b) => a - b) : [],
         roundAvgHr: Array.isArray(w.roundAvgHr) ? w.roundAvgHr.slice(0, 200).map(hr) : [],
         roundMaxHr: Array.isArray(w.roundMaxHr) ? w.roundMaxHr.slice(0, 200).map(hr) : [],
         rpe: Math.max(1, Math.min(10, Math.round(num(w.rpe, 9)))),
@@ -3441,18 +3590,20 @@
     }
     function exportWorkoutsCsv() {
       if (!workouts.length) { showToast('Keine Workouts zum Exportieren'); return; }
-      const headers = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit (s)', 'Gesamtzeit (s)', 'Pausenanzahl', 'Pausendauer (s)', 'Ø Split (s)', 'Kalorien (kcal)', 'kcal-Methode', 'RPE', 'Engpass', 'Ø Puls (BPM)', 'Max Puls (BPM)', 'Splits (s)', 'Notizen'];
+      const headers = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit (s)', 'Gesamtzeit (s)', 'Pausenanzahl', 'Pausendauer (s)', 'Ø Split gültig (s)', 'Kalorien (kcal)', 'kcal-Methode', 'RPE', 'Engpass', 'Ø Puls (BPM)', 'Max Puls (BPM)', 'Splits (s)', 'Ausgeschlossene Runden', 'Notizen'];
       const rows = workouts.map(w => {
         const net = Number(w.netSeconds ?? w.totalSeconds) || 0;
         const paused = Number(w.pausedSeconds) || 0;
         const gross = Number(w.grossSeconds ?? (net + paused)) || 0;
-        const sp = Array.isArray(w.splits) ? w.splits : [];
-        const avg = sp.length ? (sp.reduce((a, b) => a + b, 0) / sp.length).toFixed(1).replace('.', ',') : '';
+        const vs = getValidSplits(w);
+        const sp = vs.all;
+        const avg = vs.valid.length ? (vs.valid.reduce((a, b) => a + b, 0) / vs.valid.length).toFixed(1).replace('.', ',') : '';
+        const exclStr = [...vs.exSet].sort((a, b) => a - b).map(i => `R${i + 1}`).join(',');
         const cal = getWorkoutCalories(w);
         return [
           w.date, w.title || 'Cindy', w.variant || '', modeOf(w), w.rounds,
           net, gross, Number(w.pauseCount) || 0, paused, avg, cal.kcal, cal.method, w.rpe || '',
-          w.bottleneck || '', w.avgHr || '', w.maxHr || '', sp.join(','), w.notes || ''
+          w.bottleneck || '', w.avgHr || '', w.maxHr || '', sp.join(','), exclStr, w.notes || ''
         ].map(csvCell).join(';');
       });
       const csv = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows].join('\r\n');
@@ -3489,8 +3640,10 @@
         const paused = Number(w.pausedSeconds) || 0;
         const gross = Number(w.grossSeconds ?? (net + paused)) || 0;
         const pCount = Number(w.pauseCount) || 0;
-        const sp = Array.isArray(w.splits) ? w.splits : [];
-        const avg = sp.length ? (sp.reduce((a, b) => a + b, 0) / sp.length).toFixed(1) : '0';
+        const vs = getValidSplits(w);
+        const sp = vs.all;
+        const suspected = getSuspectedFastIndices(w);
+        const avg = vs.valid.length ? (vs.valid.reduce((a, b) => a + b, 0) / vs.valid.length).toFixed(1) : '0';
         const photos = (w.beforePhoto || w.afterPhoto) ? `<div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
           ${w.beforePhoto ? `<div><div class="text-[9px] font-bold text-slate-400 uppercase mb-1">Vorher</div><img src="${w.beforePhoto}" class="w-full h-28 object-cover rounded-xl border border-slate-700" /></div>` : ''}
           ${w.afterPhoto ? `<div><div class="text-[9px] font-bold text-amberBox uppercase mb-1">Nachher</div><img src="${w.afterPhoto}" class="w-full h-28 object-cover rounded-xl border border-amberBox/40" /></div>` : ''}
@@ -3499,11 +3652,19 @@
         const pauseChip = pCount > 0
           ? `<span class="px-2 py-0.5 rounded bg-amberBox/15 border border-amberBox/40 text-amberBox font-bold">⏸️ ${pCount}× Pause (${formatClock(paused)}) · Kein Leaderboard</span>`
           : `<span class="px-2 py-0.5 rounded bg-volt/10 border border-volt/30 text-volt font-bold">✅ Ohne Pause</span>`;
+        const exclChip = vs.excludedCount > 0 ? `<span class="px-2 py-0.5 rounded bg-dangerBox/15 border border-dangerBox/40 text-dangerBox font-bold">🏷️ ${vs.excludedCount} Rnd ausgeschlossen</span>` : '';
         const splitsHtml = sp.length ? `
           <details class="pt-1.5 border-t border-slate-800/60">
-            <summary class="cursor-pointer text-[11px] font-bold text-slate-400 hover:text-cyanBox">📊 Runden-Splits anzeigen (${sp.length})</summary>
+            <summary class="cursor-pointer text-[11px] font-bold text-slate-400 hover:text-cyanBox">📊 Runden-Splits anzeigen (${sp.length}${vs.excludedCount > 0 ? ` · ${vs.excludedCount} ausg.` : ''}) — tippen zum Ausschließen</summary>
             <div class="grid grid-cols-5 sm:grid-cols-6 gap-1 mt-2 font-mono text-[10px]">
-              ${sp.map((s, idx) => `<div class="bg-boxBg border border-slate-800 rounded-lg px-1.5 py-1 text-center"><span class="text-slate-500">R${idx + 1}</span> <strong class="text-slate-100">${s}s</strong></div>`).join('')}
+              ${sp.map((s, idx) => {
+                const isEx = vs.exSet.has(idx);
+                const isSus = suspected.has(idx);
+                const cls = isEx
+                  ? 'bg-dangerBox/15 border border-dangerBox/50 text-dangerBox line-through opacity-80'
+                  : (isSus ? 'bg-amberBox/15 border border-amberBox/50 text-amberBox' : 'bg-boxBg border border-slate-800 text-slate-100 hover:border-cyanBox');
+                return `<button type="button" onclick="toggleExcludedSplit('${escapeHtml(w.id)}', ${idx})" title="${isEx ? 'Wieder aufnehmen' : 'Als fehlerhaft ausschließen'}" class="${cls} rounded-lg px-1.5 py-1 text-center active:scale-95 transition"><span class="opacity-70">R${idx + 1}</span> <strong>${s}s</strong>${isEx ? ' ✕' : (isSus ? ' !' : '')}</button>`;
+              }).join('')}
             </div>
           </details>` : '';
         return `<div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2">
@@ -3527,6 +3688,7 @@
             <span class="px-2 py-0.5 rounded bg-boxBg">${w.rounds * 30} Reps</span>
             <span class="px-2 py-0.5 rounded bg-amberBox/10 border border-amberBox/30 text-amberBox font-bold">🔥 ~${getWorkoutCalories(w).kcal} kcal (${getWorkoutCalories(w).method})</span>
             ${pauseChip}
+            ${exclChip}
             ${bnChip}
           </div>
           ${w.notes ? `<p class="text-xs text-slate-400 italic">"${escapeHtml(w.notes)}"</p>` : ''}
