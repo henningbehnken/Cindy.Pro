@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.27.0" />
-  <title>CINDY PRO v3.27.0</title>
+  <meta name="application-version" content="3.28.0" />
+  <title>CINDY PRO v3.28.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -101,7 +101,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.27.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.28.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -315,14 +315,18 @@
             <div class="text-[10px] text-slate-400">Gesamt-Reps</div>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-center pt-1">
+        <div class="grid grid-cols-3 gap-2 text-center pt-1">
           <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-net-vs-gross" class="font-mono font-black text-sm text-white">--</div>
-            <div class="text-[10px] text-slate-400">Netto / Gesamtzeit (Ø)</div>
+            <div id="stat-net-vs-gross" class="font-mono font-black text-xs text-white">--</div>
+            <div class="text-[10px] text-slate-400">Netto / Gesamt (Ø)</div>
           </div>
           <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
-            <div id="stat-clean-sessions" class="font-mono font-black text-sm text-volt">0 / 0</div>
-            <div class="text-[10px] text-slate-400">Ohne Pause (Leaderboard)</div>
+            <div id="stat-clean-sessions" class="font-mono font-black text-xs text-volt">0 / 0</div>
+            <div class="text-[10px] text-slate-400">Ohne Pause</div>
+          </div>
+          <div class="bg-boxBg rounded-2xl p-2.5 border border-slate-800/80">
+            <div id="stat-total-kcal" class="font-mono font-black text-xs text-amberBox">0 kcal</div>
+            <div class="text-[10px] text-slate-400">Gesamt-Verbrauch</div>
           </div>
         </div>
       </div>
@@ -421,7 +425,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2">
             <h2 class="text-xs font-black uppercase tracking-wider text-white">🎖️ Achievements</h2>
-            <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 74</span>
+            <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 81</span>
           </div>
           <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
             <button id="ach-filter-all" onclick="setAchievementFilter('all')" class="px-2 py-0.5 rounded-lg bg-volt text-boxBg">Alle</button>
@@ -434,178 +438,207 @@
     </section>
 
     <!-- TAB 3: COACH -->
-    <section id="tab-coach" class="hidden space-y-4">
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
+    <section id="tab-coach" class="hidden space-y-3">
+      <!-- Pill Sub-Navigation -->
+      <div class="bg-boxCard border border-slate-800 rounded-2xl p-1 flex gap-1 text-[11px] font-extrabold">
+        <button id="coach-subtab-plan" onclick="setCoachSubTab('plan')" class="flex-1 py-2 rounded-xl bg-volt text-boxBg transition">🧠 Plan</button>
+        <button id="coach-subtab-check" onclick="setCoachSubTab('check')" class="flex-1 py-2 rounded-xl text-slate-400 transition">✅ Check</button>
+        <button id="coach-subtab-tech" onclick="setCoachSubTab('tech')" class="flex-1 py-2 rounded-xl text-slate-400 transition">📋 Technik</button>
+      </div>
+
+      <!-- SUB-TAB: PLAN -->
+      <div id="coach-panel-plan" class="space-y-3">
+        <!-- Pacing-Rechner + vereinter Rep-Splitting-Plan -->
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-black uppercase tracking-wider text-volt">🧠 Coach Pacing-Rechner</h2>
+            <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
+              <button id="calc-mode-amrap" onclick="setCalcMode('amrap')" class="px-2.5 py-1 rounded-lg bg-volt text-boxBg">20 Min Ziel</button>
+              <button id="calc-mode-fortime" onclick="setCalcMode('fortime')" class="px-2.5 py-1 rounded-lg text-slate-400">20 Rnd Zeit</button>
+            </div>
+          </div>
+
+          <div id="coach-pr-bar" class="flex items-center justify-between gap-1.5 flex-wrap bg-boxBg border border-slate-800 rounded-2xl px-3 py-2">
+            <span id="coach-pr-label" class="text-[11px] font-bold text-slate-300">Dein RX-PR: --</span>
+            <div class="flex items-center gap-1.5">
+              <button id="coach-btn-pr-hold" onclick="applyPrPreset('hold')" class="hidden px-2 py-1 rounded-lg bg-boxElevated border border-slate-700 text-[10px] font-extrabold text-cyanBox active:scale-95">🎯 PR halten</button>
+              <button id="coach-btn-pr-attack" onclick="applyPrPreset('attack')" class="hidden px-2 py-1 rounded-lg bg-volt/15 border border-volt/40 text-[10px] font-extrabold text-volt active:scale-95">🔥 PR +1 Rnd</button>
+            </div>
+          </div>
+
           <div>
-            <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">⚡ 90s Express-Mobility (Vor dem Start)</h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">Kurz &amp; dynamisch (je ~30s) – hält deine Explosivkraft voll erhalten. Das eigentliche Warm-up läuft in Runde 1–2.</p>
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+              <span id="calc-slider-label" class="text-slate-300">Ziel-Runden in 20 Min:</span>
+              <span id="calc-target-display" class="font-mono font-black text-volt">22 Runden (54,5s / Rnd)</span>
+            </div>
+            <input id="calc-slider" type="range" min="12" max="32" value="22" oninput="updateCoachCalculator()" class="w-full" />
+            <div id="calc-reality-warn" class="hidden mt-1.5 px-2.5 py-1.5 rounded-xl bg-amberBox/10 border border-amberBox/35 text-[11px] font-bold text-amberBox"></div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span id="mobility-progress" class="font-mono text-[11px] font-bold text-amberBox">0/3</span>
-            <button onclick="resetMobilityChecklist()" class="px-2 py-1 rounded-lg bg-boxBg border border-slate-800 text-[10px] font-bold text-slate-400 active:scale-95">Reset</button>
+          <button onclick="applyCoachPaceToTimer()" class="w-full py-2.5 rounded-xl bg-volt/15 border border-volt/50 text-volt font-extrabold text-xs hover:bg-volt/25 active:scale-95">
+            ⚡ Ziel-Pace direkt in WOD-Timer übernehmen
+          </button>
+
+          <!-- Vereinter, aufklappbarer Pacing- & Rep-Splitting-Plan -->
+          <details open class="pt-2 border-t border-slate-800/80 space-y-2.5">
+            <summary class="cursor-pointer flex items-center justify-between gap-2 text-xs font-black uppercase tracking-wider text-slate-200 list-none">
+              <span>🗺️ Pacing- &amp; Rep-Splitting-Plan</span>
+              <span class="text-[10px] text-slate-400 font-bold">Auf/Zuklappen ▾</span>
+            </summary>
+            <div class="pt-2 space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[10px] font-bold text-slate-400 uppercase">Strategie:</span>
+                <select id="plan-strategy" onchange="onPacingStrategyChange()" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none">
+                  <option value="rampup" selected>Ramp-up (Warm-up R1–2)</option>
+                  <option value="even">Gleichmäßig</option>
+                  <option value="negative">Negative Split</option>
+                  <option value="push">Schneller Start (riskant)</option>
+                </select>
+              </div>
+              <p id="pacing-plan-sub" class="text-[10px] text-slate-400 leading-relaxed"></p>
+              <div id="pacing-plan" class="space-y-1.5"></div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Coach-Fazit inkl. kompakter HR- & Kalorien-Statusleiste -->
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-black uppercase tracking-wider text-cyanBox">📊 Coach-Fazit &amp; Nächste Mission</h2>
+            <span id="debrief-date" class="text-[10px] font-mono text-slate-400 text-right"></span>
           </div>
-        </div>
-        <div id="mobility-items" class="space-y-1.5"></div>
-      </div>
 
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-black uppercase tracking-wider text-volt">🧠 Coach Pacing-Rechner</h2>
-          <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
-            <button id="calc-mode-amrap" onclick="setCalcMode('amrap')" class="px-2.5 py-1 rounded-lg bg-volt text-boxBg">20 Min Ziel</button>
-            <button id="calc-mode-fortime" onclick="setCalcMode('fortime')" class="px-2.5 py-1 rounded-lg text-slate-400">20 Rnd Zeit</button>
-          </div>
-        </div>
-
-        <div id="coach-pr-bar" class="flex items-center justify-between gap-1.5 flex-wrap bg-boxBg border border-slate-800 rounded-2xl px-3 py-2">
-          <span id="coach-pr-label" class="text-[11px] font-bold text-slate-300">Dein RX-PR: --</span>
-          <div class="flex items-center gap-1.5">
-            <button id="coach-btn-pr-hold" onclick="applyPrPreset('hold')" class="hidden px-2 py-1 rounded-lg bg-boxElevated border border-slate-700 text-[10px] font-extrabold text-cyanBox active:scale-95">🎯 PR halten</button>
-            <button id="coach-btn-pr-attack" onclick="applyPrPreset('attack')" class="hidden px-2 py-1 rounded-lg bg-volt/15 border border-volt/40 text-[10px] font-extrabold text-volt active:scale-95">🔥 PR +1 Rnd</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-xs font-bold mb-1.5">
-            <span id="calc-slider-label" class="text-slate-300">Ziel-Runden in 20 Min:</span>
-            <span id="calc-target-display" class="font-mono font-black text-volt">22 Runden (54,5s / Rnd)</span>
-          </div>
-          <input id="calc-slider" type="range" min="12" max="32" value="22" oninput="updateCoachCalculator()" class="w-full" />
-          <div id="calc-reality-warn" class="hidden mt-1.5 px-2.5 py-1.5 rounded-xl bg-amberBox/10 border border-amberBox/35 text-[11px] font-bold text-amberBox"></div>
-        </div>
-        <button onclick="applyCoachPaceToTimer()" class="w-full py-2.5 rounded-xl bg-volt/15 border border-volt/50 text-volt font-extrabold text-xs hover:bg-volt/25 active:scale-95">
-          ⚡ Ziel-Pace direkt in WOD-Timer übernehmen
-        </button>
-      </div>
-
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-black uppercase tracking-wider text-cyanBox">📊 Coach-Fazit &amp; Nächste Mission</h2>
-          <span id="debrief-date" class="text-[10px] font-mono text-slate-400 text-right"></span>
-        </div>
-        <div id="coach-debrief" class="space-y-1.5 text-[12px] text-slate-200"></div>
-      </div>
-
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h2 class="text-xs font-black uppercase tracking-wider text-volt">🗺️ Pacing- &amp; Rep-Splitting-Plan</h2>
-          <select id="plan-strategy" onchange="onPacingStrategyChange()" class="bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1 text-[11px] font-bold text-white focus:outline-none">
-            <option value="rampup" selected>Ramp-up (Warm-up R1–2)</option>
-            <option value="even">Gleichmäßig</option>
-            <option value="negative">Negative Split</option>
-            <option value="push">Schneller Start (riskant)</option>
-          </select>
-        </div>
-        <p id="pacing-plan-sub" class="text-[10px] text-slate-400 leading-relaxed"></p>
-        <div id="pacing-plan" class="space-y-1.5"></div>
-      </div>
-
-      <div id="coach-hr-card" class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-xs font-black uppercase tracking-wider text-dangerBox">❤️ Herzfrequenz-Zusammenfassung</h2>
-          <span id="coach-hr-meta" class="font-mono text-[10px] font-bold text-slate-400">--</span>
-        </div>
-        <div id="coach-hr-empty" class="bg-boxBg border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-slate-400">
-          Noch keine Herzfrequenz-Daten gespeichert. Kopple im Setup deinen Brustgurt – nach dem WOD zeigt der Coach hier deine Zusammenfassung.
-        </div>
-        <div id="coach-hr-content" class="hidden space-y-2.5">
+          <!-- Kompakte 3-Spalten-Statusleiste (Puls & Kalorien) -->
           <div class="grid grid-cols-3 gap-2 text-center">
             <div class="bg-boxBg rounded-2xl p-2 border border-slate-800/80">
-              <div id="coach-hr-avg-val" class="font-mono font-black text-base text-dangerBox">--</div>
+              <div id="coach-hr-avg-val" class="font-mono font-black text-sm text-dangerBox">--</div>
               <div class="text-[10px] text-slate-400">Ø Puls WOD</div>
             </div>
             <div class="bg-boxBg rounded-2xl p-2 border border-slate-800/80">
-              <div id="coach-hr-max-val" class="font-mono font-black text-base text-amberBox">--</div>
+              <div id="coach-hr-max-val" class="font-mono font-black text-sm text-amberBox">--</div>
               <div class="text-[10px] text-slate-400">Spitze (Max)</div>
             </div>
             <div class="bg-boxBg rounded-2xl p-2 border border-slate-800/80">
-              <div id="coach-hr-drift-val" class="font-mono font-black text-base text-cyanBox">--</div>
-              <div class="text-[10px] text-slate-400">% Max</div>
+              <div id="coach-kcal-val" class="font-mono font-black text-sm text-volt">--</div>
+              <div id="coach-kcal-method" class="text-[10px] text-slate-400">kcal (letztes)</div>
             </div>
           </div>
+          <div id="coach-hr-meta" class="hidden"></div>
+          <div id="coach-hr-empty" class="hidden"></div>
+          <div id="coach-hr-content" class="hidden"><span id="coach-hr-drift-val"></span></div>
+
+          <div id="coach-debrief" class="space-y-1.5 text-[12px] text-slate-200"></div>
+
           <button onclick="switchTab('dashboard')" class="w-full py-2 rounded-xl bg-dangerBox/10 border border-dangerBox/35 text-dangerBox font-extrabold text-[11px] hover:bg-dangerBox/20 active:scale-95">
-            📈 Puls-Verlauf &amp; Entwicklung in Analyse ansehen
+            📈 Puls- &amp; Kalorien-Details in Analyse ansehen
           </button>
         </div>
       </div>
 
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-black uppercase tracking-wider text-white">✅ Pre-WOD Kurz-Check</h2>
-          <div class="flex items-center gap-2">
-            <span id="checklist-progress" class="font-mono text-[11px] font-bold text-volt">0/0</span>
-            <button onclick="resetChecklist()" class="px-2 py-1 rounded-lg bg-boxBg border border-slate-800 text-[10px] font-bold text-slate-400 active:scale-95">Reset</button>
+      <!-- SUB-TAB: CHECK (Kombinierte Pre-WOD Ready-Karte) -->
+      <div id="coach-panel-check" class="hidden space-y-3">
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">✅ Pre-WOD Ready-Check</h2>
+              <p class="text-[11px] text-slate-400 mt-0.5">Express-Mobility (90s) &amp; kurzer Ausrüstungs-Check vor dem Start.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="ready-progress" class="font-mono text-[11px] font-black text-volt">0/7</span>
+              <button onclick="resetAllReadyChecks()" class="px-2 py-1 rounded-lg bg-boxBg border border-slate-800 text-[10px] font-bold text-slate-400 active:scale-95">Reset</button>
+            </div>
+          </div>
+          <div class="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="ready-progress-bar" class="h-full bg-volt transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amberBox">⚡ 90s Express-Mobility</span>
+              <span id="mobility-progress" class="font-mono text-[10px] font-bold text-amberBox">0/3</span>
+            </div>
+            <div id="mobility-items" class="space-y-1.5"></div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-800/80">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyanBox">🎯 Kurz-Check Setup</span>
+              <span id="checklist-progress" class="font-mono text-[10px] font-bold text-cyanBox">0/4</span>
+            </div>
+            <div id="checklist-items" class="space-y-1.5"></div>
           </div>
         </div>
-        <div id="checklist-items" class="space-y-1.5"></div>
       </div>
 
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
-        <h2 class="text-xs font-black uppercase tracking-wider text-white">📋 Movement Standards &amp; Technik (RX)</h2>
+      <!-- SUB-TAB: TECHNIK (Gebündelte Technik & Scaling-Karte) -->
+      <div id="coach-panel-tech" class="hidden space-y-3">
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
+          <div class="space-y-2">
+            <h2 class="text-xs font-black uppercase tracking-wider text-white">📋 Movement Standards &amp; Technik (RX)</h2>
 
-        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
-          <summary class="cursor-pointer font-black text-sm text-volt">5 Pull-ups — RX Standard &amp; Cycling</summary>
-          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
-            <li><strong class="text-white">RX Standard:</strong> Start im vollen Hang (Ellbogen gestreckt), Kinn deutlich über der Stangen-Oberkante.</li>
-            <li><strong class="text-white">Pro-Cue:</strong> Alle 5 Reps unbroken im Butterfly- oder Kipping-Rhythmus; bei der 5. Rep direkt aktiv abspringen.</li>
-            <li><strong class="text-white">No-Rep Gefahr:</strong> Kinn nicht klar über der Stange oder unvollständige Streckung unten.</li>
-          </ul>
-        </details>
+            <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+              <summary class="cursor-pointer font-black text-sm text-volt">5 Pull-ups — RX Standard &amp; Cycling</summary>
+              <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+                <li><strong class="text-white">RX Standard:</strong> Start im vollen Hang (Ellbogen gestreckt), Kinn deutlich über der Stangen-Oberkante.</li>
+                <li><strong class="text-white">Pro-Cue:</strong> Alle 5 Reps unbroken im Butterfly- oder Kipping-Rhythmus; bei der 5. Rep direkt aktiv abspringen.</li>
+                <li><strong class="text-white">No-Rep Gefahr:</strong> Kinn nicht klar über der Stange oder unvollständige Streckung unten.</li>
+              </ul>
+            </details>
 
-        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
-          <summary class="cursor-pointer font-black text-sm text-cyanBox">10 Push-ups — RX Standard &amp; Schulter-Schutz</summary>
-          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
-            <li><strong class="text-white">RX Standard:</strong> Körper in gerader Planke, Brust berührt den Boden, volle Ellbogenstreckung oben.</li>
-            <li><strong class="text-white">Pro-Cue:</strong> Früh auf <strong class="text-white">6 + 4</strong> splitten (max. 2 Atemzüge Pause), bevor der Trizeps übersäuert.</li>
-            <li><strong class="text-white">No-Rep Gefahr:</strong> Durchhängende Hüfte („Snake“) oder nicht komplett durchgestreckte Arme.</li>
-          </ul>
-        </details>
+            <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+              <summary class="cursor-pointer font-black text-sm text-cyanBox">10 Push-ups — RX Standard &amp; Schulter-Schutz</summary>
+              <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+                <li><strong class="text-white">RX Standard:</strong> Körper in gerader Planke, Brust berührt den Boden, volle Ellbogenstreckung oben.</li>
+                <li><strong class="text-white">Pro-Cue:</strong> Früh auf <strong class="text-white">6 + 4</strong> splitten (max. 2 Atemzüge Pause), bevor der Trizeps übersäuert.</li>
+                <li><strong class="text-white">No-Rep Gefahr:</strong> Durchhängende Hüfte („Snake“) oder nicht komplett durchgestreckte Arme.</li>
+              </ul>
+            </details>
 
-        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
-          <summary class="cursor-pointer font-black text-sm text-amberBox">15 Air Squats — RX Standard &amp; Atmung</summary>
-          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
-            <li><strong class="text-white">RX Standard:</strong> Hüftfalte unter Kniehöhe (Below Parallel), volle Hüft- und Kniestreckung oben.</li>
-            <li><strong class="text-white">Pro-Cue:</strong> Hier erholt sich dein Griff – gleichmäßiges Tempo ohne Stopp oben, bei Rep 15 schon Richtung Stange blicken.</li>
-            <li><strong class="text-white">No-Rep Gefahr:</strong> Zu flache Tiefe oder nicht komplett aufgerichtete Hüfte vor der nächsten Rep.</li>
-          </ul>
-        </details>
+            <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+              <summary class="cursor-pointer font-black text-sm text-amberBox">15 Air Squats — RX Standard &amp; Atmung</summary>
+              <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+                <li><strong class="text-white">RX Standard:</strong> Hüftfalte unter Kniehöhe (Below Parallel), volle Hüft- und Kniestreckung oben.</li>
+                <li><strong class="text-white">Pro-Cue:</strong> Hier erholt sich dein Griff – gleichmäßiges Tempo ohne Stopp oben, bei Rep 15 schon Richtung Stange blicken.</li>
+                <li><strong class="text-white">No-Rep Gefahr:</strong> Zu flache Tiefe oder nicht komplett aufgerichtete Hüfte vor der nächsten Rep.</li>
+              </ul>
+            </details>
 
-        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
-          <summary class="cursor-pointer font-black text-sm text-slate-200">Übergänge &amp; Rhythmus</summary>
-          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
-            <li><strong class="text-white">Pull-up → Push-up:</strong> Nach dem Absprung direkt in die Planke – kein Stehenbleiben, Griff lockern.</li>
-            <li><strong class="text-white">Push-up → Squat:</strong> Zügig aufstehen, die Atmung beruhigt sich in den ersten Squats.</li>
-            <li><strong class="text-white">Squat → Pull-up:</strong> Während der letzten Squats Griff und Position an der Stange vorbereiten, damit Runde zu Runde ohne Pause läuft.</li>
-          </ul>
-        </details>
-      </div>
+            <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+              <summary class="cursor-pointer font-black text-sm text-slate-200">Übergänge &amp; Rhythmus</summary>
+              <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+                <li><strong class="text-white">Pull-up → Push-up:</strong> Nach dem Absprung direkt in die Planke – kein Stehenbleiben, Griff lockern.</li>
+                <li><strong class="text-white">Push-up → Squat:</strong> Zügig aufstehen, die Atmung beruhigt sich in den ersten Squats.</li>
+                <li><strong class="text-white">Squat → Pull-up:</strong> Während der letzten Squats Griff und Position an der Stange vorbereiten, damit Runde zu Runde ohne Pause läuft.</li>
+              </ul>
+            </details>
+          </div>
 
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
-        <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">🪜 Skalierungs-Guide</h2>
-        <p class="text-[11px] text-slate-400">Wenn RX-Standards nicht sauber über 20 Runden zu halten sind, ist Skalieren besser als No-Reps. Speichere solche Sessions als „Scaled“ – sie zählen dann nicht in deine RX-Bestwerte.</p>
-        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
-          <summary class="cursor-pointer font-black text-sm text-slate-200">Pull-ups</summary>
-          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
-            <li><strong class="text-white">Jumping Pull-ups:</strong> Mit Box oder Absprung – Kinn über die Stange, kontrolliert ablassen.</li>
-            <li><strong class="text-white">Ring Rows:</strong> Körper in einer Linie, Brust zu den Ringen; je flacher der Körper, desto schwerer.</li>
-            <li><strong class="text-white">Band-Pull-ups:</strong> Band so wählen, dass du 5 saubere Reps schaffst.</li>
-          </ul>
-        </details>
-        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
-          <summary class="cursor-pointer font-black text-sm text-slate-200">Push-ups</summary>
-          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
-            <li><strong class="text-white">Erhöhte Push-ups:</strong> Hände auf Box oder Bank, Brust berührt die Unterlage.</li>
-            <li><strong class="text-white">Knie-Push-ups:</strong> Rumpf bleibt gerade, volle Beweglichkeit.</li>
-          </ul>
-        </details>
-        <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
-          <summary class="cursor-pointer font-black text-sm text-slate-200">Air Squats</summary>
-          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
-            <li><strong class="text-white">Box-Squats:</strong> Tiefe kontrollieren, kurz antippen, ohne Schwung aufstehen.</li>
-            <li><strong class="text-white">Reduzierte Tiefe:</strong> Nur, wenn die Mobilität es erfordert – Tiefe schrittweise steigern.</li>
-          </ul>
-        </details>
+          <div class="pt-3 border-t border-slate-800/80 space-y-2">
+            <h2 class="text-xs font-black uppercase tracking-wider text-amberBox">🪜 Skalierungs-Guide</h2>
+            <p class="text-[11px] text-slate-400">Wenn RX-Standards nicht sauber über 20 Runden zu halten sind, ist Skalieren besser als No-Reps. Speichere solche Sessions als „Scaled“ – sie zählen dann nicht in deine RX-Bestwerte.</p>
+            <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+              <summary class="cursor-pointer font-black text-sm text-slate-200">Pull-ups</summary>
+              <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+                <li><strong class="text-white">Jumping Pull-ups:</strong> Mit Box oder Absprung – Kinn über die Stange, kontrolliert ablassen.</li>
+                <li><strong class="text-white">Ring Rows:</strong> Körper in einer Linie, Brust zu den Ringen; je flacher der Körper, desto schwerer.</li>
+                <li><strong class="text-white">Band-Pull-ups:</strong> Band so wählen, dass du 5 saubere Reps schaffst.</li>
+              </ul>
+            </details>
+            <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+              <summary class="cursor-pointer font-black text-sm text-slate-200">Push-ups</summary>
+              <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+                <li><strong class="text-white">Erhöhte Push-ups:</strong> Hände auf Box oder Bank, Brust berührt die Unterlage.</li>
+                <li><strong class="text-white">Knie-Push-ups:</strong> Rumpf bleibt gerade, volle Beweglichkeit.</li>
+              </ul>
+            </details>
+            <details class="bg-boxBg border border-slate-800 rounded-2xl p-3">
+              <summary class="cursor-pointer font-black text-sm text-slate-200">Air Squats</summary>
+              <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[12px] text-slate-200">
+                <li><strong class="text-white">Box-Squats:</strong> Tiefe kontrollieren, kurz antippen, ohne Schwung aufstehen.</li>
+                <li><strong class="text-white">Reduzierte Tiefe:</strong> Nur, wenn die Mobilität es erfordert – Tiefe schrittweise steigern.</li>
+              </ul>
+            </details>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -664,6 +697,46 @@
             <button onclick="handleNicknameCommit(true)" class="px-3.5 py-2.5 rounded-xl bg-volt text-boxBg font-black text-xs active:scale-95">
               OK
             </button>
+          </div>
+        </div>
+
+        <!-- v3.28: Körperwerte für Kalorienrechner, BMI & Grundumsatz (BMR) -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold text-slate-400 uppercase">Körperparameter (Kalorien &amp; BMR)</span>
+            <span class="text-[10px] text-slate-500">Nur lokal gespeichert</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <label class="bg-boxBg border border-slate-800 rounded-2xl p-2 flex flex-col gap-0.5">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400">Alter</span>
+              <input id="prof-age" type="number" min="12" max="100" value="32" onchange="saveBodyProfile()"
+                class="bg-transparent text-sm font-mono font-bold text-slate-100 outline-none w-full" />
+            </label>
+            <label class="bg-boxBg border border-slate-800 rounded-2xl p-2 flex flex-col gap-0.5">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400">Gewicht (kg)</span>
+              <input id="prof-weight" type="number" min="30" max="250" step="0.5" value="78" onchange="saveBodyProfile()"
+                class="bg-transparent text-sm font-mono font-bold text-slate-100 outline-none w-full" />
+            </label>
+            <label class="bg-boxBg border border-slate-800 rounded-2xl p-2 flex flex-col gap-0.5">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400">Größe (cm)</span>
+              <input id="prof-height" type="number" min="120" max="230" value="180" onchange="saveBodyProfile()"
+                class="bg-transparent text-sm font-mono font-bold text-slate-100 outline-none w-full" />
+            </label>
+            <label class="bg-boxBg border border-slate-800 rounded-2xl p-2 flex flex-col gap-0.5">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400">Geschlecht</span>
+              <select id="prof-sex" onchange="saveBodyProfile()" class="bg-transparent text-sm font-bold text-slate-100 outline-none w-full">
+                <option value="m" class="bg-slate-900">Männlich</option>
+                <option value="f" class="bg-slate-900">Weiblich</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-400">
+            <div class="bg-boxBg border border-slate-800 rounded-2xl px-3 py-2 flex items-center justify-between">
+              <span>BMI:</span><strong id="stat-bmi" class="font-mono text-slate-100">–</strong>
+            </div>
+            <div class="bg-boxBg border border-slate-800 rounded-2xl px-3 py-2 flex items-center justify-between">
+              <span>Grundumsatz:</span><strong id="stat-bmr" class="font-mono text-amberBox">– kcal</strong>
+            </div>
           </div>
         </div>
         <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
@@ -824,6 +897,25 @@
           <div id="changelog-list" class="space-y-1.5"></div>
         </div>
       </div>
+
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <h2 class="text-xs font-black uppercase tracking-wider text-slate-300">⚖️ Haftungsausschluss &amp; Datenschutz</h2>
+        <div class="bg-boxBg border border-slate-800 rounded-2xl p-3 space-y-2 text-[11px] text-slate-400 leading-relaxed">
+          <p>
+            <strong class="text-slate-200">Haftungsausschluss (Gesundheit &amp; Training):</strong>
+            Die Nutzung von CINDY PRO erfolgt auf eigene Verantwortung. Alle Trainingszeiten, Pacing-Empfehlungen,
+            Herzfrequenz-Zonen, BMI-, Grundumsatz- und Kalorienberechnungen sind unverbindliche Schätzwerte und ersetzen
+            keine medizinische Beratung oder ärztliche Freigabe. Breche das Training bei Schmerzen, Schwindel oder Unwohlsein sofort ab.
+          </p>
+          <p>
+            <strong class="text-slate-200">Datenschutz:</strong>
+            Deine persönlichen Daten, Körperwerte, Workout-Ergebnisse und Fotos werden <strong>nicht auf externen Servern
+            gespeichert, ausgewertet oder an Dritte verteilt</strong>. Alle Eingaben bleiben ausschließlich lokal in deinem
+            Browser auf deinem Gerät (sofern du nicht selbst aktiv einen Backup-Export, das Teilen per Code oder einen
+            eigenen Make.com-Webhook nutzt).
+          </p>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -956,9 +1048,18 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.27.0';
+    const APP_VERSION = '3.28.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.28.0', date: '2026-12-20', title: 'Coach-Redesign, Körperparameter & Kalorienrechner (81 Achievements)', items: [
+        ['Neu', 'Coach-Tab aufgeräumt mit Pill-Sub-Navigation (Plan | Check | Technik)'],
+        ['Neu', 'Pre-WOD Ready: Express-Mobility & Kurz-Check in einer gemeinsamen Karte mit Gesamt-Fortschritt (0/7)'],
+        ['Neu', 'Pacing-Rechner & Rep-Splitting-Plan vereint, kompakte HR- & Kalorien-Statusleiste im Coach-Fazit'],
+        ['Neu', 'Athleten-Profil erweitert um Alter, Gewicht (kg), Körpergröße (cm) & Geschlecht inkl. BMI & Grundumsatz (BMR)'],
+        ['Neu', 'Kalorienrechner: Keytel-Formel mit HR-Gurt & MET-Fallback ohne Gurt (in Summary, Verlauf, Analyse & CSV)'],
+        ['Neu', '7 neue Kalorien-Achievements für Einzel-WODs & Gesamtverbrauch (74 → 81)'],
+        ['Neu', 'Haftungsausschluss & Datenschutz-Hinweis im Setup-Tab']
+      ]},
       { v: '3.27.0', date: '2026-12-19', title: 'Wählbare Streak-Modi: Täglich, Alle 2 Tage & Weekly Streak', items: [
         ['Neu', 'Streak-Modus direkt in Analyse & Setup umschaltbar: Täglich, Alle 2 Tage (max. 1 Ruhetag) oder Weekly Streak'],
         ['Neu', 'Wochenziel für Weekly Streak konfigurierbar (1–7 Workouts pro Woche, Mo–So)'],
@@ -1039,6 +1140,10 @@
       milestoneCoachEnabled: true,
       streakMode: 'daily',
       weeklyGoalWorkouts: 3,
+      age: 32,
+      weightKg: 78,
+      heightCm: 180,
+      sex: 'm',
       webhookUrl: '',
       recipientEmail: '',
       autoSendEmail: false
@@ -1090,6 +1195,75 @@
     function modeOf(w) { return w.mode || (/amrap/i.test(w.variant || '') ? 'amrap' : 'fortime'); }
     function isRx(w) { return !/scaled/i.test(w.variant || ''); }
     function isCleanWorkout(w) { return !((Number(w && w.pauseCount) || 0) > 0 || (Number(w && w.pausedSeconds) || 0) > 0); }
+    /* ---------- v3.28: Körperparameter (BMI, BMR) & Kalorienrechner ---------- */
+    function getBodyProfile() {
+      return {
+        age: Math.max(12, Math.min(100, Number(settings.age) || 32)),
+        weightKg: Math.max(30, Math.min(250, Number(settings.weightKg) || 78)),
+        heightCm: Math.max(120, Math.min(230, Number(settings.heightCm) || 180)),
+        sex: settings.sex === 'f' ? 'f' : 'm'
+      };
+    }
+    function calcBodyMetrics(p) {
+      const hm = p.heightCm / 100;
+      const bmi = hm > 0 ? Math.round((p.weightKg / (hm * hm)) * 10) / 10 : 0;
+      const bmr = p.sex === 'm'
+        ? Math.round(10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + 5)
+        : Math.round(10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age - 161);
+      return { bmi, bmr };
+    }
+    function calcWodCalories({ durationMin, avgHr, age, weightKg, sex, met = 9 }) {
+      const mins = Math.max(0, Number(durationMin) || 0);
+      if (mins <= 0) return { kcal: 0, method: 'MET' };
+      if (Number.isFinite(avgHr) && avgHr > 40) {
+        const perMin = sex === 'm'
+          ? (-55.0969 + 0.6309 * avgHr + 0.1988 * weightKg + 0.2017 * age) / 4.184
+          : (-20.4022 + 0.4472 * avgHr - 0.1263 * weightKg + 0.074 * age) / 4.184;
+        return { kcal: Math.max(0, Math.round(perMin * mins)), method: 'HR' };
+      }
+      return { kcal: Math.max(0, Math.round(met * weightKg * (mins / 60))), method: 'MET' };
+    }
+    function getWorkoutCalories(w) {
+      if (Number.isFinite(Number(w && w.kcal)) && Number(w.kcal) > 0) {
+        return { kcal: Math.round(Number(w.kcal)), method: w.kcalMethod === 'HR' ? 'HR' : 'MET' };
+      }
+      const p = getBodyProfile();
+      const durMin = (Number(w && (w.netSeconds ?? w.totalSeconds)) || 0) / 60;
+      const avgHr = Number.isFinite(Number(w && w.avgHr)) && Number(w.avgHr) > 30 ? Number(w.avgHr) : null;
+      return calcWodCalories({ durationMin: durMin, avgHr, age: p.age, weightKg: p.weightKg, sex: p.sex });
+    }
+    function saveBodyProfile() {
+      const ageEl = document.getElementById('prof-age');
+      const wtEl = document.getElementById('prof-weight');
+      const htEl = document.getElementById('prof-height');
+      const sxEl = document.getElementById('prof-sex');
+      if (ageEl) settings.age = Math.max(12, Math.min(100, parseInt(ageEl.value, 10) || 32));
+      if (wtEl) settings.weightKg = Math.max(30, Math.min(250, parseFloat(wtEl.value) || 78));
+      if (htEl) settings.heightCm = Math.max(120, Math.min(230, parseInt(htEl.value, 10) || 180));
+      if (sxEl) settings.sex = sxEl.value === 'f' ? 'f' : 'm';
+      try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+      updateBodyMetricsUI();
+      renderCoachHrAnalysis();
+      if (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
+      showToast('Körperparameter gespeichert');
+    }
+    function updateBodyMetricsUI() {
+      const p = getBodyProfile();
+      const ageEl = document.getElementById('prof-age');
+      const wtEl = document.getElementById('prof-weight');
+      const htEl = document.getElementById('prof-height');
+      const sxEl = document.getElementById('prof-sex');
+      if (ageEl && document.activeElement !== ageEl) ageEl.value = p.age;
+      if (wtEl && document.activeElement !== wtEl) wtEl.value = p.weightKg;
+      if (htEl && document.activeElement !== htEl) htEl.value = p.heightCm;
+      if (sxEl) sxEl.value = p.sex;
+      const m = calcBodyMetrics(p);
+      const bmiEl = document.getElementById('stat-bmi');
+      const bmrEl = document.getElementById('stat-bmr');
+      if (bmiEl) bmiEl.textContent = m.bmi ? fmt1(m.bmi) : '–';
+      if (bmrEl) bmrEl.textContent = m.bmr ? `${m.bmr.toLocaleString('de-DE')} kcal/Tag` : '–';
+    }
+
     function getInitials(name) {
       const clean = String(name || '').trim();
       if (!clean) return 'CP';
@@ -2185,10 +2359,13 @@
       const pauseCount = Math.max(0, Number(wodTimer.pauseCount) || 0);
       const netSeconds = totalSec;
       const grossSeconds = netSeconds + pausedSeconds;
+      const bp = getBodyProfile();
+      const calInfo = calcWodCalories({ durationMin: netSeconds / 60, avgHr, age: bp.age, weightKg: bp.weightKg, sex: bp.sex });
       pendingSession = {
         id: 'w_' + Date.now(), date: localDateStr(), title: `Cindy — ${rounds} Runden`, mode,
         variant: mode === 'amrap' ? '20 Min AMRAP (RX)' : '20 Runden For Time (RX)',
         rounds, totalSeconds: netSeconds, netSeconds, grossSeconds, pausedSeconds, pauseCount,
+        kcal: calInfo.kcal, kcalMethod: calInfo.method,
         splits: [...wodTimer.splits],
         roundAvgHr: hasRoundHr ? [...hrState.roundAvgHr] : [], roundMaxHr: hasRoundHr ? [...hrState.roundMaxHr] : [],
         rpe: 9, bottleneck: null, notes: '', avgHr, maxHr: hrState.maxBpm || null,
@@ -2196,7 +2373,8 @@
       };
       document.getElementById('summary-main-metric').textContent = `${rounds} Runden · ${formatClock(netSeconds)}`;
       const hrText = avgHr ? ` · ❤️ Ø ${avgHr} BPM` : '';
-      document.getElementById('summary-reps-metric').textContent = `${rounds * 5} Pull-ups · ${rounds * 10} Push-ups · ${rounds * 15} Air Squats${hrText}`;
+      const kcalText = calInfo.kcal > 0 ? ` · 🔥 ~${calInfo.kcal} kcal (${calInfo.method})` : '';
+      document.getElementById('summary-reps-metric').textContent = `${rounds * 5} Pull-ups · ${rounds * 10} Push-ups · ${rounds * 15} Air Squats${hrText}${kcalText}`;
       const tbEl = document.getElementById('summary-time-breakdown');
       if (tbEl) {
         tbEl.textContent = pauseCount > 0
@@ -2275,7 +2453,8 @@
         hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack, hasRpe10Survivor,
         hasHeartOfSteel, hasCoolHead, maxSingleWorkoutRounds, scaledCount,
         streakStats, hasAvatar, hasNickname, isLightTheme, friendCount,
-        cleanWorkoutsCount, maxCleanRxRounds, bestCleanRxTime, cleanStreakMax
+        cleanWorkoutsCount, maxCleanRxRounds, bestCleanRxTime, cleanStreakMax,
+        totalKcal, maxWodKcal
       } = ctx;
       return [
         { id: 'a01', icon: '🌱', title: 'Erster Blutstropfen', desc: '1. Cindy-Workout abgeschlossen', secret: false, unlocked: workouts.length >= 1 },
@@ -2351,7 +2530,14 @@
         { id: 'a71', icon: '🗿', title: 'Unbrechbar (10×)', desc: '10 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 10 },
         { id: 'a72', icon: '🔥', title: '20 Runden nonstop', desc: '20+ RX-Runden komplett ohne Pause', secret: false, unlocked: maxCleanRxRounds >= 20 },
         { id: 'a73', icon: '⚡', title: 'Sub-20 ohne Pause', desc: '20 RX-Runden unter 20:00 Min ohne Pause', secret: false, unlocked: bestCleanRxTime !== null && bestCleanRxTime < 1200 },
-        { id: 'a74', icon: '🏆', title: 'Eisen-Disziplin (3×)', desc: '3 Workouts in Folge ohne Pause', secret: false, unlocked: cleanStreakMax >= 3 }
+        { id: 'a74', icon: '🏆', title: 'Eisen-Disziplin (3×)', desc: '3 Workouts in Folge ohne Pause', secret: false, unlocked: cleanStreakMax >= 3 },
+        { id: 'a75', icon: '🔥', title: 'Warmgelaufen', desc: '250 kcal in einem einzigen WOD verbrannt', secret: false, unlocked: maxWodKcal >= 250 },
+        { id: 'a76', icon: '⚡', title: 'Ofen läuft', desc: '400 kcal in einem einzigen WOD verbrannt', secret: false, unlocked: maxWodKcal >= 400 },
+        { id: 'a77', icon: '🌋', title: 'Nachbrenner', desc: '550 kcal in einem einzigen WOD verbrannt', secret: false, unlocked: maxWodKcal >= 550 },
+        { id: 'a78', icon: '🥉', title: 'Erstes Tausend', desc: '1.000 kcal insgesamt in CINDY PRO verbrannt', secret: false, unlocked: totalKcal >= 1000 },
+        { id: 'a79', icon: '🥈', title: 'Dauerbrenner', desc: '5.000 kcal insgesamt verbrannt', secret: false, unlocked: totalKcal >= 5000 },
+        { id: 'a80', icon: '🥇', title: '10K-Maschine', desc: '10.000 kcal insgesamt verbrannt', secret: false, unlocked: totalKcal >= 10000 },
+        { id: 'a81', icon: '🏆', title: 'Legenden-Motor', desc: '25.000 kcal insgesamt verbrannt', secret: false, unlocked: totalKcal >= 25000 }
       ];
     }
 
@@ -2407,6 +2593,11 @@
         const cleanCount = workouts.filter(isCleanWorkout).length;
         cleanEl.textContent = `${cleanCount} / ${workouts.length}`;
       }
+      const kcalValues = workouts.map(w => getWorkoutCalories(w).kcal);
+      const totalKcal = kcalValues.reduce((sum, v) => sum + v, 0);
+      const maxWodKcal = kcalValues.length ? Math.max(...kcalValues) : 0;
+      const kcalEl = document.getElementById('stat-total-kcal');
+      if (kcalEl) kcalEl.textContent = `${totalKcal.toLocaleString('de-DE')} kcal`;
 
       if (progChart) progChart.destroy();
       progChart = makeChart(document.getElementById('progressionChart').getContext('2d'), {
@@ -2572,7 +2763,9 @@
             else cur = 0;
           });
           return best;
-        })()
+        })(),
+        totalKcal,
+        maxWodKcal
       });
 
       const unlockedSet = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
@@ -2778,8 +2971,32 @@
       const progEl = document.getElementById('mobility-progress');
       if (progEl) progEl.textContent = `${mobilityState.filter(Boolean).length}/${MOBILITY_ITEMS.length}`;
     }
-    function toggleMobility(i) { mobilityState[i] = !mobilityState[i]; saveMobilityChecklist(); renderMobilityChecklist(); }
-    function resetMobilityChecklist(silent) { mobilityState = MOBILITY_ITEMS.map(() => false); saveMobilityChecklist(); renderMobilityChecklist(); if (!silent) showToast('Express-Mobility zurückgesetzt'); }
+    function toggleMobility(i) { mobilityState[i] = !mobilityState[i]; saveMobilityChecklist(); renderMobilityChecklist(); updateCombinedReadyProgress(); }
+    function setCoachSubTab(sub) {
+      ['plan', 'check', 'tech'].forEach(k => {
+        const panel = document.getElementById(`coach-panel-${k}`);
+        const btn = document.getElementById(`coach-subtab-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== sub);
+        if (btn) btn.className = k === sub
+          ? 'flex-1 py-2 rounded-xl bg-volt text-boxBg transition'
+          : 'flex-1 py-2 rounded-xl text-slate-400 transition';
+      });
+    }
+    function updateCombinedReadyProgress() {
+      const done = mobilityState.filter(Boolean).length + checklistState.filter(Boolean).length;
+      const total = MOBILITY_ITEMS.length + CHECKLIST_ITEMS.length;
+      const pEl = document.getElementById('ready-progress');
+      const bar = document.getElementById('ready-progress-bar');
+      if (pEl) pEl.textContent = `${done}/${total}`;
+      if (bar) bar.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+    }
+    function resetAllReadyChecks() {
+      resetMobilityChecklist(true);
+      resetChecklist(true);
+      updateCombinedReadyProgress();
+      showToast('Pre-WOD Ready-Check zurückgesetzt');
+    }
+    function resetMobilityChecklist(silent) { mobilityState = MOBILITY_ITEMS.map(() => false); saveMobilityChecklist(); renderMobilityChecklist(); updateCombinedReadyProgress(); if (!silent) showToast('Express-Mobility zurückgesetzt'); }
 
     function selectBottleneck(key) {
       if (pendingSession) pendingSession.bottleneck = (pendingSession.bottleneck === key) ? null : key;
@@ -2951,19 +3168,28 @@
     }
 
     function renderCoachHrAnalysis() {
-      const emptyEl = document.getElementById('coach-hr-empty');
-      const contentEl = document.getElementById('coach-hr-content');
-      const metaEl = document.getElementById('coach-hr-meta');
-      if (!emptyEl || !contentEl || !metaEl) return;
+      const avgEl = document.getElementById('coach-hr-avg-val');
+      const maxEl = document.getElementById('coach-hr-max-val');
+      const kcalEl = document.getElementById('coach-kcal-val');
+      const kcalMethEl = document.getElementById('coach-kcal-method');
       const hrWorkouts = workouts.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30);
-      if (!hrWorkouts.length) { metaEl.textContent = '0 Puls-WODs'; emptyEl.classList.remove('hidden'); contentEl.classList.add('hidden'); return; }
-      emptyEl.classList.add('hidden'); contentEl.classList.remove('hidden');
-      metaEl.textContent = `${hrWorkouts.length} Puls-WOD${hrWorkouts.length === 1 ? '' : 's'}`;
-      const latest = hrWorkouts[0], maxRef = settings.maxHr || 190;
-      const pct = Math.round((latest.avgHr / maxRef) * 100);
-      document.getElementById('coach-hr-avg-val').textContent = `${latest.avgHr} BPM`;
-      document.getElementById('coach-hr-max-val').textContent = latest.maxHr ? `${latest.maxHr} BPM` : `${pct}% Max`;
-      document.getElementById('coach-hr-drift-val').textContent = `${pct}% Max`;
+      if (hrWorkouts.length) {
+        const latestHr = hrWorkouts[0], maxRef = settings.maxHr || 190;
+        const pct = Math.round((latestHr.avgHr / maxRef) * 100);
+        if (avgEl) avgEl.textContent = `${latestHr.avgHr} BPM`;
+        if (maxEl) maxEl.textContent = latestHr.maxHr ? `${latestHr.maxHr} BPM` : `${pct}% Max`;
+      } else {
+        if (avgEl) avgEl.textContent = '--';
+        if (maxEl) maxEl.textContent = '--';
+      }
+      if (workouts.length) {
+        const cal = getWorkoutCalories(workouts[0]);
+        if (kcalEl) kcalEl.textContent = `~${cal.kcal}`;
+        if (kcalMethEl) kcalMethEl.textContent = `kcal (${cal.method})`;
+      } else {
+        if (kcalEl) kcalEl.textContent = '--';
+        if (kcalMethEl) kcalMethEl.textContent = 'kcal (letztes)';
+      }
     }
 
     function renderPacingPlan(val, pace) {
@@ -3012,7 +3238,7 @@
       box.innerHTML = CHECKLIST_ITEMS.map((t, i) => `<label class="flex items-center gap-2.5 bg-boxBg border border-slate-800 rounded-xl px-3 py-2 cursor-pointer text-xs ${checklistState[i] ? 'text-slate-500 line-through' : 'text-slate-200'}"><input type="checkbox" ${checklistState[i] ? 'checked' : ''} onchange="toggleChecklist(${i})" class="w-4 h-4 accent-[#ccff00]" /><span>${escapeHtml(t)}</span></label>`).join('');
       document.getElementById('checklist-progress').textContent = `${checklistState.filter(Boolean).length}/${CHECKLIST_ITEMS.length}`;
     }
-    function toggleChecklist(i) { checklistState[i] = !checklistState[i]; saveChecklist(); renderChecklist(); }
+    function toggleChecklist(i) { checklistState[i] = !checklistState[i]; saveChecklist(); renderChecklist(); updateCombinedReadyProgress(); }
     function resetChecklist(silent) { checklistState = CHECKLIST_ITEMS.map(() => false); saveChecklist(); renderChecklist(); if (!silent) showToast('Checkliste zurückgesetzt'); }
 
     /* ---------- Validierung & Backup ---------- */
@@ -3046,6 +3272,8 @@
         rpe: Math.max(1, Math.min(10, Math.round(num(w.rpe, 9)))),
         bottleneck: ['pullups', 'pushups', 'squats', 'cardio'].includes(w.bottleneck) ? w.bottleneck : null,
         notes: str(w.notes, 1000), avgHr: hr(w.avgHr), maxHr: hr(w.maxHr),
+        kcal: (Number.isFinite(Number(w.kcal)) && Number(w.kcal) > 0 && Number(w.kcal) < 10000) ? Math.round(Number(w.kcal)) : null,
+        kcalMethod: w.kcalMethod === 'HR' ? 'HR' : (w.kcalMethod === 'MET' ? 'MET' : null),
         beforePhoto: photo(w.beforePhoto), afterPhoto: photo(w.afterPhoto)
       };
     }
@@ -3083,6 +3311,10 @@
       if (Number.isFinite(Number(s.maxHr))) out.maxHr = Math.max(140, Math.min(220, Math.round(Number(s.maxHr))));
       if (['daily', 'eod', 'weekly'].includes(s.streakMode)) out.streakMode = s.streakMode;
       if (Number.isFinite(Number(s.weeklyGoalWorkouts))) out.weeklyGoalWorkouts = Math.max(1, Math.min(7, Math.round(Number(s.weeklyGoalWorkouts))));
+      if (Number.isFinite(Number(s.age))) out.age = Math.max(12, Math.min(100, Math.round(Number(s.age))));
+      if (Number.isFinite(Number(s.weightKg))) out.weightKg = Math.max(30, Math.min(250, Number(s.weightKg)));
+      if (Number.isFinite(Number(s.heightCm))) out.heightCm = Math.max(120, Math.min(230, Math.round(Number(s.heightCm))));
+      if (s.sex === 'm' || s.sex === 'f') out.sex = s.sex;
       ['hrCoachingEnabled', 'soundEnabled', 'voiceCoachEnabled', 'milestoneCoachEnabled'].forEach(k => {
         if (typeof s[k] === 'boolean') out[k] = s[k];
       });
@@ -3103,7 +3335,11 @@
         voiceCoachEnabled: settings.voiceCoachEnabled,
         milestoneCoachEnabled: settings.milestoneCoachEnabled,
         streakMode: settings.streakMode,
-        weeklyGoalWorkouts: settings.weeklyGoalWorkouts
+        weeklyGoalWorkouts: settings.weeklyGoalWorkouts,
+        age: settings.age,
+        weightKg: settings.weightKg,
+        heightCm: settings.heightCm,
+        sex: settings.sex
       };
       const payload = {
         app: 'cindy-pro',
@@ -3205,16 +3441,17 @@
     }
     function exportWorkoutsCsv() {
       if (!workouts.length) { showToast('Keine Workouts zum Exportieren'); return; }
-      const headers = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit (s)', 'Gesamtzeit (s)', 'Pausenanzahl', 'Pausendauer (s)', 'Ø Split (s)', 'RPE', 'Engpass', 'Ø Puls (BPM)', 'Max Puls (BPM)', 'Splits (s)', 'Notizen'];
+      const headers = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit (s)', 'Gesamtzeit (s)', 'Pausenanzahl', 'Pausendauer (s)', 'Ø Split (s)', 'Kalorien (kcal)', 'kcal-Methode', 'RPE', 'Engpass', 'Ø Puls (BPM)', 'Max Puls (BPM)', 'Splits (s)', 'Notizen'];
       const rows = workouts.map(w => {
         const net = Number(w.netSeconds ?? w.totalSeconds) || 0;
         const paused = Number(w.pausedSeconds) || 0;
         const gross = Number(w.grossSeconds ?? (net + paused)) || 0;
         const sp = Array.isArray(w.splits) ? w.splits : [];
         const avg = sp.length ? (sp.reduce((a, b) => a + b, 0) / sp.length).toFixed(1).replace('.', ',') : '';
+        const cal = getWorkoutCalories(w);
         return [
           w.date, w.title || 'Cindy', w.variant || '', modeOf(w), w.rounds,
-          net, gross, Number(w.pauseCount) || 0, paused, avg, w.rpe || '',
+          net, gross, Number(w.pauseCount) || 0, paused, avg, cal.kcal, cal.method, w.rpe || '',
           w.bottleneck || '', w.avgHr || '', w.maxHr || '', sp.join(','), w.notes || ''
         ].map(csvCell).join(';');
       });
@@ -3288,6 +3525,7 @@
           <div class="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-300">
             <span class="px-2 py-0.5 rounded bg-boxBg">Ø ${avg}s / Rnd</span>
             <span class="px-2 py-0.5 rounded bg-boxBg">${w.rounds * 30} Reps</span>
+            <span class="px-2 py-0.5 rounded bg-amberBox/10 border border-amberBox/30 text-amberBox font-bold">🔥 ~${getWorkoutCalories(w).kcal} kcal (${getWorkoutCalories(w).method})</span>
             ${pauseChip}
             ${bnChip}
           </div>
@@ -3486,7 +3724,7 @@
           : 'nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]';
       });
       if (id === 'dashboard') renderAnalytics();
-      if (id === 'coach') { calibrateSliderToPr(); updateCoachCalculator(); renderCoachDebrief(); renderChecklist(); renderMobilityChecklist(); }
+      if (id === 'coach') { calibrateSliderToPr(); updateCoachCalculator(); renderCoachDebrief(); renderChecklist(); renderMobilityChecklist(); updateCombinedReadyProgress(); }
       if (id === 'history') renderHistory();
     }
     function setWodMode(mode) {
@@ -3556,6 +3794,7 @@
       const rstBtn = document.getElementById('setup-reset-results-btn');
       if (rstBtn) { rstBtn.disabled = workouts.length === 0; rstBtn.classList.toggle('opacity-40', workouts.length === 0); }
       updateAvatarUI();
+      updateBodyMetricsUI();
     }
     function sortWorkouts() { workouts.sort((a, b) => b.date.localeCompare(a.date)); }
     const PHOTO_DB_NAME = 'cindy_pro_photos_v1';
