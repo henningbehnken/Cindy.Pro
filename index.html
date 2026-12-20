@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.31.0" />
-  <title>CINDY PRO v3.31.2</title>
+  <meta name="application-version" content="3.32.0" />
+  <title>CINDY PRO v3.32.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -132,7 +132,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.31.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.32.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -227,7 +227,7 @@
                   <span id="current-lap-centis" class="text-[12px] italic font-bold text-cyanBox/85 tabular-nums">.00</span>
                 </div>
                 <div class="mt-1 text-[9px] font-mono font-bold text-slate-400 uppercase tracking-wide leading-tight">
-                  Ø <strong id="avg-pace-display" class="text-slate-300">--</strong> · <span id="projection-display">PROGNOSE: --</span>
+                  Ø <strong id="avg-pace-display" class="text-slate-300">--</strong>
                 </div>
                 <span id="primary-btn-title" class="mt-2.5 text-[11px] font-black uppercase tracking-wider text-volt">WOD STARTEN</span>
               </div>
@@ -237,7 +237,7 @@
 
         <!-- Kompakte Summary-Karte -->
         <div id="spiderweb-stats-strip" class="mt-2 flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-boxCard border border-slate-800/80 shadow-sm">
-          <div class="flex items-center gap-6 min-w-0">
+          <div class="flex items-center gap-5 min-w-0">
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">PACING-KONSTANZ</div>
               <div id="spiderweb-consistency-val" class="font-mono font-black text-base text-white">--</div>
@@ -246,6 +246,10 @@
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">BEST SPLIT</div>
               <div id="spiderweb-best-val" class="font-mono font-black text-base text-cyanBox">--</div>
             </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">HOCHRECHNUNG</div>
+            <div id="projection-display" class="font-mono font-black text-base text-volt tabular-nums">--</div>
           </div>
         </div>
 
@@ -1157,9 +1161,13 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.31.0';
+    const APP_VERSION = '3.32.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.32.0', date: '2026-12-20', title: 'Hochrechnung aus dem Timer-Kreis in die Summary-Karte verschoben', items: [
+        ['Änderung', 'Hochrechnung aus dem Timer-Kreis entfernt, sodass der Kreis aufgeräumter wirkt'],
+        ['Neu', 'Hochrechnung unten rechts in der Summary-Karte unter dem Spiderweb-Counter platziert']
+      ]},
       { v: '3.31.0', date: '2026-12-20', title: 'Spiderweb-Counter (Konzept 02)', items: [
         ['Neu', 'Interaktiver Spiderweb-Counter als wachsende SVG-Progression rund um den WOD-Timer'],
         ['Neu', 'Kompakte Spiderweb-Split-Zusammenfassung mit Pacing-Konstanz und bestem Split'],
@@ -2227,7 +2235,7 @@
         }
         if (wodTimer.splits.length > 0) {
           const proj = wodTimer.splits.length / doneSec * AMRAP_LIMIT_SEC;
-          document.getElementById('projection-display').textContent = `Hochrechnung: ${proj.toFixed(1).replace('.', ',')} Rnd`;
+          document.getElementById('projection-display').textContent = `${proj.toFixed(1).replace('.', ',')} Rnd`;
         }
       } else {
         hero.textContent = formatClock(elapsedSec);
@@ -2237,7 +2245,7 @@
         if (activeSegments) activeSegments.classList.remove('hidden');
         if (wodTimer.splits.length > 0) {
           const projT = doneSec / wodTimer.splits.length * FOR_TIME_ROUNDS;
-          document.getElementById('projection-display').textContent = `Hochrechnung: ${formatClock(projT)}`;
+          document.getElementById('projection-display').textContent = `${formatClock(projT)}`;
         }
       }
       document.getElementById('current-round-display').textContent = String(round);
@@ -2522,7 +2530,7 @@
       if (centisEl) centisEl.textContent = '.00';
       renderSpiderweb();
       document.getElementById('avg-pace-display').textContent = '--';
-      document.getElementById('projection-display').textContent = 'Hochrechnung: --';
+      document.getElementById('projection-display').textContent = '--';
       document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
       document.getElementById('pause-resume-btn').textContent = '⏸️ Pause';
       document.getElementById('primary-btn-title').textContent = 'WOD STARTEN';
