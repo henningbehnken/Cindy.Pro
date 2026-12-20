@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.30.0" />
-  <title>CINDY PRO v3.30.0</title>
+  <meta name="application-version" content="3.31.0" />
+  <title>CINDY PRO v3.31.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -69,7 +69,37 @@
     html.light #live-hr-zone, html.light #hr-connect-btn, html.light .bg-dangerBox.text-white { color: #ffffff !important; }
     html.light #primary-wod-btn { background-color: #a3e635 !important; color: #0f172a !important; }
     html.light .shadow-2xl { box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important; }
-  </style>
+  
+    /* Spiderweb Counter (Concept 02) */
+    .spiderweb-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+    .spiderweb-glow {
+      filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.55));
+    }
+    .spiderweb-core {
+      background: radial-gradient(circle at center, rgba(17, 22, 31, 0.94) 56%, rgba(9, 12, 16, 0.78) 100%);
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.14), inset 0 0 18px rgba(0, 229, 255, 0.08);
+    }
+    html.light .spiderweb-core {
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.96) 56%, rgba(241, 245, 249, 0.88) 100%);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+    }
+    .spiderweb-btn {
+      background: linear-gradient(135deg, #ccff00 0%, #99e600 100%);
+      box-shadow: 0 10px 28px rgba(204, 255, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .spiderweb-btn:hover {
+      filter: brightness(1.06);
+    }
+    .spiderweb-btn:active {
+      transform: scale(0.985);
+    }
+</style>
 </head>
 <body class="min-h-screen flex flex-col bg-boxBg text-slate-100 select-none">
 
@@ -101,7 +131,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.30.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.31.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -163,49 +193,69 @@
           </div>
         </div>
 
-        <div class="relative flex items-center justify-center my-1">
-          <svg class="w-64 h-64 -rotate-90 transform" viewBox="0 0 220 220">
-            <defs>
-              <mask id="timer-progress-mask">
-                <circle id="timer-progress-ring" cx="110" cy="110" r="98" stroke="#ffffff" stroke-width="13"
-                  stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0" class="transition-all duration-300" />
-              </mask>
-            </defs>
-            <g opacity="0.22">
-              <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
-              <circle cx="110" cy="110" r="98" stroke="#00e5ff" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="194 421.75" stroke-dashoffset="-102.63" fill="none" />
-              <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
-            </g>
-            <g id="timer-active-segments" mask="url(#timer-progress-mask)">
-              <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
-              <circle cx="110" cy="110" r="98" stroke="#00e5ff" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="194 421.75" stroke-dashoffset="-102.63" fill="none" />
-              <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="10.5" stroke-linecap="round" stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
-            </g>
-            <circle id="timer-urgent-ring" cx="110" cy="110" r="98" stroke="#ff3b5c" stroke-width="10.5"
-              stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0"
-              class="hidden transition-all duration-300" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
-            <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
-              RUNDE <span id="current-round-display" class="text-volt font-mono text-sm">1</span>
-            </div>
-            <div id="hero-clock" class="font-mono font-black text-[44px] tracking-tight text-white tabular-nums leading-none my-0.5">20:00</div>
-            <div class="mt-0.5 px-2.5 py-0.5 rounded-xl bg-cyanBox/10 border border-cyanBox/35 flex items-baseline gap-1.5 font-mono">
-              <span class="text-[9px] font-extrabold uppercase text-slate-300">Runde</span>
-              <strong id="current-lap-display" class="text-lg font-black text-cyanBox tabular-nums leading-none">00:00</strong>
-            </div>
-            <div class="mt-1 flex flex-col items-center leading-tight">
-              <span class="text-[11px] font-mono text-slate-300">Ø <strong id="avg-pace-display" class="text-white">--</strong></span>
-              <span id="projection-display" class="text-[10px] font-bold text-slate-400">Hochrechnung: --</span>
+        <!-- SPIDERWEB COUNTER (CONCEPT 02: WACHSENDE PROGRESSION) -->
+        <div class="spiderweb-wrap my-1 select-none">
+          <svg id="spiderweb-svg" class="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 360 360" aria-label="Spiderweb Lap Progression"></svg>
+
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div class="spiderweb-core relative w-[196px] h-[196px] rounded-full flex items-center justify-center">
+              <svg class="w-[196px] h-[196px] -rotate-90 transform" viewBox="0 0 220 220">
+                <defs>
+                  <mask id="timer-progress-mask">
+                    <circle id="timer-progress-ring" cx="110" cy="110" r="98" stroke="#ffffff" stroke-width="11"
+                      stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0" class="transition-all duration-300" />
+                  </mask>
+                </defs>
+                <g opacity="0.22">
+                  <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="9" stroke-linecap="round" stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
+                  <circle cx="110" cy="110" r="98" stroke="#00e5ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="194 421.75" stroke-dashoffset="-102.63" fill="none" />
+                  <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="9" stroke-linecap="round" stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
+                </g>
+                <g id="timer-active-segments" mask="url(#timer-progress-mask)">
+                  <circle cx="110" cy="110" r="98" stroke="#ffaa00" stroke-width="9" stroke-linecap="round" stroke-dasharray="92 523.75" stroke-dashoffset="0" fill="none" />
+                  <circle cx="110" cy="110" r="98" stroke="#00e5ff" stroke-width="9" stroke-linecap="round" stroke-dasharray="194 421.75" stroke-dashoffset="-102.63" fill="none" />
+                  <circle cx="110" cy="110" r="98" stroke="#ccff00" stroke-width="9" stroke-linecap="round" stroke-dasharray="297 318.75" stroke-dashoffset="-307.88" fill="none" />
+                </g>
+                <circle id="timer-urgent-ring" cx="110" cy="110" r="98" stroke="#ff3b5c" stroke-width="9"
+                  stroke-linecap="round" fill="none" stroke-dasharray="615.75" stroke-dashoffset="0"
+                  class="hidden transition-all duration-300" />
+              </svg>
+
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                <div class="px-2.5 py-0.5 rounded-full bg-boxBg/90 border border-slate-700/80 text-[10px] font-black uppercase tracking-widest text-slate-200 mb-0.5">
+                  RUNDE <span id="current-round-display" class="text-volt font-mono">1</span>
+                </div>
+                <div id="hero-clock" class="font-mono font-black text-[34px] italic tracking-tight text-white tabular-nums leading-none">20:00</div>
+                <div class="mt-0.5 flex items-baseline font-mono">
+                  <strong id="current-lap-display" class="text-[22px] italic font-black text-cyanBox tabular-nums leading-none">00:00</strong>
+                  <span id="current-lap-centis" class="text-[11px] italic font-bold text-cyanBox/80 tabular-nums">.00</span>
+                </div>
+                <div class="mt-1 flex flex-col items-center leading-tight">
+                  <span class="text-[11px] font-mono font-bold text-white">Ø <strong id="avg-pace-display" class="text-white">--</strong></span>
+                  <span id="projection-display" class="text-[8.5px] font-bold uppercase tracking-wide text-slate-400 mt-0.5">Hochrechnung: --</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
+        <!-- Kompakte Spiderweb-Split-Zusammenfassung (ersetzt Balkendiagramm) -->
+        <div id="spiderweb-stats-strip" class="mt-2 flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-boxBg/90 border border-slate-800/80 text-[10px]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm shrink-0">🕸️</span>
+            <div class="truncate">
+              <div class="font-black uppercase tracking-wider text-slate-200">Aktueller Spiderweb-Split</div>
+              <div id="spiderweb-stats-text" class="text-slate-400 font-mono truncate">Pacing-Konstanz: -- · Best Split: --</div>
+            </div>
+          </div>
+          <span id="spiderweb-scale-pill" class="px-2 py-0.5 rounded-lg bg-cyanBox/15 border border-cyanBox/40 font-mono font-extrabold text-cyanBox shrink-0">8er Netz</span>
+        </div>
+
         <div class="mt-3">
           <button id="primary-wod-btn" onclick="handlePrimaryWodAction()"
-            class="w-full h-24 rounded-2xl bg-volt hover:bg-lime-300 active:scale-[0.98] text-boxBg font-black text-xl tracking-tight shadow-xl shadow-volt/20 transition-all flex flex-col items-center justify-center">
+            class="spiderweb-btn w-full h-24 rounded-2xl text-boxBg font-black text-2xl italic tracking-tight transition-all flex flex-col items-center justify-center">
             <span id="primary-btn-title">🚀 WOD STARTEN</span>
-            <span id="primary-btn-sub" class="text-xs font-extrabold opacity-80 mt-0.5">3-2-1-GO Countdown · Tippen / Leertaste für Runde 1</span>
+            <span id="primary-btn-sub" class="text-[11px] font-extrabold not-italic uppercase tracking-wider opacity-80 mt-0.5">3-2-1-GO Countdown · Tippen / Leertaste für Runde 1</span>
           </button>
         </div>
 
@@ -216,20 +266,7 @@
         </div>
 
         <!-- LIVE-SPLITS BALKEN-DIAGRAMM -->
-        <div id="recent-splits-container" class="hidden mt-3 pt-2.5 border-t border-slate-800/80 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">📊 Alle Runden-Splits (Balkendiagramm)</span>
-            <span id="live-splits-meta" class="font-mono text-[10px] font-bold text-cyanBox">0 Runden</span>
-          </div>
-          <div id="live-splits-empty" class="bg-boxBg border border-slate-800/80 rounded-xl px-3 py-2 text-[11px] text-slate-400">
-            Noch keine Runde abgeschlossen – erste Split-Zeit erscheint nach Runde 1.
-          </div>
-          <div id="live-splits-chart-wrap" class="hidden bg-boxBg border border-slate-800/80 rounded-2xl p-2.5">
-            <div class="h-40 w-full">
-              <canvas id="live-splits-bar-chart"></canvas>
-            </div>
-          </div>
-        </div>
+        <div id="recent-splits-container" class="hidden" aria-hidden="true"></div>
 
         <div id="pre-selfie-bar" class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -1126,9 +1163,14 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.30.0';
+    const APP_VERSION = '3.31.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.31.0', date: '2026-12-20', title: 'Spiderweb-Counter (Konzept 02)', items: [
+        ['Neu', 'Interaktiver Spiderweb-Counter als wachsende SVG-Progression rund um den WOD-Timer'],
+        ['Neu', 'Kompakte Spiderweb-Split-Zusammenfassung mit Pacing-Konstanz und bestem Split'],
+        ['Änderung', 'Versionsnummer auf v3.31.0 aktualisiert']
+      ]},
       { v: '3.30.0', date: '2026-12-20', title: 'Fitness XP-System & neue Achievements direkt nach dem WOD', items: [
         ['Neu', 'Am Ende jedes Workouts werden im Summary-Modal sofort alle neu freigeschalteten Achievements hervorgehoben angezeigt'],
         ['Neu', 'Fitness XP sammeln für jedes Workout (Basis +50, je Runde +10, RX +40, Ohne Pause +30, Puls +20, Selfies +15) und für Achievements (+100 / geheime +200 XP)'],
@@ -1455,6 +1497,7 @@
       }
       if (liveSplitsChart) { liveSplitsChart.destroy(); liveSplitsChart = null; renderRecentSplits(); }
       if (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
+      renderSpiderweb();
     }
     function setTheme(theme) {
       settings.theme = theme === 'light' ? 'light' : 'dark';
@@ -2205,6 +2248,8 @@
       }
       document.getElementById('current-round-display').textContent = String(round);
       document.getElementById('current-lap-display').textContent = formatClock(lapSec);
+      const centisEl = document.getElementById('current-lap-centis');
+      if (centisEl) centisEl.textContent = '.' + String(Math.floor((lapSec % 1) * 100)).padStart(2, '0');
       if (wodTimer.splits.length > 0) {
         document.getElementById('avg-pace-display').textContent = `${(doneSec / wodTimer.splits.length).toFixed(1)}s`;
       }
@@ -2259,54 +2304,155 @@
         completeWodAndOpenModal(Math.round(elapsedSec));
       }
     }
-    function updatePrimaryBtn() {
-      const next = wodTimer.splits.length + 1;
-      document.getElementById('primary-btn-title').textContent = `✅ RUNDE ${next} FERTIG`;
-      document.getElementById('primary-btn-sub').textContent = `Tippen / Leertaste für Split #${next}`;
-    }
-    function renderRecentSplits() {
-      const splits = wodTimer.splits || [];
-      const metaEl = document.getElementById('live-splits-meta');
-      const emptyEl = document.getElementById('live-splits-empty');
-      const wrapEl = document.getElementById('live-splits-chart-wrap');
-      const canvas = document.getElementById('live-splits-bar-chart');
-      if (!metaEl || !emptyEl || !wrapEl || !canvas) return;
-      if (!splits.length) {
-        metaEl.textContent = '0 Runden';
-        emptyEl.classList.remove('hidden');
-        wrapEl.classList.add('hidden');
-        if (liveSplitsChart) { liveSplitsChart.destroy(); liveSplitsChart = null; }
-        return;
+    /* ---------- Spiderweb Lap Progression (Concept 02) ---------- */
+    const SPIDER_COLORS = ['#00e5ff', '#a855f7', '#ff3b5c', '#ffaa00', '#ccff00', '#38bdf8', '#f472b6', '#fb923c'];
+
+    function renderSpiderweb() {
+      const svg = document.getElementById('spiderweb-svg');
+      if (!svg) return;
+
+      const isLight = settings.theme === 'light';
+      const splits = Array.isArray(wodTimer.splits) ? wodTimer.splits : [];
+      const n = splits.length;
+      const target = Math.max(25, Number(settings.targetPaceSec) || 55);
+
+      const spokes = Math.max(8, Math.ceil((n + 3) / 4) * 4);
+      const cx = 180, cy = 180;
+      const rInner = 96;
+      const rMax = 148;
+      const rLabel = 162;
+
+      const gridStroke = isLight ? 'rgba(100,116,139,0.28)' : 'rgba(148,163,184,0.22)';
+      const textMuted = isLight ? '#475569' : '#94a3b8';
+      const badgeBg = isLight ? 'rgba(255,255,255,0.94)' : 'rgba(15,23,42,0.88)';
+
+      const rFast = target - 2;
+      const rTarget = target;
+      const rSlow = target + 6;
+      const mapRadius = (sec) => {
+        const minS = target - 8;
+        const maxS = target + 14;
+        const ratio = Math.max(0, Math.min(1, (sec - minS) / (maxS - minS)));
+        return rInner + 10 + ratio * (rMax - rInner - 10);
+      };
+
+      let out = `<defs>
+        <marker id="swArrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 1 L 7 4 L 0 7 z" fill="#64748b" />
+        </marker>
+      </defs>`;
+
+      const ringDefs = [
+        { sec: rFast, label: `${Math.round(rFast)}s`, dash: '3,4', op: 0.45 },
+        { sec: rTarget, label: `${Math.round(rTarget)}s`, dash: '5,4', op: 0.7 },
+        { sec: rSlow, label: `${Math.round(rSlow)}s`, dash: '2,4', op: 0.45 }
+      ];
+      ringDefs.forEach(rg => {
+        const r = mapRadius(rg.sec);
+        const pts = Array.from({ length: spokes }, (_, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / spokes;
+          return `${(cx + Math.cos(ang) * r).toFixed(1)},${(cy + Math.sin(ang) * r).toFixed(1)}`;
+        }).join(' ');
+        out += `<polygon points="${pts}" fill="none" stroke="${gridStroke}" stroke-width="1" stroke-dasharray="${rg.dash}" opacity="${rg.op}" />`;
+        out += `<text x="${cx}" y="${(cy - r - 3).toFixed(1)}" text-anchor="middle" font-size="8" font-family="JetBrains Mono, monospace" fill="${textMuted}">${rg.label}</text>`;
+      });
+
+      for (let i = 0; i < spokes; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / spokes;
+        const x1 = cx + Math.cos(ang) * rInner;
+        const y1 = cy + Math.sin(ang) * rInner;
+        const x2 = cx + Math.cos(ang) * rMax;
+        const y2 = cy + Math.sin(ang) * rMax;
+        const isCompleted = i < n;
+        const strokeCol = isCompleted ? SPIDER_COLORS[i % SPIDER_COLORS.length] : gridStroke;
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="${strokeCol}" stroke-width="${isCompleted ? 1.5 : 1}" opacity="${isCompleted ? 0.55 : 0.45}"
+          stroke-dasharray="${isCompleted ? 'none' : '3,3'}" marker-end="url(#swArrow)" />`;
       }
-      const avg = splits.reduce((a, b) => a + b, 0) / splits.length;
-      const cc = getChartColors();
-      metaEl.textContent = `${splits.length} Runden · Ø ${fmt1(avg)}s`;
-      emptyEl.classList.add('hidden');
-      wrapEl.classList.remove('hidden');
-      const labels = splits.map((_, i) => `R${i + 1}`);
-      const colors = splits.map(s => s <= settings.targetPaceSec ? cc.barGood : cc.barSlow);
-      if (liveSplitsChart) {
-        liveSplitsChart.data.labels = labels;
-        liveSplitsChart.data.datasets[0].data = splits;
-        liveSplitsChart.data.datasets[0].backgroundColor = colors;
-        liveSplitsChart.options.scales.x.ticks.color = cc.tick;
-        liveSplitsChart.options.scales.y.ticks.color = cc.tick;
-        liveSplitsChart.options.scales.y.grid.color = cc.grid;
-        liveSplitsChart.update('none');
-      } else {
-        liveSplitsChart = makeChart(canvas.getContext('2d'), {
-          type: 'bar',
-          data: { labels, datasets: [{ data: splits, backgroundColor: colors, borderRadius: 4, maxBarThickness: 28 }] },
-          options: {
-            responsive: true, maintainAspectRatio: false, animation: false, layout: { padding: { top: 14 } },
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { ticks: { color: cc.tick, font: { size: 9, weight: 'bold' }, autoSkip: false, maxRotation: 0 }, grid: { display: false } },
-              y: { beginAtZero: true, ticks: { color: cc.tick, font: { size: 9 }, callback: v => `${v}s` }, grid: { color: cc.grid } }
-            }
-          }
+
+      if (n > 0) {
+        const nodes = splits.map((s, i) => {
+          const ang = -Math.PI / 2 + (i * 2 * Math.PI) / spokes;
+          const r = mapRadius(s);
+          return {
+            x: cx + Math.cos(ang) * r,
+            y: cy + Math.sin(ang) * r,
+            s, i, col: SPIDER_COLORS[i % SPIDER_COLORS.length]
+          };
+        });
+
+        if (nodes.length >= 2) {
+          const polyPts = nodes.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          out += `<polygon points="${polyPts}" fill="rgba(0,229,255,0.08)" stroke="none" />`;
+        }
+
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const a = nodes[i], b = nodes[i + 1];
+          out += `<line class="spiderweb-glow" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}"
+            stroke="${b.col}" stroke-width="2.6" stroke-linecap="round" />`;
+        }
+
+        nodes.forEach(p => {
+          out += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="${badgeBg}" stroke="${p.col}" stroke-width="2.4" class="spiderweb-glow" />`;
         });
       }
+
+      for (let i = 0; i < spokes; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / spokes;
+        const lx = cx + Math.cos(ang) * rLabel;
+        const ly = cy + Math.sin(ang) * rLabel;
+
+        if (i < n) {
+          if (n > 12 && i < n - 8) continue;
+          const col = SPIDER_COLORS[i % SPIDER_COLORS.length];
+          const secText = `${Number(splits[i]).toFixed(1)}s`;
+          out += `<g transform="translate(${lx.toFixed(1)}, ${ly.toFixed(1)})">
+            <rect x="-24" y="-14" width="48" height="28" rx="6" fill="${badgeBg}" stroke="${col}" stroke-width="1.3" />
+            <text x="0" y="-3" text-anchor="middle" font-size="6.8" font-weight="800" fill="${textMuted}">RUNDE ${i + 1}:</text>
+            <text x="0" y="9" text-anchor="middle" font-size="10.5" font-weight="900" font-family="JetBrains Mono, monospace" fill="${col}">${secText}</text>
+          </g>`;
+        } else if (i < n + 3 && spokes <= 16) {
+          out += `<g transform="translate(${lx.toFixed(1)}, ${ly.toFixed(1)})">
+            <rect x="-24" y="-9" width="48" height="18" rx="5" fill="${badgeBg}" stroke="${gridStroke}" stroke-width="1" stroke-dasharray="3,2" />
+            <text x="0" y="3" text-anchor="middle" font-size="6.8" font-weight="700" font-family="JetBrains Mono, monospace" fill="${textMuted}">RUNDE ${i + 1}…</text>
+          </g>`;
+        }
+      }
+
+      svg.innerHTML = out;
+
+      const scaleEl = document.getElementById('spiderweb-scale-pill');
+      if (scaleEl) scaleEl.textContent = `${spokes}er Netz`;
+
+      const statsEl = document.getElementById('spiderweb-stats-text');
+      if (statsEl) {
+        if (!n) {
+          statsEl.textContent = 'Pacing-Konstanz: -- · Best Split: --';
+        } else {
+          const avg = splits.reduce((a, b) => a + b, 0) / n;
+          const std = Math.sqrt(splits.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / n);
+          const consistency = Math.max(0, Math.min(100, Math.round(100 - std * 4)));
+          const bestVal = Math.min(...splits);
+          const bestIdx = splits.indexOf(bestVal) + 1;
+          statsEl.textContent = `Pacing-Konstanz: ${consistency}% · Best Split: ${bestVal.toFixed(1)}s (R${bestIdx})`;
+        }
+      }
+    }
+
+    function updatePrimaryBtn() {
+      const done = wodTimer.splits.length;
+      const next = done + 1;
+      const titleEl = document.getElementById('primary-btn-title');
+      const subEl = document.getElementById('primary-btn-sub');
+      if (titleEl) titleEl.textContent = `RUNDE ${next} STARTEN`;
+      if (subEl) {
+        subEl.textContent = done > 0
+          ? `LAP FERTIG / RUNDE ${done} BEENDET · Tippen / Leertaste`
+          : `Tippen / Leertaste für Split #${next}`;
+      }
+    }
+    function renderRecentSplits() {
+      renderSpiderweb();
     }
     function undoLastRound() {
       if (!wodTimer.splits.length) return;
@@ -2402,6 +2548,9 @@
       if (activeSegments) activeSegments.classList.remove('hidden');
       document.getElementById('current-round-display').textContent = '1';
       document.getElementById('current-lap-display').textContent = '00:00';
+      const centisEl = document.getElementById('current-lap-centis');
+      if (centisEl) centisEl.textContent = '.00';
+      renderSpiderweb();
       document.getElementById('avg-pace-display').textContent = '--';
       document.getElementById('projection-display').textContent = 'Hochrechnung: --';
       document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
@@ -4405,6 +4554,7 @@
       loadChecklist();
       loadMobilityChecklist();
       applyTheme();
+    renderSpiderweb();
       updateSettingsUI();
       renderChecklist();
       renderMobilityChecklist();
