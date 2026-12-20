@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.29.0" />
-  <title>CINDY PRO v3.29.0</title>
+  <meta name="application-version" content="3.30.0" />
+  <title>CINDY PRO v3.30.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -101,10 +101,11 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.29.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.30.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
+            <span id="header-xp-badge" class="px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-mono font-extrabold text-[10px]" title="Fitness XP &amp; Level">⚡ Lv.1</span>
           </div>
           <p class="text-[10px] text-slate-400 font-medium truncate">5 Pull-ups · 10 Push-ups · 15 Squats</p>
         </div>
@@ -451,6 +452,36 @@
 
       <!-- SUB-TAB: TROPHÄEN -->
       <div id="dash-panel-trophies" class="hidden space-y-4">
+        <!-- v3.30: Fitness XP & Level Karte -->
+        <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="xp-level-pill" class="px-2.5 py-1 rounded-xl bg-cyanBox/15 border border-cyanBox/40 font-mono text-xs font-black text-cyanBox">⚡ LVL 1</span>
+              <div>
+                <h2 class="text-xs font-black uppercase tracking-wider text-white leading-tight">Fitness XP</h2>
+                <p id="xp-total-label" class="text-[10px] font-mono text-slate-400">0 XP gesamt</p>
+              </div>
+            </div>
+            <div class="text-right font-mono">
+              <div id="xp-next-label" class="text-[11px] font-black text-volt">250 XP</div>
+              <div class="text-[9px] text-slate-400">bis nächstes Level</div>
+            </div>
+          </div>
+          <div class="h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="xp-progress-bar" class="h-full bg-gradient-to-r from-cyanBox to-volt transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[10px] font-mono">
+            <div class="bg-boxBg border border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-slate-400">Workouts</span>
+              <strong id="xp-breakdown-workouts" class="text-volt">0 XP</strong>
+            </div>
+            <div class="bg-boxBg border border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-slate-400">Achievements</span>
+              <strong id="xp-breakdown-achievements" class="text-cyanBox">0 XP</strong>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2">
@@ -973,10 +1004,26 @@
         <button onclick="discardPendingWod()" class="w-8 h-8 rounded-full bg-boxBg text-slate-400 hover:text-white font-bold">✕</button>
       </div>
 
+      <!-- v3.30: Verdiente Fitness XP & neue Achievements -->
+      <div id="summary-rewards-box" class="bg-boxCard border border-cyanBox/35 rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-black uppercase tracking-wider text-cyanBox">⚡ Fitness XP verdient</span>
+          <span id="summary-xp-total" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-xs font-black text-volt">+0 XP</span>
+        </div>
+        <div id="summary-xp-breakdown" class="flex flex-wrap gap-1 text-[9px] font-mono text-slate-300"></div>
+        <div id="summary-new-achievements-wrap" class="hidden pt-2 border-t border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black uppercase tracking-wider text-amberBox">🎖️ Neue Achievements freigeschaltet!</span>
+            <span id="summary-new-ach-count" class="font-mono text-[10px] font-black text-amberBox">0</span>
+          </div>
+          <div id="summary-new-achievements-list" class="space-y-1 max-h-36 overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Variante</label>
-          <select id="summary-variant" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+          <select id="summary-variant" onchange="refreshPendingRewardsPreview()" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
             <option value="20 Min AMRAP (RX)">20 Min AMRAP (RX)</option>
             <option value="20 Runden For Time (RX)">20 Runden For Time (RX)</option>
             <option value="20 Min AMRAP (Scaled)">20 Min AMRAP (Scaled)</option>
@@ -985,7 +1032,7 @@
         </div>
         <div>
           <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">RPE (1-10)</label>
-          <input id="summary-rpe" type="number" min="1" max="10" value="9" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white" />
+          <input id="summary-rpe" type="number" min="1" max="10" value="9" oninput="refreshPendingRewardsPreview()" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white" />
         </div>
       </div>
 
@@ -1079,9 +1126,15 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.29.0';
+    const APP_VERSION = '3.30.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+      { v: '3.30.0', date: '2026-12-20', title: 'Fitness XP-System & neue Achievements direkt nach dem WOD', items: [
+        ['Neu', 'Am Ende jedes Workouts werden im Summary-Modal sofort alle neu freigeschalteten Achievements hervorgehoben angezeigt'],
+        ['Neu', 'Fitness XP sammeln für jedes Workout (Basis +50, je Runde +10, RX +40, Ohne Pause +30, Puls +20, Selfies +15) und für Achievements (+100 / geheime +200 XP)'],
+        ['Neu', 'XP-Level & Fortschrittsbalken im Header und in der neuen Fitness-XP-Karte unter Analyse → Trophäen'],
+        ['Neu', 'Live-Vorschau der verdienten XP & neuen Trophäen beim Anpassen von Variante, RPE oder Nachher-Selfie im Summary-Modal']
+      ]},
       { v: '3.29.0', date: '2026-12-20', title: 'Analyse 4er Pill-Navigation & fehlerhafte Splits ausschließen', items: [
         ['Neu', 'Analyse-Tab neu gegliedert mit 4er Pill-Sub-Navigation (Übersicht | WOD-Details | Ranking | Trophäen)'],
         ['Neu', 'Fehlerhafte/versehentlich zu früh getippte Runden-Splits direkt in Analyse (WOD-Details) und Verlauf als ungültig taggen'],
@@ -2383,6 +2436,7 @@
             if (type === 'after') pendingSession.afterPhoto = dataUrl;
           }
           updateSelfieUI();
+          if (pendingSession) refreshPendingRewardsPreview();
           showToast(type === 'before' ? '📸 Vorher-Selfie bereit!' : '🥵 Nachher-Selfie bereit!');
         };
         img.onerror = () => showToast('Foto konnte nicht gelesen werden');
@@ -2489,6 +2543,7 @@
       document.getElementById('summary-notes').value = '';
       selectBottleneck(null);
       updateSelfieUI();
+      refreshPendingRewardsPreview();
       document.getElementById('summary-modal').classList.remove('hidden');
       resetTimerToIdle();
     }
@@ -2512,6 +2567,18 @@
         workouts = workouts.filter(w => w.id !== pendingSession.id);
         return;
       }
+      const unlockedBeforeSave = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
+      const badgesAfterSave = evaluateAchievements(buildAchievementContext(workouts));
+      const newAfterSave = badgesAfterSave.filter(b => b.unlocked && !unlockedBeforeSave.has(b.id));
+      if (newAfterSave.length > 0) {
+        newAfterSave.forEach(b => unlockedBeforeSave.add(b.id));
+        appMeta.unlockedAchievements = Array.from(unlockedBeforeSave);
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
+      }
+      const earnedWodXp = calcWorkoutXpDetails(pendingSession).total;
+      const earnedAchXp = newAfterSave.reduce((s, b) => s + getAchievementXp(b), 0);
+      const earnedTotalXp = earnedWodXp + earnedAchXp;
+
       resetChecklist(true); resetMobilityChecklist(true);
       const copy = { ...pendingSession };
       pendingSession = null;
@@ -2519,8 +2586,235 @@
       updateSelfieUI();
       document.getElementById('summary-modal').classList.add('hidden');
       refreshAllViews();
-      showToast('Workout gespeichert!');
+      if (newAfterSave.length > 0) {
+        showToast(`🎉 +${earnedTotalXp} XP · ${newAfterSave.length} neue${newAfterSave.length === 1 ? 's' : ''} Achievement${newAfterSave.length === 1 ? '' : 's'}!`);
+      } else {
+        showToast(`Workout gespeichert! +${earnedTotalXp} Fitness XP ⚡`);
+      }
       if (sendMail && settings.autoSendEmail) sendWorkoutToMake(copy, false);
+    }
+
+
+    /* ---------- v3.30: Fitness XP & Achievement-Auswertung ---------- */
+    function getAchievementXp(b) {
+      return b && b.secret ? 200 : 100;
+    }
+    function calcWorkoutXpDetails(w) {
+      if (!w) return { total: 0, parts: [] };
+      const rounds = Math.max(0, Number(w.rounds) || 0);
+      const parts = [{ label: 'Abschluss', xp: 50 }];
+      if (rounds > 0) parts.push({ label: `${rounds} Rnd`, xp: rounds * 10 });
+      if (isRx(w)) parts.push({ label: 'RX', xp: 40 });
+      if (isCleanWorkout(w)) parts.push({ label: 'Ohne Pause', xp: 30 });
+      if (Number.isFinite(Number(w.avgHr)) && Number(w.avgHr) > 30) parts.push({ label: 'Puls', xp: 20 });
+      if (w.beforePhoto && w.afterPhoto) parts.push({ label: 'Selfies', xp: 15 });
+      const total = parts.reduce((sum, p) => sum + p.xp, 0);
+      return { total, parts };
+    }
+    function calcXpLevelInfo(totalXp) {
+      let xpLeft = Math.max(0, Math.round(Number(totalXp) || 0));
+      let level = 1;
+      let needed = 250;
+      while (xpLeft >= needed) {
+        xpLeft -= needed;
+        level += 1;
+        needed = 250 + (level - 1) * 150;
+      }
+      return {
+        level,
+        totalXp: Math.max(0, Math.round(Number(totalXp) || 0)),
+        currentLevelXp: xpLeft,
+        nextLevelXp: needed,
+        remainingXp: needed - xpLeft,
+        progressPct: needed > 0 ? Math.min(100, Math.round((xpLeft / needed) * 100)) : 100
+      };
+    }
+    function buildAchievementContext(list) {
+      const rx = list.filter(isRx);
+      const rxClean = rx.filter(isCleanWorkout);
+      const ftAsc = rx.map(w => ({ ...w, benchSec: getTwentyRoundBenchmarkSec(w) })).filter(w => w.benchSec !== null).sort((a, b) => a.date.localeCompare(b.date));
+      const ftCleanAsc = rxClean.map(w => ({ ...w, benchSec: getTwentyRoundBenchmarkSec(w) })).filter(w => w.benchSec !== null).sort((a, b) => a.date.localeCompare(b.date));
+      const bestTime = ftAsc.length ? Math.min(...ftAsc.map(w => w.benchSec)) : null;
+      const bestCleanTime = ftCleanAsc.length ? Math.min(...ftCleanAsc.map(w => w.benchSec)) : null;
+      const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
+      const maxCleanRounds = rxClean.length ? Math.max(...rxClean.map(w => w.rounds)) : 0;
+      const splitsAll = rx.flatMap(w => (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : getValidSplits(w).valid);
+      const bestSplit = splitsAll.length ? Math.min(...splitsAll) : null;
+      const totalRounds = list.reduce((s, w) => s + (Number(w.rounds) || 0), 0);
+      const totalReps = totalRounds * 30;
+      const kcalValues = list.map(w => getWorkoutCalories(w).kcal);
+      const totalKcal = kcalValues.reduce((sum, v) => sum + v, 0);
+      const maxWodKcal = kcalValues.length ? Math.max(...kcalValues) : 0;
+
+      let hasNegativeSplit = false, hasMetronome = false, hasPhoenix = false, hasFastStarter = false, hasIronFinish = false;
+      let hasNightOwl = false, hasEarlyBird = false, hasWeekendWarrior = false, hasBackToBack = false;
+      const sortedDates = [...new Set(list.map(w => w.date))].sort();
+      for (let i = 1; i < sortedDates.length; i++) {
+        if (Math.round((new Date(sortedDates[i] + 'T12:00:00') - new Date(sortedDates[i - 1] + 'T12:00:00')) / 86400000) === 1) hasBackToBack = true;
+      }
+      list.forEach(w => {
+        const sp = getValidSplits(w).valid;
+        if (sp.length >= 10) {
+          const half = Math.floor(sp.length / 2);
+          const fAvg = sp.slice(0, half).reduce((a, b) => a + b, 0) / half;
+          const sAvg = sp.slice(half).reduce((a, b) => a + b, 0) / (sp.length - half);
+          if (sAvg < fAvg) hasNegativeSplit = true;
+          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
+          if (Math.sqrt(sp.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / sp.length) <= 1.8) hasMetronome = true;
+        }
+        if (sp.length >= 2) {
+          const slowIdx = sp.findIndex(s => s > 75);
+          if (slowIdx !== -1 && sp.slice(slowIdx + 1).some(s => s < 55)) hasPhoenix = true;
+          if (sp[0] < 48) hasFastStarter = true;
+          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
+          if (sp[sp.length - 1] <= avg - 4) hasIronFinish = true;
+        }
+        const day = new Date(w.date + 'T12:00:00').getDay();
+        if (day === 0 || day === 6) hasWeekendWarrior = true;
+        const tsMatch = String(w.id || '').match(/^w_(\d{13})$/);
+        if (tsMatch) {
+          const hr = new Date(Number(tsMatch[1])).getHours();
+          if (hr >= 21 || hr < 4) hasNightOwl = true;
+          if (hr >= 4 && hr < 8) hasEarlyBird = true;
+        }
+      });
+
+      const prevWorkoutsRef = workouts;
+      let streakStats;
+      if (list === workouts) {
+        streakStats = computeDayStreakStats();
+      } else {
+        workouts = list;
+        streakStats = computeDayStreakStats();
+        workouts = prevWorkoutsRef;
+      }
+
+      const hasAvatar = typeof settings.avatarDataUrl === 'string' && settings.avatarDataUrl.startsWith('data:image/');
+      return {
+        workouts: list, ftAsc, bestTime, maxRounds, bestSplit, totalReps,
+        totalPullups: totalRounds * 5, totalPushups: totalRounds * 10, totalSquats: totalRounds * 15, totalRounds,
+        sub20Count: ftAsc.filter(w => w.benchSec < 1200).length,
+        sub18Count: ftAsc.filter(w => w.benchSec < 1080).length,
+        sub16Count: ftAsc.filter(w => w.benchSec < 960).length,
+        hrWorkouts: list.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30),
+        selfiedWorkouts: list.filter(w => Boolean(w.beforePhoto && w.afterPhoto)).length,
+        hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
+        hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack,
+        hasRpe10Survivor: list.some(w => w.rpe >= 10),
+        hasHeartOfSteel: list.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr >= 170),
+        hasCoolHead: rx.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr > 30 && w.avgHr < 155),
+        maxSingleWorkoutRounds: list.some(w => w.rounds === 20),
+        scaledCount: list.filter(w => !isRx(w)).length,
+        streakStats,
+        hasAvatar,
+        hasNickname: Boolean((settings.nickname || '').trim()),
+        isLightTheme: settings.theme === 'light',
+        friendCount: friendPrs.length,
+        cleanWorkoutsCount: list.filter(isCleanWorkout).length,
+        maxCleanRxRounds: maxCleanRounds,
+        bestCleanRxTime: bestCleanTime,
+        cleanStreakMax: (() => {
+          let cur = 0, best = 0;
+          list.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(w => {
+            if (isCleanWorkout(w)) { cur++; if (cur > best) best = cur; }
+            else cur = 0;
+          });
+          return best;
+        })(),
+        totalKcal,
+        maxWodKcal
+      };
+    }
+    function computeFitnessXpSummary(badgesOpt) {
+      const badges = badgesOpt || evaluateAchievements(buildAchievementContext(workouts));
+      const unlockedSet = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
+      const unlockedBadges = badges.filter(b => b.unlocked || unlockedSet.has(b.id));
+      const workoutXp = workouts.reduce((sum, w) => sum + calcWorkoutXpDetails(w).total, 0);
+      const achievementXp = unlockedBadges.reduce((sum, b) => sum + getAchievementXp(b), 0);
+      const totalXp = workoutXp + achievementXp;
+      return { ...calcXpLevelInfo(totalXp), workoutXp, achievementXp, unlockedCount: unlockedBadges.length };
+    }
+    function updateFitnessXpUI(badgesOpt) {
+      const info = computeFitnessXpSummary(badgesOpt);
+      const hXp = document.getElementById('header-xp-badge');
+      if (hXp) {
+        hXp.textContent = `⚡ Lv.${info.level}`;
+        hXp.title = `Fitness XP: ${info.totalXp.toLocaleString('de-DE')} XP (${info.remainingXp} XP bis Level ${info.level + 1})`;
+      }
+      const pill = document.getElementById('xp-level-pill');
+      if (pill) pill.textContent = `⚡ LVL ${info.level}`;
+      const tot = document.getElementById('xp-total-label');
+      if (tot) tot.textContent = `${info.totalXp.toLocaleString('de-DE')} XP gesamt`;
+      const nxt = document.getElementById('xp-next-label');
+      if (nxt) nxt.textContent = `${info.remainingXp.toLocaleString('de-DE')} XP`;
+      const bar = document.getElementById('xp-progress-bar');
+      if (bar) bar.style.width = `${info.progressPct}%`;
+      const bw = document.getElementById('xp-breakdown-workouts');
+      if (bw) bw.textContent = `${info.workoutXp.toLocaleString('de-DE')} XP`;
+      const ba = document.getElementById('xp-breakdown-achievements');
+      if (ba) ba.textContent = `${info.achievementXp.toLocaleString('de-DE')} XP`;
+      return info;
+    }
+    function getPendingSessionPreview() {
+      if (!pendingSession) return null;
+      const vEl = document.getElementById('summary-variant');
+      const rEl = document.getElementById('summary-rpe');
+      const variant = vEl ? vEl.value : pendingSession.variant;
+      const rpe = rEl ? Math.max(1, Math.min(10, parseInt(rEl.value, 10) || 9)) : pendingSession.rpe;
+      return {
+        ...pendingSession,
+        variant,
+        mode: /amrap/i.test(variant) ? 'amrap' : 'fortime',
+        rpe,
+        beforePhoto: currentSelfies.before,
+        afterPhoto: currentSelfies.after
+      };
+    }
+    function refreshPendingRewardsPreview() {
+      const preview = getPendingSessionPreview();
+      const box = document.getElementById('summary-rewards-box');
+      if (!preview || !box) return;
+      const wXp = calcWorkoutXpDetails(preview);
+      const unlockedBefore = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
+      const existingBadges = evaluateAchievements(buildAchievementContext(workouts));
+      existingBadges.forEach(b => { if (b.unlocked) unlockedBefore.add(b.id); });
+
+      const afterBadges = evaluateAchievements(buildAchievementContext([preview, ...workouts]));
+      const newlyUnlocked = afterBadges.filter(b => b.unlocked && !unlockedBefore.has(b.id));
+      const achXp = newlyUnlocked.reduce((sum, b) => sum + getAchievementXp(b), 0);
+      const totalEarned = wXp.total + achXp;
+
+      const totEl = document.getElementById('summary-xp-total');
+      if (totEl) totEl.textContent = `+${totalEarned} XP`;
+
+      const brkEl = document.getElementById('summary-xp-breakdown');
+      if (brkEl) {
+        const chips = wXp.parts.map(p => `<span class="px-1.5 py-0.5 rounded bg-boxBg border border-slate-800">${escapeHtml(p.label)} +${p.xp}</span>`);
+        if (achXp > 0) chips.push(`<span class="px-1.5 py-0.5 rounded bg-amberBox/15 border border-amberBox/40 text-amberBox font-bold">${newlyUnlocked.length} Trophäe(n) +${achXp}</span>`);
+        brkEl.innerHTML = chips.join('');
+      }
+
+      const wrap = document.getElementById('summary-new-achievements-wrap');
+      const cnt = document.getElementById('summary-new-ach-count');
+      const listEl = document.getElementById('summary-new-achievements-list');
+      if (wrap && cnt && listEl) {
+        if (newlyUnlocked.length > 0) {
+          wrap.classList.remove('hidden');
+          cnt.textContent = `${newlyUnlocked.length} neu`;
+          listEl.innerHTML = newlyUnlocked.map(b => `
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-amberBox/10 border border-amberBox/40 px-2.5 py-1.5">
+              <div class="min-w-0">
+                <div class="text-[11px] font-black text-white truncate">${b.icon} ${escapeHtml(b.title)}${b.secret ? ' <span class="text-[9px] text-amberBox">(Geheim)</span>' : ''}</div>
+                <div class="text-[9px] text-slate-300 truncate">${escapeHtml(b.desc)}</div>
+              </div>
+              <span class="font-mono text-[10px] font-black text-volt shrink-0">+${getAchievementXp(b)} XP</span>
+            </div>`).join('');
+        } else {
+          wrap.classList.add('hidden');
+          listEl.innerHTML = '';
+        }
+      }
+      return { totalEarned, newlyUnlocked };
     }
 
     /* ---------- BL-05: Leaderboard-Tabs ---------- */
@@ -2882,12 +3176,13 @@
       }
       document.getElementById('achievements-counter-badge').textContent = `${badges.filter(b => b.unlocked).length} / ${badges.length}`;
       const filteredBadges = badges.filter(b => achievementFilter === 'unlocked' ? b.unlocked : (achievementFilter === 'locked' ? !b.unlocked : true));
+      updateFitnessXpUI(badges);
       document.getElementById('achievements-grid').innerHTML = filteredBadges.length
         ? filteredBadges.map(b => b.unlocked
-            ? `<div class="p-2.5 rounded-xl border bg-boxBg border-cyanBox/40 text-white space-y-0.5"><div class="text-xs font-extrabold">${b.icon} ${escapeHtml(b.title)}</div><div class="text-[10px] text-slate-400 leading-snug">${escapeHtml(b.desc)}</div></div>`
+            ? `<div class="p-2.5 rounded-xl border bg-boxBg border-cyanBox/40 text-white space-y-0.5"><div class="flex items-start justify-between gap-1"><div class="text-xs font-extrabold">${b.icon} ${escapeHtml(b.title)}</div><span class="font-mono text-[9px] font-black text-volt shrink-0">+${getAchievementXp(b)} XP</span></div><div class="text-[10px] text-slate-400 leading-snug">${escapeHtml(b.desc)}</div></div>`
             : (b.secret
-                ? `<div class="p-2.5 rounded-xl border bg-boxBg/30 border-slate-800/80 text-slate-600 space-y-0.5"><div class="text-xs font-extrabold">🕵️ Geheime Trophäe</div><div class="text-[10px] text-slate-600 italic">??? · Bedingung verborgen</div></div>`
-                : `<div class="p-2.5 rounded-xl border bg-boxBg/40 border-slate-800 text-slate-500 space-y-0.5"><div class="text-xs font-extrabold">🔒 ${escapeHtml(b.title)}</div><div class="text-[10px] text-slate-500 leading-snug">${escapeHtml(b.desc)}</div></div>`)
+                ? `<div class="p-2.5 rounded-xl border bg-boxBg/30 border-slate-800/80 text-slate-600 space-y-0.5"><div class="flex items-start justify-between gap-1"><div class="text-xs font-extrabold">🕵️ Geheime Trophäe</div><span class="font-mono text-[9px] text-slate-600 shrink-0">+${getAchievementXp(b)} XP</span></div><div class="text-[10px] text-slate-600 italic">??? · Bedingung verborgen</div></div>`
+                : `<div class="p-2.5 rounded-xl border bg-boxBg/40 border-slate-800 text-slate-500 space-y-0.5"><div class="flex items-start justify-between gap-1"><div class="text-xs font-extrabold">🔒 ${escapeHtml(b.title)}</div><span class="font-mono text-[9px] text-slate-600 shrink-0">+${getAchievementXp(b)} XP</span></div><div class="text-[10px] text-slate-500 leading-snug">${escapeHtml(b.desc)}</div></div>`)
           ).join('')
         : `<div class="col-span-2 text-center py-4 text-xs text-slate-500">Keine Achievements in diesem Filter.</div>`;
     }
@@ -4040,6 +4335,7 @@
       updateSettingsUI();
       updateStreakUI();
       renderAnalytics();
+      updateFitnessXpUI();
       renderHistory();
       renderCoachDebrief();
     }
