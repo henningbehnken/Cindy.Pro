@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.34.0" />
-  <title>CINDY PRO v3.34.0</title>
+  <meta name="application-version" content="3.35.0" />
+  <title>CINDY PRO v3.35.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -132,7 +132,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.34.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.35.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -1161,9 +1161,14 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.34.0';
+    const APP_VERSION = '3.35.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+  { v: '3.35.0', date: '2026-12-21', title: 'Export-Fix: Fotos aus IndexedDB & Flags erhalten', items: [
+    ['Fix', 'sanitizeWorkout() erhält jetzt hasBeforePhotoIdb / hasAfterPhotoIdb beim Neuladen'],
+    ['Fix', 'exportBackup() und hydratePhotosFromIdb() prüfen IndexedDB auch ohne Flag als Fallback, damit Fotos nicht verloren gehen'],
+    ['Fix', 'Export bereinigt interne IndexedDB-Flags sauber in der Backup-Kopie']
+  ]},
   { v: '3.34.0', date: '2026-12-21', title: 'Vollständiges Backup inkl. E-Mail & Webhook', items: [
     ['Neu', 'JSON-Backup enthält jetzt auch Webhook-URL, Empfänger-E-Mail und Auto-Mail-Einstellung'],
     ['Fix', 'Import übernimmt jetzt auch Webhook, E-Mail, Auto-Mail sowie freigeschaltete Achievements']
@@ -3855,7 +3860,9 @@
         notes: str(w.notes, 1000), avgHr: hr(w.avgHr), maxHr: hr(w.maxHr),
         kcal: (Number.isFinite(Number(w.kcal)) && Number(w.kcal) > 0 && Number(w.kcal) < 10000) ? Math.round(Number(w.kcal)) : null,
         kcalMethod: w.kcalMethod === 'HR' ? 'HR' : (w.kcalMethod === 'MET' ? 'MET' : null),
-        beforePhoto: photo(w.beforePhoto), afterPhoto: photo(w.afterPhoto)
+        beforePhoto: photo(w.beforePhoto), afterPhoto: photo(w.afterPhoto),
+        hasBeforePhotoIdb: Boolean(w.hasBeforePhotoIdb),
+        hasAfterPhotoIdb: Boolean(w.hasAfterPhotoIdb)
       };
     }
 
@@ -3925,11 +3932,11 @@
         const exportWorkouts = [];
         for (const w of workouts) {
           const copy = { ...w };
-          if (!copy.beforePhoto && copy.hasBeforePhotoIdb) {
+          if (!copy.beforePhoto) {
             const bp = await loadPhotoFromIdb(`${w.id}_before`);
             if (bp) copy.beforePhoto = bp;
           }
-          if (!copy.afterPhoto && copy.hasAfterPhotoIdb) {
+          if (!copy.afterPhoto) {
             const ap = await loadPhotoFromIdb(`${w.id}_after`);
             if (ap) copy.afterPhoto = ap;
           }
@@ -4477,13 +4484,13 @@
     async function hydratePhotosFromIdb() {
       let changed = false;
       for (const w of workouts) {
-        if (!w.beforePhoto && w.hasBeforePhotoIdb) {
+        if (!w.beforePhoto) {
           const p = await loadPhotoFromIdb(`${w.id}_before`);
-          if (p) { w.beforePhoto = p; changed = true; }
+          if (p) { w.beforePhoto = p; w.hasBeforePhotoIdb = true; changed = true; }
         }
-        if (!w.afterPhoto && w.hasAfterPhotoIdb) {
+        if (!w.afterPhoto) {
           const p = await loadPhotoFromIdb(`${w.id}_after`);
-          if (p) { w.afterPhoto = p; changed = true; }
+          if (p) { w.afterPhoto = p; w.hasAfterPhotoIdb = true; changed = true; }
         }
       }
       if (changed) {
