@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.32.0" />
-  <title>CINDY PRO v3.32.0</title>
+  <meta name="application-version" content="3.33.0" />
+  <title>CINDY PRO v3.33.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -132,7 +132,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.32.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.33.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -1161,9 +1161,15 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.32.0';
+    const APP_VERSION = '3.33.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+  { v: '3.33.0', date: '2026-12-21', title: 'Export-Modus repariert (JSON-Backup & CSV)', items: [
+    ['Fix', 'JSON-Backup lädt jetzt automatisch in IndexedDB ausgelagerte Selfies vor dem Export nach'],
+    ['Fix', 'Download-Helfer mit längerem ObjectURL-Timeout (5s) & Fehlerbehandlung für mobile Browser'],
+    ['Neu', 'Freigeschaltete Achievements werden im JSON-Backup mitgesichert und beim Import übernommen'],
+    ['Fix', 'CSV-Export robuster bei Sonderzeichen/Zeilenumbrüchen und mit sauberer Fehlerbehandlung']
+  ]},
       { v: '3.32.0', date: '2026-12-20', title: 'Hochrechnung aus dem Timer-Kreis in die Summary-Karte verschoben', items: [
         ['Änderung', 'Hochrechnung aus dem Timer-Kreis entfernt, sodass der Kreis aufgeräumter wirkt'],
         ['Neu', 'Hochrechnung unten rechts in der Summary-Karte unter dem Spiderweb-Counter platziert']
@@ -3892,41 +3898,75 @@
       return out;
     }
 
-    function exportBackup() {
-      const safeSettings = {
-        theme: settings.theme,
-        nickname: settings.nickname,
-        avatarDataUrl: settings.avatarDataUrl,
-        wodMode: settings.wodMode,
-        targetPaceSec: settings.targetPaceSec,
-        pacingStrategy: settings.pacingStrategy,
-        maxHr: settings.maxHr,
-        hrCoachingEnabled: settings.hrCoachingEnabled,
-        soundEnabled: settings.soundEnabled,
-        voiceCoachEnabled: settings.voiceCoachEnabled,
-        milestoneCoachEnabled: settings.milestoneCoachEnabled,
-        streakMode: settings.streakMode,
-        weeklyGoalWorkouts: settings.weeklyGoalWorkouts,
-        age: settings.age,
-        weightKg: settings.weightKg,
-        heightCm: settings.heightCm,
-        sex: settings.sex
-      };
-      const payload = {
-        app: 'cindy-pro',
-        version: APP_VERSION,
-        schema: SCHEMA_VERSION,
-        exportedAt: new Date().toISOString(),
-        workouts,
-        friendPrs,
-        settings: safeSettings
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    function triggerFileDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `cindy-pro-backup-${localDateStr()}.json`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Backup exportiert (inkl. Freunde & Einstellungen)');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        try { a.remove(); } catch (e) {}
+        try { URL.revokeObjectURL(url); } catch (e) {}
+      }, 5000);
+    }
+
+    async function exportBackup() {
+      try {
+        // Ausgelagerte Fotos aus IndexedDB vor dem Export vollständig nachladen
+        const exportWorkouts = [];
+        for (const w of workouts) {
+          const copy = { ...w };
+          if (!copy.beforePhoto && copy.hasBeforePhotoIdb) {
+            const bp = await loadPhotoFromIdb(`${w.id}_before`);
+            if (bp) copy.beforePhoto = bp;
+          }
+          if (!copy.afterPhoto && copy.hasAfterPhotoIdb) {
+            const ap = await loadPhotoFromIdb(`${w.id}_after`);
+            if (ap) copy.afterPhoto = ap;
+          }
+          delete copy.hasBeforePhotoIdb;
+          delete copy.hasAfterPhotoIdb;
+          exportWorkouts.push(copy);
+        }
+        const safeSettings = {
+          theme: settings.theme,
+          nickname: settings.nickname,
+          avatarDataUrl: settings.avatarDataUrl,
+          wodMode: settings.wodMode,
+          targetPaceSec: settings.targetPaceSec,
+          pacingStrategy: settings.pacingStrategy,
+          maxHr: settings.maxHr,
+          hrCoachingEnabled: settings.hrCoachingEnabled,
+          soundEnabled: settings.soundEnabled,
+          voiceCoachEnabled: settings.voiceCoachEnabled,
+          milestoneCoachEnabled: settings.milestoneCoachEnabled,
+          streakMode: settings.streakMode,
+          weeklyGoalWorkouts: settings.weeklyGoalWorkouts,
+          age: settings.age,
+          weightKg: settings.weightKg,
+          heightCm: settings.heightCm,
+          sex: settings.sex
+        };
+        const payload = {
+          app: 'cindy-pro',
+          version: APP_VERSION,
+          schema: SCHEMA_VERSION,
+          exportedAt: new Date().toISOString(),
+          workouts: exportWorkouts,
+          friendPrs,
+          unlockedAchievements: Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : [],
+          settings: safeSettings
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        triggerFileDownload(blob, `cindy-pro-backup-${localDateStr()}.json`);
+        showToast(`Backup exportiert (${exportWorkouts.length} Sessions)`);
+      } catch (e) {
+        console.error('Backup-Export fehlgeschlagen:', e);
+        showToast('⚠️ Fehler beim Exportieren des Backups');
+      }
     }
     function importBackup(event) {
       const file = event.target.files && event.target.files[0]; event.target.value = '';
@@ -4007,36 +4047,36 @@
 
     /* ---------- CSV Export ---------- */
     function csvCell(v) {
-      const s = String(v == null ? '' : v);
+      const s = String(v == null ? '' : v).replace(/\r\n/g, ' ').replace(/[\r\n]/g, ' ');
       return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     }
     function exportWorkoutsCsv() {
       if (!workouts.length) { showToast('Keine Workouts zum Exportieren'); return; }
-      const headers = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit (s)', 'Gesamtzeit (s)', 'Pausenanzahl', 'Pausendauer (s)', 'Ø Split gültig (s)', 'Kalorien (kcal)', 'kcal-Methode', 'RPE', 'Engpass', 'Ø Puls (BPM)', 'Max Puls (BPM)', 'Splits (s)', 'Ausgeschlossene Runden', 'Notizen'];
-      const rows = workouts.map(w => {
-        const net = Number(w.netSeconds ?? w.totalSeconds) || 0;
-        const paused = Number(w.pausedSeconds) || 0;
-        const gross = Number(w.grossSeconds ?? (net + paused)) || 0;
-        const vs = getValidSplits(w);
-        const sp = vs.all;
-        const avg = vs.valid.length ? (vs.valid.reduce((a, b) => a + b, 0) / vs.valid.length).toFixed(1).replace('.', ',') : '';
-        const exclStr = [...vs.exSet].sort((a, b) => a - b).map(i => `R${i + 1}`).join(',');
-        const cal = getWorkoutCalories(w);
-        return [
-          w.date, w.title || 'Cindy', w.variant || '', modeOf(w), w.rounds,
-          net, gross, Number(w.pauseCount) || 0, paused, avg, cal.kcal, cal.method, w.rpe || '',
-          w.bottleneck || '', w.avgHr || '', w.maxHr || '', sp.join(','), exclStr, w.notes || ''
-        ].map(csvCell).join(';');
-      });
-      const csv = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows].join('\r\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `cindy-pro-workouts-${localDateStr()}.csv`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`⬇️ CSV mit ${workouts.length} Session(s) exportiert`);
+      try {
+        const headers = ['Datum', 'Titel', 'Variante', 'Modus', 'Runden', 'Nettozeit (s)', 'Gesamtzeit (s)', 'Pausenanzahl', 'Pausendauer (s)', 'Ø Split gültig (s)', 'Kalorien (kcal)', 'kcal-Methode', 'RPE', 'Engpass', 'Ø Puls (BPM)', 'Max Puls (BPM)', 'Splits (s)', 'Ausgeschlossene Runden', 'Notizen'];
+        const rows = workouts.map(w => {
+          const net = Number(w.netSeconds ?? w.totalSeconds) || 0;
+          const paused = Number(w.pausedSeconds) || 0;
+          const gross = Number(w.grossSeconds ?? (net + paused)) || 0;
+          const vs = getValidSplits(w);
+          const sp = vs.all;
+          const avg = vs.valid.length ? (vs.valid.reduce((a, b) => a + b, 0) / vs.valid.length).toFixed(1).replace('.', ',') : '';
+          const exclStr = [...vs.exSet].sort((a, b) => a - b).map(i => `R${i + 1}`).join(',');
+          const cal = getWorkoutCalories(w);
+          return [
+            w.date, w.title || 'Cindy', w.variant || '', modeOf(w), w.rounds,
+            net, gross, Number(w.pauseCount) || 0, paused, avg, cal.kcal, cal.method, w.rpe || '',
+            w.bottleneck || '', w.avgHr || '', w.maxHr || '', sp.join(','), exclStr, w.notes || ''
+          ].map(csvCell).join(';');
+        });
+        const csv = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows].join('\r\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        triggerFileDownload(blob, `cindy-pro-workouts-${localDateStr()}.csv`);
+        showToast(`⬇️ CSV mit ${workouts.length} Session(s) exportiert`);
+      } catch (e) {
+        console.error('CSV-Export fehlgeschlagen:', e);
+        showToast('⚠️ Fehler beim CSV-Export');
+      }
     }
 
     /* ---------- History ---------- */
