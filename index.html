@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.42.0" />
-  <title>CINDY PRO v3.42.0</title>
+  <meta name="application-version" content="3.43.0" />
+  <title>CINDY PRO v3.43.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -132,7 +132,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.42.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.43.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -975,6 +975,14 @@
           </div>
           <input id="milestone-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
         </label>
+
+        <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-white">🎙️ Sprachbefehle (Hands-Free)</div>
+            <div class="text-[10px] text-slate-400">Optional: „Pull“, „Push“, „Squats“ zum Timen &amp; „Round“/„Runde“ für die nächste Runde (Chrome/Android)</div>
+          </div>
+          <input id="voice-commands-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
+        </label>
       </div>
 
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
@@ -1221,7 +1229,7 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.42.0';
+    const APP_VERSION = '3.43.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
   { v: '3.42.0', date: '2026-12-22', title: 'Konfigurierbares Ziel-Runden-System (Roadmap)', items: [
@@ -1374,6 +1382,7 @@
       soundEnabled: true,
       voiceCoachEnabled: true,
       milestoneCoachEnabled: true,
+      voiceCommandsEnabled: true,
       streakMode: 'daily',
       weeklyGoalWorkouts: 3,
       age: 32,
@@ -2263,6 +2272,8 @@
       renderRecentSplits();
       updatePrimaryBtn();
       wodTimer.intervalId = setInterval(tickWodClock, 100);
+      resetVoiceCommandState();
+      startVoiceCommands();
     }
     function getElapsedMs() {
       return wodTimer.status === 'running' ? wodTimer.accumulatedMs + (Date.now() - wodTimer.startTimeMs) : wodTimer.accumulatedMs;
@@ -2543,6 +2554,7 @@
       wodTimer.splits.pop();
       if (hrState.roundAvgHr.length) hrState.roundAvgHr.pop();
       if (hrState.roundMaxHr.length) hrState.roundMaxHr.pop();
+      if (typeof voiceCmd !== 'undefined' && voiceCmd.roundExercises.length) voiceCmd.roundExercises.pop();
       renderRecentSplits();
       updatePrimaryBtn();
     }
@@ -2610,6 +2622,8 @@
     }
     function resetTimerToIdle() {
       clearInterval(wodTimer.intervalId);
+      stopVoiceCommands();
+      resetVoiceCommandState();
       releaseWakeLock();
       wodTimer.status = 'idle';
       wodTimer.mode = settings.wodMode;
@@ -2746,6 +2760,7 @@
 
     function completeWodAndOpenModal(totalSec) {
       clearInterval(wodTimer.intervalId);
+      stopVoiceCommands();
       const rounds = wodTimer.splits.length;
       const mode = wodTimer.mode;
       const avgHr = hrState.samples.length ? Math.round(hrState.samples.reduce((a, b) => a + b, 0) / hrState.samples.length) : null;
@@ -2764,6 +2779,7 @@
         kcal: calInfo.kcal, kcalMethod: calInfo.method,
         splits: [...wodTimer.splits],
         roundAvgHr: hasRoundHr ? [...hrState.roundAvgHr] : [], roundMaxHr: hasRoundHr ? [...hrState.roundMaxHr] : [],
+        roundExercises: (typeof voiceCmd !== 'undefined') ? [...voiceCmd.roundExercises] : [],
         rpe: 9, bottleneck: null, notes: '', avgHr, maxHr: hrState.maxBpm || null,
         beforePhoto: currentSelfies.before, afterPhoto: currentSelfies.after
       };
@@ -4120,6 +4136,11 @@
         excludedSplitIndices: Array.isArray(w.excludedSplitIndices) ? [...new Set(w.excludedSplitIndices.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < splits.length))].sort((a, b) => a - b) : [],
         roundAvgHr: Array.isArray(w.roundAvgHr) ? w.roundAvgHr.slice(0, 200).map(hr) : [],
         roundMaxHr: Array.isArray(w.roundMaxHr) ? w.roundMaxHr.slice(0, 200).map(hr) : [],
+        roundExercises: Array.isArray(w.roundExercises) ? w.roundExercises.slice(0, 200).map(ex => ({
+          pull: (ex && Number.isFinite(Number(ex.pull)) && Number(ex.pull) > 0) ? Math.round(Number(ex.pull)) : null,
+          push: (ex && Number.isFinite(Number(ex.push)) && Number(ex.push) > 0) ? Math.round(Number(ex.push)) : null,
+          squat: (ex && Number.isFinite(Number(ex.squat)) && Number(ex.squat) > 0) ? Math.round(Number(ex.squat)) : null
+        })) : [],
         rpe: Math.max(1, Math.min(10, Math.round(num(w.rpe, 9)))),
         bottleneck: ['pullups', 'pushups', 'squats', 'cardio'].includes(w.bottleneck) ? w.bottleneck : null,
         notes: str(w.notes, 1000), avgHr: hr(w.avgHr), maxHr: hr(w.maxHr),
@@ -4865,6 +4886,8 @@
       settings.hrCoachingEnabled = document.getElementById('hr-coaching-toggle').checked;
       settings.voiceCoachEnabled = document.getElementById('voice-coach-toggle').checked;
       settings.milestoneCoachEnabled = document.getElementById('milestone-toggle').checked;
+      const vcElSave = document.getElementById('voice-commands-toggle');
+      if (vcElSave) settings.voiceCommandsEnabled = vcElSave.checked;
       settings.webhookUrl = document.getElementById('make-webhook-input').value.trim();
       settings.recipientEmail = document.getElementById('make-email-input').value.trim();
       settings.autoSendEmail = document.getElementById('make-autosend-toggle').checked;
@@ -4902,6 +4925,8 @@
       if (voiceEl) voiceEl.checked = Boolean(settings.voiceCoachEnabled);
       const mileEl = document.getElementById('milestone-toggle');
       if (mileEl) mileEl.checked = Boolean(settings.milestoneCoachEnabled);
+      const vcElLoad = document.getElementById('voice-commands-toggle');
+      if (vcElLoad) vcElLoad.checked = settings.voiceCommandsEnabled !== false;
       const whEl = document.getElementById('make-webhook-input');
       if (whEl && document.activeElement !== whEl) whEl.value = settings.webhookUrl || '';
       const emEl = document.getElementById('make-email-input');
@@ -5112,6 +5137,118 @@
         }
       });
     });
+
+    /* ---------- v3.43.0: Hands-Free Voice Commands ---------- */
+    const VOICE_CMD_PATTERNS = {
+      pull:  /\b(pull|pulls|pullup|pull-up|pull ups|klimmzug|klimmzüge|ziehen)\b/i,
+      push:  /\b(push|pushup|push-up|push ups|liegestütz|liegestütze|drücken)\b/i,
+      squat: /\b(squat|squats|squad|squads|kniebeuge|kniebeugen)\b/i,
+      round: /\b(round|runde|done|next|fertig|weiter)\b/i
+    };
+
+    const voiceCmd = {
+      recognition: null,
+      active: false,
+      lastCmd: '',
+      lastCmdAt: 0,
+      currentEx: null,
+      exStartMs: 0,
+      currentRound: { pull: null, push: null, squat: null },
+      roundExercises: []
+    };
+
+    function resetVoiceCommandState() {
+      voiceCmd.lastCmd = '';
+      voiceCmd.lastCmdAt = 0;
+      voiceCmd.currentEx = null;
+      voiceCmd.exStartMs = 0;
+      voiceCmd.currentRound = { pull: null, push: null, squat: null };
+      voiceCmd.roundExercises = [];
+    }
+
+    function startVoiceCommands() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR || !settings.voiceCommandsEnabled || voiceCmd.active) return;
+
+      const rec = new SR();
+      rec.lang = (localStorage.getItem('cindy_app_lang') === 'en') ? 'en-US' : 'de-DE';
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 3;
+
+      rec.onresult = (event) => {
+        if (window.speechSynthesis && window.speechSynthesis.speaking) return;
+        const res = event.results[event.results.length - 1];
+        const transcripts = Array.from(res).map(alt => alt.transcript).join(' ');
+        handleVoiceTranscript(transcripts);
+      };
+
+      rec.onend = () => {
+        if (voiceCmd.active && wodTimer.status === 'running') {
+          try { rec.start(); } catch (e) {}
+        }
+      };
+
+      rec.onerror = () => {};
+
+      voiceCmd.recognition = rec;
+      voiceCmd.active = true;
+      try { rec.start(); } catch (e) {}
+    }
+
+    function stopVoiceCommands() {
+      voiceCmd.active = false;
+      if (voiceCmd.recognition) {
+        try { voiceCmd.recognition.stop(); } catch (e) {}
+        voiceCmd.recognition = null;
+      }
+    }
+
+    function handleVoiceTranscript(text) {
+      if (wodTimer.status !== 'running') return;
+      const now = Date.now();
+      let matched = null;
+
+      if (VOICE_CMD_PATTERNS.round.test(text)) matched = 'round';
+      else if (VOICE_CMD_PATTERNS.pull.test(text)) matched = 'pull';
+      else if (VOICE_CMD_PATTERNS.push.test(text)) matched = 'push';
+      else if (VOICE_CMD_PATTERNS.squat.test(text)) matched = 'squat';
+
+      if (!matched) return;
+      if (matched === voiceCmd.lastCmd && (now - voiceCmd.lastCmdAt) < 1800) return;
+
+      voiceCmd.lastCmd = matched;
+      voiceCmd.lastCmdAt = now;
+
+      if (matched === 'round') {
+        finalizeActiveExercise(now);
+        voiceCmd.roundExercises.push({ ...voiceCmd.currentRound });
+        voiceCmd.currentRound = { pull: null, push: null, squat: null };
+        recordLapSplit();
+        return;
+      }
+
+      const prevFeedback = finalizeActiveExercise(now);
+      voiceCmd.currentEx = matched;
+      voiceCmd.exStartMs = now;
+
+      const isEn = localStorage.getItem('cindy_app_lang') === 'en';
+      const label = matched === 'squat' ? 'Squats' : matched.charAt(0).toUpperCase() + matched.slice(1);
+      speakCoach(`${prevFeedback ? prevFeedback + ' ' : ''}${label} ${isEn ? 'started.' : 'gestartet.'}`, true);
+    }
+
+    function finalizeActiveExercise(nowMs) {
+      if (!voiceCmd.currentEx || !voiceCmd.exStartMs) return '';
+      const sec = Math.max(1, Math.round((nowMs - voiceCmd.exStartMs) / 1000));
+      const ex = voiceCmd.currentEx;
+      voiceCmd.currentRound[ex] = (voiceCmd.currentRound[ex] || 0) + sec;
+      voiceCmd.currentEx = null;
+      voiceCmd.exStartMs = 0;
+
+      const isEn = localStorage.getItem('cindy_app_lang') === 'en';
+      const label = ex === 'squat' ? 'Squats' : ex.charAt(0).toUpperCase() + ex.slice(1);
+      return `${label} ${sec} ${isEn ? 'seconds.' : 'Sekunden.'}`;
+    }
   </script>
 
   <script id="cindy-i18n-engine">
