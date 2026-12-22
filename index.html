@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.40.0" />
-  <title>CINDY PRO v3.40.0</title>
+  <meta name="application-version" content="3.42.0" />
+  <title>CINDY PRO v3.42.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -132,7 +132,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.40.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.42.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -560,6 +560,7 @@
             <div class="flex items-center gap-1.5">
               <button id="coach-btn-pr-hold" onclick="applyPrPreset('hold')" class="hidden px-2 py-1 rounded-lg bg-boxElevated border border-slate-700 text-[10px] font-extrabold text-cyanBox active:scale-95">🎯 PR halten</button>
               <button id="coach-btn-pr-attack" onclick="applyPrPreset('attack')" class="hidden px-2 py-1 rounded-lg bg-volt/15 border border-volt/40 text-[10px] font-extrabold text-volt active:scale-95">🔥 PR +1 Rnd</button>
+              <button id="coach-btn-goal-27" onclick="applyGoal27Preset()" class="px-2 py-1 rounded-lg bg-cyanBox/15 border border-cyanBox/40 text-[10px] font-extrabold text-cyanBox active:scale-95">🏆 Ziel <span id="coach-btn-goal-val">27</span></button>
             </div>
           </div>
 
@@ -595,6 +596,47 @@
               <div id="pacing-plan" class="space-y-1.5"></div>
             </div>
           </details>
+        </div>
+
+        <!-- v3.42.0: Dynamische Coach-Roadmap (Ziel konfigurierbar) -->
+        <div id="coach-goal27-card" class="bg-boxCard border border-cyanBox/35 rounded-3xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="goal27-title" class="text-xs font-black uppercase tracking-wider text-cyanBox">🚀 Coach-Roadmap: Ziel 27 Runden</h2>
+              <p id="goal27-subtitle" class="text-[10px] text-slate-400 mt-0.5">Ziel: 44,4s / Rnd · 135 Pull-ups · 270 Push-ups · 405 Squats</p>
+            </div>
+            <span id="goal27-gap-badge" class="shrink-0 px-2 py-1 rounded-lg bg-cyanBox/15 border border-cyanBox/40 text-[10px] font-mono font-black text-cyanBox">--</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 bg-boxBg border border-slate-800 rounded-2xl px-3 py-2">
+            <span id="goal27-target-label" class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ziel-Runden (RX)</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustGoalRounds(-1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-sm leading-none active:scale-95" aria-label="Ziel verringern">−</button>
+              <input id="goal-rounds-input" type="number" min="12" max="40" step="1" value="27" onchange="setGoalRounds(this.value)" class="w-12 text-center bg-boxCard border border-cyanBox/40 rounded-lg py-1 text-xs font-mono font-black text-cyanBox focus:outline-none focus:border-cyanBox" />
+              <button type="button" onclick="adjustGoalRounds(1)" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-black text-sm leading-none active:scale-95" aria-label="Ziel erhöhen">+</button>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[10px] font-bold text-slate-400">
+              <span id="goal27-pr-text">Aktueller RX-PR: --</span>
+              <span id="goal27-pct-text" class="font-mono text-cyanBox">--%</span>
+            </div>
+            <div class="w-full h-2 bg-boxBg rounded-full overflow-hidden border border-slate-800">
+              <div id="goal27-progress-bar" class="h-full bg-gradient-to-r from-cyanBox to-volt transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="goal27-phases" class="space-y-1.5"></div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="goal27-btn-next" onclick="applyGoal27NextMilestone()" class="py-2 px-2.5 rounded-xl bg-volt/15 border border-volt/50 text-volt font-extrabold text-[11px] hover:bg-volt/25 active:scale-95">
+              ⚡ Nächsten Schritt laden
+            </button>
+            <button id="goal27-btn-test" onclick="applyGoal27Preset()" class="py-2 px-2.5 rounded-xl bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[11px] hover:bg-cyanBox/25 active:scale-95">
+              🎯 27 Rnd (44,4s) testen
+            </button>
+          </div>
         </div>
 
         <!-- Coach-Fazit inkl. kompakter HR- & Kalorien-Statusleiste -->
@@ -1179,9 +1221,17 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.40.0';
+    const APP_VERSION = '3.42.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+  { v: '3.42.0', date: '2026-12-22', title: 'Konfigurierbares Ziel-Runden-System (Roadmap)', items: [
+    ['Neu', 'Coach-Roadmap: Ziel-Runden sind nicht mehr fest auf 27 kodiert – direkt in der Roadmap-Karte über + / − oder Zahleneingabe anpassbar (12–40 Runden, Standard: 27).'],
+    ['Neu', 'Alle Pace-Ziele, Rep-Totals (Pull-ups / Push-ups / Squats), 5 Phasen-Meilensteine, Schnellwahl-Buttons und Fortschrittsbalken werden dynamisch aus settings.goalRounds berechnet.']
+  ]},
+  { v: '3.41.0', date: '2026-12-22', title: 'Coach-Roadmap: Ziel 27 Runden', items: [
+    ['Neu', 'Coach: Interaktive Roadmap zu 27 Runden (44,4s/Rnd) mit Phasen-Meilensteinen, Pull-up/Push-up/Squat-Splits, Übergangszeiten & Fortschrittsbalken.'],
+    ['Neu', 'Coach: Schnellwahl-Button „🏆 Ziel 27“ direkt in der PR-Leiste sowie 1-Klick-Übernahme der nächsten Meilenstein-Pace in den Timer.']
+  ]},
   { v: '3.40.0', date: '2026-12-22', title: 'Make.com Webhook HTML-Report (bericht_komplett)', items: [
     ['Neu', 'sendWorkoutToMake() generiert jetzt einen formatierten HTML-Bericht (bericht_komplett) inkl. Runden, Netto-/Gesamtzeit, Pausen, Ø Pace, Puls, RPE, Engpass, Leaderboard-Status, Notizen & Splits.'],
     ['Update', 'Versionsnummer auf v3.40.0 aktualisiert.']
@@ -1317,6 +1367,7 @@
       avatarDataUrl: null,
       wodMode: 'amrap',
       targetPaceSec: 55,
+      goalRounds: 27,
       pacingStrategy: 'rampup',
       maxHr: 190,
       hrCoachingEnabled: true,
@@ -3735,6 +3786,7 @@
         warnEl.classList.toggle('hidden', !warnMsg);
       }
       renderPacingPlan(val, sec);
+      if (typeof renderGoal27Roadmap === 'function') renderGoal27Roadmap();
       return sec;
     }
     function applyCoachPaceToTimer() {
@@ -3747,6 +3799,170 @@
       settings.targetPaceSec = recommendedNextPace;
       saveSettings(); switchTab('timer');
       showToast(`Empfohlene Pace (${fmt1(recommendedNextPace)}s) aktiviert!`);
+    }
+
+    function getGoalRounds() {
+      const val = parseInt(settings && settings.goalRounds, 10);
+      if (Number.isFinite(val)) return Math.min(40, Math.max(12, val));
+      return 27;
+    }
+
+    function setGoalRounds(val) {
+      const parsed = parseInt(val, 10);
+      if (!Number.isFinite(parsed)) {
+        renderGoal27Roadmap();
+        return;
+      }
+      const clamped = Math.min(40, Math.max(12, parsed));
+      settings.goalRounds = clamped;
+      saveSettings();
+      renderGoal27Roadmap();
+      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      const sec = (AMRAP_LIMIT_SEC / clamped).toFixed(1);
+      showToast(isEn
+        ? `Goal updated: ${clamped} Rds (${sec}s/Rd)`
+        : `Ziel aktualisiert: ${clamped} Rnd (${sec.replace('.', ',')}s/Rnd)`);
+    }
+
+    function adjustGoalRounds(delta) {
+      setGoalRounds(getGoalRounds() + delta);
+    }
+
+    function applyGoal27Preset() {
+      const target = getGoalRounds();
+      if (calcMode !== 'amrap') setCalcMode('amrap');
+      const slider = document.getElementById('calc-slider');
+      if (slider) {
+        slider.value = Math.min(parseInt(slider.max || 40, 10), Math.max(parseInt(slider.min || 10, 10), target));
+        updateCoachCalculator();
+      }
+      const card = document.getElementById('coach-goal27-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const sec = (AMRAP_LIMIT_SEC / target).toFixed(1);
+      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      showToast(isEn
+        ? `Goal ${target} Rounds (${sec}s / Rd) loaded in calculator!`
+        : `Ziel ${target} Runden (${sec.replace('.', ',')}s / Rnd) im Rechner geladen!`);
+    }
+
+    function applyGoal27NextMilestone() {
+      const target = getGoalRounds();
+      const pr = getAthleteRxPr();
+      const current = pr.maxRounds || Math.max(12, target - 5);
+      const nextRnd = Math.min(target, Math.max(12, current + 1));
+      const sec = Math.round((AMRAP_LIMIT_SEC / nextRnd) * 10) / 10;
+      settings.targetPaceSec = sec;
+      saveSettings();
+      switchTab('timer');
+      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      showToast(isEn
+        ? `Milestone ${nextRnd} Rds (${sec.toFixed(1)}s/Rd) active in timer!`
+        : `Meilenstein ${nextRnd} Rnd (${sec.toFixed(1).replace('.', ',')}s/Rnd) im Timer aktiv!`);
+    }
+
+    function renderGoal27Roadmap() {
+      const phasesEl = document.getElementById('goal27-phases');
+      const titleEl = document.getElementById('goal27-title');
+      const subtitleEl = document.getElementById('goal27-subtitle');
+      const prText = document.getElementById('goal27-pr-text');
+      const pctText = document.getElementById('goal27-pct-text');
+      const bar = document.getElementById('goal27-progress-bar');
+      const badge = document.getElementById('goal27-gap-badge');
+      const nextBtn = document.getElementById('goal27-btn-next');
+      const testBtn = document.getElementById('goal27-btn-test');
+      const inputEl = document.getElementById('goal-rounds-input');
+      const quickValEl = document.getElementById('coach-btn-goal-val');
+      const targetLblEl = document.getElementById('goal27-target-label');
+      if (!phasesEl) return;
+
+      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      const fmtSec = s => isEn ? s.toFixed(1) : s.toFixed(1).replace('.', ',');
+      const pr = getAthleteRxPr();
+      const cur = pr.maxRounds || 0;
+      const target = getGoalRounds();
+      const targetSec = AMRAP_LIMIT_SEC / target;
+      const gap = Math.max(0, target - cur);
+      const curSec = cur > 0 ? (AMRAP_LIMIT_SEC / cur) : null;
+      const pct = cur > 0 ? Math.min(100, Math.round((cur / target) * 100)) : 0;
+
+      if (inputEl && document.activeElement !== inputEl) inputEl.value = target;
+      if (quickValEl) quickValEl.textContent = target;
+      if (targetLblEl) targetLblEl.textContent = isEn ? 'Goal Rounds (RX)' : 'Ziel-Runden (RX)';
+      if (titleEl) {
+        titleEl.textContent = isEn
+          ? `🚀 Coach Roadmap: Goal ${target} Rounds`
+          : `🚀 Coach-Roadmap: Ziel ${target} Runden`;
+      }
+      if (subtitleEl) {
+        const pu = target * 5, push = target * 10, sq = target * 15;
+        subtitleEl.textContent = isEn
+          ? `Target: ${fmtSec(targetSec)}s / Rd · ${pu} Pull-ups · ${push} Push-ups · ${sq} Squats`
+          : `Ziel: ${fmtSec(targetSec)}s / Rnd · ${pu} Pull-ups · ${push} Push-ups · ${sq} Squats`;
+      }
+      if (prText) {
+        prText.textContent = cur > 0
+          ? (isEn ? `Current RX PR: ${cur} Rds (${fmtSec(curSec)}s/Rd)` : `Aktueller RX-PR: ${cur} Rnd (${fmtSec(curSec)}s/Rnd)`)
+          : (isEn ? 'Current RX PR: no RX WOD yet' : 'Aktueller RX-PR: noch kein RX-WOD');
+      }
+      if (pctText) pctText.textContent = `${pct}%`;
+      if (bar) bar.style.width = `${pct}%`;
+      if (badge) {
+        badge.textContent = gap === 0
+          ? (isEn ? '✅ Reached!' : '✅ Erreicht!')
+          : (isEn ? `+${gap} Rds left` : `Noch +${gap} Rnd`);
+      }
+      if (nextBtn) {
+        const nextRnd = Math.min(target, Math.max(12, cur + 1));
+        const nextSec = fmtSec(AMRAP_LIMIT_SEC / nextRnd);
+        nextBtn.textContent = gap === 0
+          ? (isEn ? `⚡ Hold ${target} Rds (${fmtSec(targetSec)}s)` : `⚡ ${target} Rnd (${fmtSec(targetSec)}s) halten`)
+          : (isEn ? `⚡ Load ${nextRnd} Rds (${nextSec}s)` : `⚡ ${nextRnd} Rnd (${nextSec}s) laden`);
+      }
+      if (testBtn) {
+        testBtn.textContent = isEn
+          ? `🎯 Test ${target} Rds (${fmtSec(targetSec)}s)`
+          : `🎯 ${target} Rnd (${fmtSec(targetSec)}s) testen`;
+      }
+
+      const startRnd = Math.max(12, target - 4);
+      const titlesDe = ['Basis & Rhythmus', 'Unbroken Push-ups', 'Konstantes Tempo', 'Schwellen-Druck', `🏆 Ziel ${target} Rnd`];
+      const titlesEn = ['Base & Rhythm', 'Unbroken Push-ups', 'Steady Pacing', 'Threshold Push', `🏆 Goal ${target} Rds`];
+      const milestones = [];
+      for (let i = 0; i < 5; i++) {
+        const rnd = startRnd + i;
+        if (rnd > target) break;
+        const p = AMRAP_LIMIT_SEC / rnd;
+        const pu = Math.max(4, Math.round(p * 0.14));
+        const push = Math.max(7, Math.round(p * 0.28));
+        const sq = Math.max(11, Math.round(p * 0.40));
+        const tr = Math.max(3, Math.round(p - pu - push - sq));
+        const title = (rnd === target)
+          ? (isEn ? `🏆 Goal ${target} Rds` : `🏆 Ziel ${target} Rnd`)
+          : (isEn ? titlesEn[i] : titlesDe[i]);
+        const cue = isEn
+          ? `Target ~${pu}s Pull-ups · ~${push}s Push-ups · ~${sq}s Squats · ~${tr}s transitions.`
+          : `Richtwert: Pull-ups ~${pu}s · Push-ups ~${push}s · Squats ~${sq}s · Wechsel ~${tr}s.`;
+        milestones.push({ rnd, title, pace: `${fmtSec(p)}s`, cue });
+      }
+
+      phasesEl.innerHTML = milestones.map((m, idx) => {
+        const done = cur >= m.rnd;
+        const isNext = !done && (cur + 1 === m.rnd || (idx === 0 && cur < m.rnd - 1));
+        const cls = done
+          ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-300'
+          : isNext
+            ? 'bg-volt/10 border-volt/50 text-white'
+            : 'bg-boxBg border-slate-800 text-slate-300';
+        const status = done ? '✅' : isNext ? '🔥' : '•';
+        const badgeLbl = done ? (isEn ? 'DONE' : 'GESCHAFFT') : isNext ? (isEn ? 'NEXT' : 'NÄCHSTER') : `${m.pace}/${isEn ? 'Rd' : 'Rnd'}`;
+        return `<div class="rounded-2xl border px-3 py-2 ${cls}">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+            <span>${status} ${m.rnd} ${isEn ? 'Rds' : 'Rnd'} · ${m.title}</span>
+            <span class="font-mono text-[10px] ${done ? 'text-emerald-300' : isNext ? 'text-volt' : 'text-slate-400'}">${badgeLbl}</span>
+          </div>
+          <p class="text-[10px] ${done ? 'text-emerald-200/80' : 'text-slate-400'} mt-0.5 leading-snug">${m.cue}</p>
+        </div>`;
+      }).join('');
     }
 
     function renderCoachDebrief() {
@@ -4979,6 +5195,9 @@
         '20 Min Ziel': '20 Min Target', '20 Rnd Zeit': '20 Rd Time',
         'Dein RX-PR: --': 'Your RX PR: --', 'Dein RX-PR: Noch kein Benchmark gespeichert': 'Your RX PR: No benchmark saved yet',
         '🎯 PR halten': '🎯 Hold PR', '🔥 PR +1 Rnd': '🔥 PR +1 Rd',
+        '🏆 Ziel 27': '🏆 Goal 27',
+        '🚀 Coach-Roadmap: Ziel 27 Runden': '🚀 Coach Roadmap: Goal 27 Rounds',
+        'Ziel: 44,4s / Rnd · 135 Pull-ups · 270 Push-ups · 405 Squats': 'Target: 44.4s / Rd · 135 Pull-ups · 270 Push-ups · 405 Squats',
         'Ziel-Runden in 20 Min:': 'Target rounds in 20 min:', 'Zielzeit für 20 Runden:': 'Target time for 20 rounds:',
         '⚡ Ziel-Pace direkt in WOD-Timer übernehmen': '⚡ Apply target pace to WOD Timer',
         '🗺️ Pacing- & Rep-Splitting-Plan': '🗺️ Pacing & Rep-Splitting Plan', 'Auf/Zuklappen ▾': 'Expand/Collapse ▾',
