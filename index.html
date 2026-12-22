@@ -4716,43 +4716,226 @@
   <script id="cindy-i18n-engine">
     (function () {
       const STORAGE_LANG_KEY = 'cindy_app_lang';
+
+      // ============================================================
+      // 1. VOLLSTÄNDIGES 1:1 WÖRTERBUCH (DE <-> EN)
+      // ============================================================
       const DE_TO_EN = {
         // Navigation & Header
         'Timer': 'Timer', 'Dashboard': 'Dashboard', 'Coach': 'Coach', 'Verlauf': 'History',
-        'Analyse': 'Analysis', 'Setup': 'Setup', 'Einstellungen': 'Settings',
+        'Analyse': 'Analysis', 'Setup': 'Setup', 'Einstellungen': 'Settings', 'WOD': 'WOD',
         '📊 Übersicht': '📊 Overview', '📈 WOD-Details': '📈 WOD Details',
         '🏆 Ranking': '🏆 Ranking', '🎖️ Trophäen': '🎖️ Trophies',
         '🧠 Plan': '🧠 Plan', '✅ Check': '✅ Check', '📋 Technik': '📋 Technique',
-        'Design umschalten': 'Toggle theme', 'Athleten-Profil': 'Athlete Profile',
-        '🪪 Athleten-Profil': '🪪 Athlete Profile', 'Für Leaderboard & Report': 'For Leaderboard & Report',
-        'Profilbild': 'Profile Picture', 'Foto wählen': 'Choose photo', '📷 Foto wählen': '📷 Choose photo',
-        '📷 Foto': '📷 Photo', 'Kein Foto': 'No photo', 'Entfernen': 'Remove',
-        'Dein Athleten-Nickname': 'Your Athlete Nickname', 'Körperparameter (Kalorien & BMR)': 'Body Parameters (Calories & BMR)',
-        'Nur lokal gespeichert': 'Stored locally only', 'Nur lokal speichern': 'Save locally only',
-        'Alter': 'Age', 'Gewicht (kg)': 'Weight (kg)', 'Größe (cm)': 'Height (cm)',
-        'Geschlecht': 'Sex', 'Männlich': 'Male', 'Weiblich': 'Female',
-        'Grundumsatz:': 'Basal Metabolic Rate:', 'Gespeicherte Ergebnisse': 'Saved Results',
-        'Alle löschen': 'Delete All', '🗑️ Alle löschen': '🗑️ Delete All',
-        'Ja, alle löschen': 'Yes, delete all', 'Löschen': 'Delete', 'Abbrechen': 'Cancel',
-        'Behalten': 'Keep', 'Speichern': 'Save', 'Gespeichert!': 'Saved!', 'Übernehmen': 'Apply',
-        'Reset': 'Reset', 'AN': 'ON', 'AUS': 'OFF',
-        '🎨 Erscheinungsbild': '🎨 Appearance', '☀️ Hell': '☀️ Light', '🌙 Dunkel': '🌙 Dark',
-        '🗣️ Voice-Coach Sprachansage': '🗣️ Voice Coach Announcements',
-        '🏁 Meilenstein-Ansagen': '🏁 Milestone Announcements',
+        'Design umschalten': 'Toggle theme', 'Aktueller Streak': 'Current Streak',
+        'Fitness XP & Level': 'Fitness XP & Level', 'Profilbild': 'Profile Picture',
 
-        // Timer & Controls
+        // Timer-Tab
+        '❤️ SENSOR AKTIV': '❤️ SENSOR ACTIVE',
+        'Ø': 'Avg', 'MAX': 'MAX', 'BPM': 'BPM',
         'Bereit': 'Ready', 'WOD STARTEN': 'START WOD', 'RUNDE': 'ROUND', 'Runde': 'Round', 'Runden': 'Rounds',
         '↩️ Runde -1': '↩️ Round -1', '⏸️ Pause': '⏸️ Pause', '▶️ Weiter': '▶️ Resume', '🏁 Beenden': '🏁 Finish',
-        '🏁 WOD beenden': '🏁 Finish WOD', '🏁 Abschließen & speichern': '🏁 Finish & Save',
-        '🗑️ WOD abbrechen (nicht speichern)': '🗑️ Discard WOD (do not save)',
-        '↩️ Weiter trainieren': '↩️ Resume workout',
         'PACING-KONSTANZ': 'PACING CONSISTENCY', 'Pacing-Konstanz': 'Pacing Consistency',
         'BEST SPLIT': 'BEST SPLIT', 'Best Split': 'Best Split', 'HOCHRECHNUNG': 'PROJECTION',
         'Tippen auf den Kreis / Leertaste für Start': 'Tap the circle / press Space to start',
+        '3-2-1-GO Countdown · Kreis tippen / Leertaste': '3-2-1-GO Countdown · Tap circle / Space',
+        'Bereit machen...': 'Get ready...',
+        'WOD BEENDEN': 'FINISH WOD', '⏸️ PAUSIERT': '⏸️ PAUSED',
+        'Tippen zum Fortsetzen (zählt nicht fürs Leaderboard)': 'Tap to resume (does not count for leaderboard)',
+        '⚡ Puls optimal im Zielbereich': '⚡ HR optimal in target zone',
+        '⚠️ Puls hoch (Z5) — Atmung kontrollieren!': '⚠️ HR high (Z5) — control your breathing!',
+        '🔥 Endspurt — Tempo hoch!': '🔥 Final push — pick up the pace!',
+        'Regeneration': 'Recovery', 'Grundlage': 'Base', 'Tempo': 'Tempo', 'Schwelle': 'Threshold', 'Maximum': 'Maximum',
+        '📸 Vorher-Selfie': '📸 Before Selfie', 'Optional vor dem Start knipsen': 'Optional snapshot before starting',
+        'Foto gespeichert': 'Photo saved', '📷 Foto': '📷 Photo', 'Vorher': 'Before', 'Nachher': 'After',
+        'Kein Foto': 'No photo', 'Noch offen': 'Pending',
+        'Desktop-Shortcuts:': 'Desktop shortcuts:', 'Leertaste': 'Space', 'Start / Runde ·': 'Start / Round ·',
+        'Pause ·': 'Pause ·', 'Runde -1': 'Round -1',
+
+        // Analyse-Tab
+        'Bestzeit 20 Rnd': 'Best Time 20 Rds', 'Max Runden': 'Max Rounds', 'Schnellste Rnd': 'Fastest Rd',
+        'Noch keine 20 Rnd': 'No 20 Rds yet',
+        '🔥 Streak & Konstanz': '🔥 Streak & Consistency', '🔥 Day-Streak & Konstanz': '🔥 Day Streak & Consistency',
+        '🔥 Weekly Streak & Konstanz': '🔥 Weekly Streak & Consistency',
+        '🔥 Alle-2-Tage-Streak & Konstanz': '🔥 Every-2-Days Streak & Consistency',
+        'Täglich': 'Daily', '🔥 Täglich': '🔥 Daily', 'Alle 2 Tage': 'Every 2 days', '⏱️ Alle 2 Tage': '⏱️ Every 2 days',
+        'Weekly': 'Weekly', '📅 Weekly': '📅 Weekly', 'Alltime': 'All-Time', 'Alle': 'All', 'Frei': 'Unlocked', 'Offen': 'Locked',
+        'Aktueller Streak': 'Current Streak', 'Längster Streak': 'Longest Streak', 'Diese Woche (Mo–So)': 'This Week (Mon–Sun)',
+        'Wochen in Folge': 'Weeks in a row', 'Bester Weekly': 'Best Weekly',
+        'Trainingstage aktiv': 'Active training days', 'Längste Serie': 'Longest series',
+        '✅ Heute erledigt': '✅ Done today', '😌 Ruhetag erlaubt': '😌 Rest day allowed',
+        '⚠️ Heute trainieren!': '⚠️ Train today!', '✅ Wochenziel erreicht': '✅ Weekly goal reached',
+        'Starte deinen Streak': 'Start your streak', 'Starte deinen Rhythmus': 'Start your rhythm',
+        'Jeder aufeinanderfolgende Kalendertag zählt (+1d). Ein Tag Pause setzt den Streak zurück.': 'Every consecutive calendar day counts (+1d). One rest day resets the streak.',
+        'Maximal 1 Ruhetag zwischen zwei Trainings. Gezählt werden aktive Trainingstage in der Serie.': 'Maximum 1 rest day between two workouts. Counts active training days in the series.',
+        '📅 Trainingsfrequenz & Volumen': '📅 Training Frequency & Volume',
+        'Letzte 30 Tage': 'Last 30 Days', 'Dieser Monat': 'This Month', 'Gesamt-Reps': 'Total Reps',
+        'Netto / Gesamt (Ø)': 'Net / Total (Avg)', 'Ohne Pause': 'No Pause', 'Gesamt-Verbrauch': 'Total Calories',
+        '📈 Zeit-Progression (20 Runden)': '📈 Time Progression (20 Rounds)',
+        'Gleiche Zeit wie Start': 'Same time as start', '1× 20-Rnd Benchmark': '1× 20-Rd Benchmark',
+        '⚡ Runden-Splits & Pacing': '⚡ Round Splits & Pacing',
         'Ermüdungs-Index (1. vs 2. Hälfte)': 'Fatigue Index (1st vs 2nd half)',
-        'Netto / Gesamt (Ø)': 'Net / Total (Avg)', 'Ohne Pause': 'No Pause',
-        'Gesamt-Reps': 'Total Reps', 'Gesamt-Verbrauch': 'Total Calories',
-        'Letzte 30 Tage': 'Last 30 Days', 'Dieser Monat': 'This Month', 'Diese Woche (Mo–So)': 'This Week (Mon–Sun)',
+        '🏷️ Fehlerhafte Runden ausschließen': '🏷️ Exclude faulty rounds', 'Tippen zum Taggen': 'Tap to tag',
+        'Hinweis: Markierte Runden werden bei Best Split, Ø-Pacing, Ermüdungs-Index, Konstanz, Coach-Debrief & Split-Trophäen ignoriert. Die gesamte WOD-Zeit bleibt unverändert.': 'Note: Tagged rounds are ignored for Best Split, Avg Pacing, Fatigue Index, Consistency, Coach Debrief & Split Trophies. Total WOD time remains unchanged.',
+        '❤️ Herzfrequenz-Entwicklung': '❤️ Heart Rate Progression', '0 Puls-WODs': '0 HR WODs',
+        'Noch keine Herzfrequenz-Daten gespeichert. Kopple im Setup deinen Brustgurt – nach dem WOD siehst du hier den Puls-Verlauf pro Runde und über alle WODs.': 'No heart rate data saved yet. Pair your chest strap in Setup – after your WOD you will see your HR curve per round and across all WODs here.',
+        'Ø Herzfrequenz pro Runde': 'Avg Heart Rate per Round', 'Entwicklung über WODs (Ø & Max BPM)': 'Progression across WODs (Avg & Max BPM)',
+        '🏆 Box-Leaderboard & Level': '🏆 Box Leaderboard & Level',
+        '📲 PR per WhatsApp': '📲 Share PR on WhatsApp', '📤 Teilen / Kopieren': '📤 Share / Copy',
+        '+ PR aus Messenger importieren': '+ Import PR from Messenger',
+        'WhatsApp-Nachricht oder CINDY:-Code einfügen...': 'Paste WhatsApp message or CINDY: code...',
+        'Übernehmen': 'Apply', 'Alle 9 Level-Stufen anzeigen': 'Show all 9 level tiers',
+        'Fitness XP': 'Fitness XP', 'bis nächstes Level': 'to next level',
+        'Workouts': 'Workouts', 'Achievements': 'Achievements',
+        '🎖️ Achievements': '🎖️ Achievements', 'Keine Achievements in diesem Filter.': 'No achievements in this filter.',
+
+        // Coach-Tab
+        '🧠 Coach Pacing-Rechner': '🧠 Coach Pacing Calculator',
+        '20 Min Ziel': '20 Min Target', '20 Rnd Zeit': '20 Rd Time',
+        'Dein RX-PR: --': 'Your RX PR: --', 'Dein RX-PR: Noch kein Benchmark gespeichert': 'Your RX PR: No benchmark saved yet',
+        '🎯 PR halten': '🎯 Hold PR', '🔥 PR +1 Rnd': '🔥 PR +1 Rd',
+        'Ziel-Runden in 20 Min:': 'Target rounds in 20 min:', 'Zielzeit für 20 Runden:': 'Target time for 20 rounds:',
+        '⚡ Ziel-Pace direkt in WOD-Timer übernehmen': '⚡ Apply target pace to WOD Timer',
+        '🗺️ Pacing- & Rep-Splitting-Plan': '🗺️ Pacing & Rep-Splitting Plan', 'Auf/Zuklappen ▾': 'Expand/Collapse ▾',
+        'Strategie:': 'Strategy:',
+        'Ramp-up (Warm-up R1–2)': 'Ramp-up (Warm-up R1–2)', 'Gleichmäßig': 'Even Pace',
+        'Negative Split': 'Negative Split', 'Schneller Start (riskant)': 'Fast Start (risky)',
+        'Integriertes Warm-up in R1–2 (~2 Min kontrollierter Einstieg), ab R3 konstantes Ziel-Tempo.': 'Built-in warm-up in R1–2 (~2 min controlled start), steady target pace from R3.',
+        'Gleichmäßiges Tempo.': 'Even pace.', 'Erste Hälfte ruhiger, Endspurt schneller.': 'First half calmer, faster finish.',
+        'Schneller Start, Ermüdung eingeplant.': 'Fast start, fatigue factored in.',
+        '📊 Coach-Fazit & Nächste Mission': '📊 Coach Debrief & Next Mission',
+        'Ø Puls WOD': 'Avg HR WOD', 'Spitze (Max)': 'Peak (Max)', 'kcal (letztes)': 'kcal (last)',
+        '📈 Puls- & Kalorien-Details in Analyse ansehen': '📈 View HR & Calorie details in Analysis',
+        'Noch keine Auswertung – absolviere ein WOD mit mindestens 4 Runden-Splits.': 'No analysis yet – complete a WOD with at least 4 round splits.',
+        '🎯 Fokus für dein nächstes WOD': '🎯 Focus for your next WOD',
+        '✅ Pre-WOD Ready-Check': '✅ Pre-WOD Ready Check',
+        'Express-Mobility (90s) & kurzer Ausrüstungs-Check vor dem Start.': 'Express mobility (90s) & quick equipment check before starting.',
+        'Reset': 'Reset', '⚡ 90s Express-Mobility': '⚡ 90s Express Mobility', '🎯 Kurz-Check Setup': '🎯 Quick Setup Check',
+        '30s Stangen-Hang & Lat-Stretch': '30s Bar Hang & Lat Stretch',
+        'Locker aushängen, Schulterblätter aktivieren – macht Griff & Pull-ups geschmeidig': 'Dead hang, activate shoulder blades – loosens grip & pull-ups',
+        '30s Weltbester Stretch (Ausfallschritt + Rotation)': '30s World’s Greatest Stretch (Lunge + Rotation)',
+        'Je 15s pro Seite – öffnet Hüfte & Brustwirbelsäule für tiefe Squats': '15s per side – opens hips & thoracic spine for deep squats',
+        '30s Handgelenk- & Brustöffnung': '30s Wrist & Chest Opener',
+        'Handgelenke mobilisieren & Brust dehnen – schützt Schultern bei 100+ Push-ups': 'Mobilize wrists & open chest – protects shoulders for 100+ push-ups',
+        'Stange und Platz geprüft (Abstand, Matte)': 'Pull-up bar and space checked (clearance, mat)',
+        'Grips / Magnesia & Wasser griffbereit': 'Grips / chalk & water within reach',
+        'Ziel-Pace & Ramp-up-Strategie gesetzt': 'Target pace & ramp-up strategy set',
+        'Brustgurt gekoppelt & Ton an (optional)': 'Chest strap paired & sound on (optional)',
+
+        // Technik & Scaling-Guide
+        '📋 Movement Standards & Technik (RX)': '📋 Movement Standards & Technique (RX)',
+        '5 Pull-ups — RX Standard & Cycling': '5 Pull-ups — RX Standard & Cycling',
+        '10 Push-ups — RX Standard & Schulter-Schutz': '10 Push-ups — RX Standard & Shoulder Protection',
+        '15 Air Squats — RX Standard & Atmung': '15 Air Squats — RX Standard & Breathing',
+        'Übergänge & Rhythmus': 'Transitions & Rhythm',
+        'RX Standard:': 'RX Standard:', 'Pro-Cue:': 'Pro Cue:', 'No-Rep Gefahr:': 'No-Rep Risk:',
+        'Start im vollen Hang (Ellbogen gestreckt), Kinn deutlich über der Stangen-Oberkante.': 'Start in full dead hang (elbows extended), chin clearly above the top of the bar.',
+        'Alle 5 Reps unbroken im Butterfly- oder Kipping-Rhythmus; bei der 5. Rep direkt aktiv abspringen.': 'All 5 reps unbroken in butterfly or kipping rhythm; actively drop off on rep 5.',
+        'Kinn nicht klar über der Stange oder unvollständige Streckung unten.': 'Chin not clearly over the bar or incomplete extension at the bottom.',
+        'Körper in gerader Planke, Brust berührt den Boden, volle Ellbogenstreckung oben.': 'Body in a straight plank, chest touches the floor, full elbow lockout at the top.',
+        'Früh auf': 'Split early into', 'splitten (max. 2 Atemzüge Pause), bevor der Trizeps übersäuert.': '(max 2 breaths rest) before the triceps burn out.',
+        'Durchhängende Hüfte („Snake“) oder nicht komplett durchgestreckte Arme.': 'Sagging hips ("snake") or incomplete arm lockout.',
+        'Hüftfalte unter Kniehöhe (Below Parallel), volle Hüft- und Kniestreckung oben.': 'Hip crease below knee level (below parallel), full hip & knee extension at the top.',
+        'Hier erholt sich dein Griff – gleichmäßiges Tempo ohne Stopp oben, bei Rep 15 schon Richtung Stange blicken.': 'Your grip recovers here – steady pace with no pause at the top, look toward the bar on rep 15.',
+        'Zu flache Tiefe oder nicht komplett aufgerichtete Hüfte vor der nächsten Rep.': 'Too shallow or hips not fully open before the next rep.',
+        'Pull-up → Push-up:': 'Pull-up → Push-up:', 'Push-up → Squat:': 'Push-up → Squat:', 'Squat → Pull-up:': 'Squat → Pull-up:',
+        'Nach dem Absprung direkt in die Planke – kein Stehenbleiben, Griff lockern.': 'After dropping off, go straight into the plank – no standing around, shake out grip.',
+        'Zügig aufstehen, die Atmung beruhigt sich in den ersten Squats.': 'Stand up quickly, let your breathing settle during the first squats.',
+        'Während der letzten Squats Griff und Position an der Stange vorbereiten, damit Runde zu Runde ohne Pause läuft.': 'Prepare grip and position at the bar during the last squats so rounds flow seamlessly.',
+        '🪜 Skalierungs-Guide': '🪜 Scaling Guide',
+        'Wenn RX-Standards nicht sauber über 20 Runden zu halten sind, ist Skalieren besser als No-Reps. Speichere solche Sessions als „Scaled“ – sie zählen dann nicht in deine RX-Bestwerte.': 'If RX standards cannot be maintained cleanly for 20 rounds, scaling is better than no-reps. Save such sessions as "Scaled" so they do not count toward your RX PRs.',
+        'Pull-ups': 'Pull-ups', 'Push-ups': 'Push-ups', 'Air Squats': 'Air Squats',
+        'Jumping Pull-ups:': 'Jumping Pull-ups:', 'Mit Box oder Absprung – Kinn über die Stange, kontrolliert ablassen.': 'With a box or jump – chin over the bar, controlled lowering.',
+        'Ring Rows:': 'Ring Rows:', 'Körper in einer Linie, Brust zu den Ringen; je flacher der Körper, desto schwerer.': 'Body in a straight line, chest to rings; flatter angle = harder.',
+        'Band-Pull-ups:': 'Banded Pull-ups:', 'Band so wählen, dass du 5 saubere Reps schaffst.': 'Choose a band that allows 5 clean reps.',
+        'Erhöhte Push-ups:': 'Elevated Push-ups:', 'Hände auf Box oder Bank, Brust berührt die Unterlage.': 'Hands on a box or bench, chest touches the surface.',
+        'Knie-Push-ups:': 'Knee Push-ups:', 'Rumpf bleibt gerade, volle Beweglichkeit.': 'Keep core straight, full range of motion.',
+        'Box-Squats:': 'Box Squats:', 'Tiefe kontrollieren, kurz antippen, ohne Schwung aufstehen.': 'Control depth, tap lightly, stand up without momentum.',
+        'Reduzierte Tiefe:': 'Reduced Depth:', 'Nur, wenn die Mobilität es erfordert – Tiefe schrittweise steigern.': 'Only if mobility requires it – gradually increase depth.',
+
+        // Verlauf-Tab
+        '📋 Workout-Historie': '📋 Workout History', '⬇️ CSV': '⬇️ CSV',
+        'Noch keine Workouts gespeichert': 'No workouts saved yet',
+        'Starte dein erstes Cindy-WOD im Timer-Tab – deine Ergebnisse erscheinen hier.': 'Start your first Cindy WOD in the Timer tab – your results will appear here.',
+        'Demo-Daten laden': 'Load demo data', '✅ Ohne Pause': '✅ No Pause',
+
+        // Setup-Tab
+        '🪪 Athleten-Profil': '🪪 Athlete Profile', 'Für Leaderboard & Report': 'For Leaderboard & Report',
+        'Profilbild': 'Profile Picture', 'Quadratisch 160×160 px (JPEG) · für Header & Leaderboard': 'Square 160×160 px (JPEG) · for Header & Leaderboard',
+        '📷 Foto wählen': '📷 Choose photo', 'Entfernen': 'Remove',
+        'Dein Athleten-Nickname': 'Your Athlete Nickname', 'z.B. IronMike, BeastMode': 'e.g. IronMike, BeastMode',
+        'Körperparameter (Kalorien & BMR)': 'Body Parameters (Calories & BMR)', 'Nur lokal gespeichert': 'Stored locally only',
+        'Alter': 'Age', 'Gewicht (kg)': 'Weight (kg)', 'Größe (cm)': 'Height (cm)',
+        'Geschlecht': 'Sex', 'Männlich': 'Male', 'Weiblich': 'Female', 'Grundumsatz:': 'Basal Metabolic Rate:',
+        'Gespeicherte Ergebnisse': 'Saved Results', '🗑️ Alle löschen': '🗑️ Delete All',
+        '🔥 Streak-Modus & Wochenziel': '🔥 Streak Mode & Weekly Goal',
+        'Workouts pro Woche (Weekly Streak)': 'Workouts per Week (Weekly Streak)',
+        'Mindestanzahl Mo–So für eine erfüllte Woche': 'Minimum Mon–Sun for a completed week',
+        'Täglich:': 'Daily:', 'Jeden Tag trainieren. ·': 'Train every day. ·',
+        'Alle 2 Tage:': 'Every 2 days:', 'Maximal 1 Ruhetag zwischen zwei Trainings. ·': 'Max 1 rest day between two workouts. ·',
+        'Weekly:': 'Weekly:', 'Jede Kalenderwoche (Mo–So) mindestens das Wochenziel schaffen.': 'Hit at least the weekly goal every calendar week (Mon–Sun).',
+        '🎨 Erscheinungsbild': '🎨 Appearance', '🌙 Dunkel': '🌙 Dark', '☀️ Hell': '☀️ Light',
+        '⏱️ WOD-Timer & Audio-Coach': '⏱️ WOD Timer & Audio Coach',
+        '⏱️ 20:00 AMRAP': '⏱️ 20:00 AMRAP', '🏁 20 Rnd For Time': '🏁 20 Rd For Time',
+        'Ziel-Pace pro Runde': 'Target Pace per Round', 'Basis für Split-Farben & 5s-Reminder': 'Basis for split colors & 5s reminder',
+        '🗣️ Voice-Coach Sprachansage': '🗣️ Voice Coach Announcements',
+        'Nur Trainer-Stimme (keine Pieptöne): Tipps & Motivation in der Runde + Pflicht-Ansage (Runde, Zeit, Ø, Feedback, Puls)': 'Coach voice only (no beeps): mid-round tips & motivation + round readout (round, time, avg, feedback, HR)',
+        '🏁 Meilenstein-Ansagen': '🏁 Milestone Announcements',
+        'Halbzeit, 5- und 1-Minuten-Warnung, Runden-Check alle 5 Runden (braucht Voice-Coach)': 'Halftime, 5- and 1-minute warnings, round check every 5 rounds (requires Voice Coach)',
+        '❤️ Herzfrequenz-Sensor & Coach': '❤️ Heart Rate Sensor & Coach',
+        'Nicht verbunden': 'Not connected', 'Verbindung getrennt': 'Disconnected', '❤️ Sensor koppeln': '❤️ Pair Sensor',
+        'Maximal-Herzfrequenz (MaxHF)': 'Maximum Heart Rate (MaxHR)',
+        'Steuert Pacing-Warnung (≥92%) & Endspurt (<82%)': 'Controls pacing warning (≥92%) & final push (<82%)',
+        '🧠 Intelligentes Puls-Coaching': '🧠 Smart HR Coaching',
+        'Warnt bei zu frühem Überpacen & pusht im Endspurt': 'Warns on early overpacing & pushes in final minutes',
+        'Brustgurt anlegen (Kontakte leicht anfeuchten).': 'Put on chest strap (slightly moisten contacts).',
+        'Auf': 'Tap', 'tippen & Gurt wählen.': '& select strap.',
+        'Große Live-BPM, Ø-Puls, Zone & Coach-Hinweise erscheinen im Timer.': 'Large live BPM, avg HR, zone & coach cues appear in the Timer.',
+        'Hinweis: Web Bluetooth funktioniert in Chrome (Android/Desktop), nicht in Safari auf dem iPhone.': 'Note: Web Bluetooth works in Chrome (Android/Desktop), not in Safari on iPhone.',
+        '⚡ Make.com Webhook': '⚡ Make.com Webhook', 'Webhook-URL': 'Webhook URL', 'Empfänger E-Mail': 'Recipient Email',
+        'du@beispiel.de': 'you@example.com', 'Nach jedem WOD automatisch senden': 'Send automatically after every WOD',
+        '🧪 Test-Daten senden': '🧪 Send Test Data',
+        '💾 Backup & Wiederherstellung': '💾 Backup & Restore',
+        'Exportiert den gesamten Verlauf (Workouts inkl. Splits, Puls, Vorher-/Nachher-Fotos), Freunde-Leaderboard, Achievements sowie alle Einstellungen (inkl. Profilbild, Design, Streak-Modus, Webhook-URL & E-Mail) als JSON-Datei. Beim Import werden nur neue Sessions und fehlende/bessere Freunde-PRs ergänzt.': 'Exports your entire history (workouts incl. splits, HR, before/after photos), friend leaderboard, achievements, and all settings (incl. avatar, theme, streak mode, webhook URL & email) as a JSON file. Importing only adds new sessions and missing/better friend PRs.',
+        '⬇️ Backup exportieren': '⬇️ Export Backup', '⬆️ Backup importieren': '⬆️ Import Backup',
+        '🏷️ Version & Änderungen': '🏷️ Version & Changelog',
+        'Installationsverlauf auf diesem Gerät': 'Installation history on this device', 'Changelog': 'Changelog',
+        '⚖️ Haftungsausschluss & Datenschutz': '⚖️ Disclaimer & Privacy',
+        'Haftungsausschluss (Gesundheit & Training):': 'Disclaimer (Health & Training):',
+        'Die Nutzung von CINDY PRO erfolgt auf eigene Verantwortung. Alle Trainingszeiten, Pacing-Empfehlungen, Herzfrequenz-Zonen, BMI-, Grundumsatz- und Kalorienberechnungen sind unverbindliche Schätzwerte und ersetzen keine medizinische Beratung oder ärztliche Freigabe. Breche das Training bei Schmerzen, Schwindel oder Unwohlsein sofort ab.': 'Use of CINDY PRO is at your own risk. All workout times, pacing recommendations, heart rate zones, BMI, BMR, and calorie calculations are non-binding estimates and do not replace medical advice or clearance. Stop training immediately if you feel pain, dizziness, or discomfort.',
+        'Datenschutz:': 'Privacy:',
+        'nicht auf externen Servern gespeichert, ausgewertet oder an Dritte verteilt': 'not stored, analyzed, or shared on external servers',
+        'Deine persönlichen Daten, Körperwerte, Workout-Ergebnisse und Fotos werden': 'Your personal data, body metrics, workout results, and photos are',
+        '. Alle Eingaben bleiben ausschließlich lokal in deinem Browser auf deinem Gerät (sofern du nicht selbst aktiv einen Backup-Export, das Teilen per Code oder einen eigenen Make.com-Webhook nutzt).': '. All entries remain exclusively local in your browser on your device (unless you actively use backup export, PR code sharing, or your own Make.com webhook).',
+
+        // Modals
+        'Variante': 'Variant', 'RPE (1-10)': 'RPE (1-10)',
+        'Was hat zuerst dichtgemacht? (Coach-Fokus)': 'What fatigued first? (Coach Focus)',
+        '💪 Pull-ups / Griff': '💪 Pull-ups / Grip', '🔥 Push-ups / Trizeps': '🔥 Push-ups / Triceps',
+        '🦵 Squats / Beine': '🦵 Squats / Legs', '🫁 Lunge / Puls': '🫁 Lungs / HR',
+        'Notizen': 'Notes', '📸 Vorher / Nachher WOD-Selfie': '📸 Before / After WOD Selfie',
+        '🥵 Nachher-Foto': '🥵 After Photo', 'Nur lokal speichern': 'Save locally only',
+        '💾 Speichern & Mail': '💾 Save & Email', '📲 Ergebnis per WhatsApp teilen': '📲 Share result on WhatsApp',
+        '20 Min AMRAP (RX)': '20 Min AMRAP (RX)', '20 Runden For Time (RX)': '20 Rounds For Time (RX)',
+        '20 Min AMRAP (Scaled)': '20 Min AMRAP (Scaled)', '20 Runden For Time (Scaled)': '20 Rounds For Time (Scaled)',
+        '🏁 WOD beenden': '🏁 Finish WOD',
+        'Möchtest du dieses Workout abschließen und speichern oder abbrechen (z. B. bei versehentlichem Start)?': 'Do you want to finish and save this workout or discard it (e.g., accidental start)?',
+        '🏁 Abschließen & speichern': '🏁 Finish & Save',
+        '🗑️ WOD abbrechen (nicht speichern)': '🗑️ Discard WOD (do not save)',
+        '↩️ Weiter trainieren': '↩️ Resume workout',
+        '🗑️ Ergebnisse löschen': '🗑️ Delete Results', 'Behalten': 'Keep', 'Ja, alle löschen': 'Yes, delete all',
+        'Abbrechen': 'Cancel', 'Importieren': 'Import', 'Gespeichert!': 'Saved!', 'AN': 'ON', 'AUS': 'OFF',
+
+        // Level-Stufen (desc & req)
+        '0–7 Runden': '0–7 rounds', 'Einstieg ins Cindy-Benchmark': 'Entry into the Cindy benchmark',
+        'Ab 8 Runden': 'From 8 rounds', '240+ Reps gemeistert': '240+ reps conquered',
+        'Ab 10 Runden': 'From 10 rounds', '300+ Reps · Halbzeit-Tempo': '300+ reps · Halftime pace',
+        'Ab 12 Runden': 'From 12 rounds', '360+ Reps · Starker Rhythmus': '360+ reps · Strong rhythm',
+        'Ab 15 Runden': 'From 15 rounds', '450+ Reps · Solides RX-Fundament': '450+ reps · Solid RX base',
+        'Ab 18 Runden': 'From 18 rounds', '540+ Reps · Über Box-Schnitt': '540+ reps · Above box average',
+        '20 Runden (Sub-20)': '20 rounds (Sub-20)', '600 Reps in unter 20 Minuten': '600 reps in under 20 minutes',
+        'Ab 21 Runden': 'From 21 rounds', '630+ Reps · Top-Box-Athlet': '630+ reps · Top box athlete',
+        '24+ Rnd / Sub-17:00': '24+ Rds / Sub-17:00', '720+ Reps · Games-Niveau': '720+ reps · Games level',
 
         // Achievements
         'Erster Blutstropfen': 'First Drop of Blood', '1. Cindy-Workout abgeschlossen': '1st Cindy workout completed',
@@ -4762,7 +4945,7 @@
         'Cindy-Veteran': 'Cindy Veteran', '25 Workouts abgeschlossen': '25 workouts completed',
         'Legende der Stange': 'Bar Legend', '50 Workouts abgeschlossen': '50 workouts completed',
         '20-Runden-Finisher': '20-Round Finisher', 'Ein RX-WOD mit 20+ Runden beendet': 'Finished an RX WOD with 20+ rounds',
-        '21+ Runden in einem RX-WOD': '21+ rounds in an RX WOD',
+        'Firebreather': 'Firebreather', '21+ Runden in einem RX-WOD': '21+ rounds in an RX WOD',
         'Sub-20 Club': 'Sub-20 Club', '20 RX-Runden unter 20:00 Min': '20 RX rounds under 20:00 min',
         'Sub-19 Express': 'Sub-19 Express', '20 RX-Runden unter 19:00 Min': '20 RX rounds under 19:00 min',
         'Sub-18 Rakete': 'Sub-18 Rocket', '20 RX-Runden unter 18:00 Min': '20 RX rounds under 18:00 min',
@@ -4795,18 +4978,142 @@
         'Erstes Tausend': 'First Thousand', 'Dauerbrenner': 'Long Burner', '10K-Maschine': '10K Machine', 'Legenden-Motor': 'Legend Engine',
         '🕵️ Geheime Trophäe': '🕵️ Secret Trophy', '??? · Bedingung verborgen': '??? · Condition hidden',
 
-        // Streak, Leaderboard & Backup
-        '🔥 Streak & Konstanz': '🔥 Streak & Consistency', '🔥 Streak-Modus & Wochenziel': '🔥 Streak Mode & Weekly Goal',
-        'Aktueller Streak': 'Current Streak', 'Längster Streak': 'Longest Streak',
-        'Täglich': 'Daily', '🔥 Täglich': '🔥 Daily', 'Alle 2 Tage': 'Every 2 days', '⏱️ Alle 2 Tage': '⏱️ Every 2 days',
-        'Weekly': 'Weekly', '📅 Weekly': '📅 Weekly', 'Alltime': 'All-Time', 'Alle': 'All', 'Frei': 'Unlocked', 'Offen': 'Locked',
-        '🏆 Box-Leaderboard & Level': '🏆 Box Leaderboard & Level',
-        '🎖️ Achievements': '🎖️ Achievements', '🎖️ Neue Achievements freigeschaltet!': '🎖️ New Achievements Unlocked!',
-        '⚡ Fitness XP verdient': '⚡ Fitness XP earned', 'bis nächstes Level': 'to next level',
-        '💾 Backup & Wiederherstellung': '💾 Backup & Restore',
-        '⬇️ Backup exportieren': '⬇️ Export Backup', '⬆️ Backup importieren': '⬆️ Import Backup',
-        '⚡ Make.com Webhook': '⚡ Make.com Webhook', '🏷️ Version & Änderungen': '🏷️ Version & Changelog',
-        '⚖️ Haftungsausschluss & Datenschutz': '⚖️ Disclaimer & Privacy'
+        // Toasts & Dialoge
+        'Körperparameter gespeichert': 'Body parameters saved',
+        'Profilbild entfernt': 'Profile picture removed',
+        '☀️ Hell-Design aktiv': '☀️ Light theme active',
+        '🌙 Dunkel-Design aktiv': '🌙 Dark theme active',
+        '❤️ Brustgurt verbunden!': '❤️ Chest strap connected!',
+        'Brustgurt getrennt': 'Chest strap disconnected',
+        'Kopplung abgebrochen.': 'Pairing cancelled.',
+        'Web Bluetooth wird hier nicht unterstützt.': 'Web Bluetooth is not supported here.',
+        '📸 Vorher-Selfie bereit!': '📸 Before selfie ready!',
+        '🥵 Nachher-Selfie bereit!': '🥵 After selfie ready!',
+        'Foto konnte nicht gelesen werden': 'Could not read image',
+        'Datei konnte nicht gelesen werden': 'Could not read file',
+        'Pre-WOD Ready-Check zurückgesetzt': 'Pre-WOD Ready Check reset',
+        'Express-Mobility zurückgesetzt': 'Express Mobility reset',
+        'Checkliste zurückgesetzt': 'Checklist reset',
+        '🗑️ WOD abgebrochen (nicht gespeichert)': '🗑️ WOD discarded (not saved)',
+        '🗑️ Alle Ergebnisse gelöscht – Start bei 0!': '🗑️ All results deleted – starting at 0!',
+        'Session gelöscht': 'Session deleted',
+        'Demo-Sessions wiederhergestellt': 'Demo sessions restored',
+        'Erst WOD beenden': 'Finish current WOD first',
+        'Keine gespeicherten Ergebnisse vorhanden': 'No saved results available',
+        'Keine Workouts zum Exportieren': 'No workouts to export',
+        'Keine neuen Daten im Backup': 'No new data in backup',
+        'Kein gültiges Backup': 'Not a valid backup file',
+        'Backup konnte nicht gelesen werden': 'Backup could not be read',
+        'Backup erfolgreich importiert!': 'Backup imported successfully!',
+        '⚠️ Fehler beim Exportieren des Backups': '⚠️ Error exporting backup',
+        '⚠️ Fehler beim CSV-Export': '⚠️ Error exporting CSV',
+        'Bitte Webhook-URL eintragen': 'Please enter a Webhook URL',
+        'Test-Mail gesendet!': 'Test email sent!',
+        'Report an Make gesendet!': 'Report sent to Make!',
+        'Fehler beim Senden an Make': 'Error sending to Make',
+        'Erst ein Workout abschließen!': 'Complete a workout first!',
+        '📋 PR-Code in Zwischenablage kopiert!': '📋 PR code copied to clipboard!',
+        'Kopieren fehlgeschlagen': 'Copy failed',
+        'Kein gültiger CINDY:-Code gefunden': 'No valid CINDY: code found',
+        'Freund entfernt': 'Friend removed',
+        'Nickname gelöscht': 'Nickname removed',
+        'Diese Session wirklich löschen?': 'Really delete this session?',
+        'Diesen Freund aus dem Leaderboard entfernen?': 'Remove this friend from the leaderboard?',
+        'Ungespeichertes WOD wirklich verwerfen?': 'Really discard this unsaved WOD?'
+      };
+
+      // ============================================================
+      // 2. REGEX-REGELN FÜR DYNAMISCHE STRINGS (Zahlen / Variablen)
+      // ============================================================
+      const DYNAMIC_RULES_EN = [
+        [/^(\d+)\s+Sessions$/i, '$1 Sessions'],
+        [/^(\d+)\s+Session(s)?\s+gespeichert$/i, '$1 session$2 saved'],
+        [/^(\d+)\s+Puls-WOD(s)?$/i, '$1 HR WOD$2'],
+        [/^(\d+)\s+Rnd$/i, '$1 Rds'],
+        [/^(\d+)\s+Runden$/i, '$1 Rounds'],
+        [/^(\d+)\s+neu$/i, '$1 new'],
+        [/^20:00 AMRAP\s*·\s*ZIEL\s+([\d,]+)s$/i, '20:00 AMRAP · TARGET $1s'],
+        [/^20 RND FOR TIME\s*·\s*ZIEL\s+([\d,]+)s$/i, '20 RD FOR TIME · TARGET $1s'],
+        [/^Ø\s*([\d,]+)s\s*\/\s*Rnd$/i, 'Avg $1s / Rd'],
+        [/^([\d,]+)s\s*\/\s*Rnd$/i, '$1s / Rd'],
+        [/^(\d+)\s+Runden\s*\(([\d,]+)s\s*\/\s*Rnd\)$/i, '$1 Rounds ($2s / Rd)'],
+        [/^Runde\s+(\d+)\s+beendet\s*·\s*Kreis tippen \/ Leertaste$/i, 'Round $1 done · Tap circle / Space'],
+        [/^Kreis tippen \/ Leertaste für Runde\s+(\d+)$/i, 'Tap circle / Space for round $1'],
+        [/^RUNDE\s+(\d+)\s+STARTEN$/i, 'START ROUND $1'],
+        [/^Stufe\s+(\d+\/\d+)$/i, 'Tier $1'],
+        [/^Aktueller Rang:$/i, 'Current Rank:'],
+        [/^Nächstes Level:$/i, 'Next Level:'],
+        [/^Maximales Elite-Level erreicht!$/i, 'Max Elite level reached!'],
+        [/^(\d[\d\.]*)\s+XP\s+gesamt$/i, '$1 XP total'],
+        [/^Backup exportiert\s*\((\d+)\s+Sessions\)$/i, 'Backup exported ($1 sessions)'],
+        [/^Runde\s+(\d+)\s*\((\d+)s\)\s+als fehlerhaft ausgeschlossen$/i, 'Round $1 ($2s) excluded as faulty'],
+        [/^Runde\s+(\d+)\s+wieder in Analyse aufgenommen$/i, 'Round $1 restored to analysis'],
+        [/^(\d+)\s+ausgeschlossen\s*·\s*Ø\s*([\d,]+)s$/i, '$1 excluded · Avg $2s'],
+        [/^🏷️\s*(\d+)\s+Rnd ausgeschlossen$/i, '🏷️ $1 Rd excluded'],
+        [/^⚠️\s*Auffällig schneller Split erkannt:\s*(.+?)\s*— unten antippen, um aus der Analyse auszuschließen\.$/i, '⚠️ Unusually fast split detected: $1 — tap below to exclude from analysis.'],
+        [/^📊\s*Runden-Splits anzeigen\s*\(([^)]+)\)\s*— tippen zum Ausschließen$/i, '📊 Show round splits ($1) — tap to exclude'],
+        [/^Fokus:\s*(.+)$/i, 'Focus: $1'],
+        [/^Gesamt\s+(\d{2}:\d{2})$/i, 'Total $1'],
+        [/^(\d+)\s+Min\s+Ziel$/i, '$1 Min Target'],
+        [/^(\d+)\s+Rnd\s+Zeit$/i, '$1 Rd Time'],
+        [/^RX-PR:\s*(.+)$/i, 'RX PR: $1'],
+        [/^🎯\s*(\d+)\s+Rnd halten$/i, '🎯 Hold $1 Rds'],
+        [/^🔥\s*(\d+)\s+Rnd angreifen$/i, '🔥 Attack $1 Rds'],
+        [/^Ziel-Pace auf\s+([\d,]+)s\s+gesetzt!$/i, 'Target pace set to $1s!'],
+        [/^Empfohlene Pace\s+\(([\d,]+)s\)\s+aktiviert!$/i, 'Recommended pace ($1s) applied!'],
+        [/^⚡\s*Empfohlene Pace\s+\(([\d,]+)s\)\s+in Timer übernehmen$/i, '⚡ Apply recommended pace ($1s) to Timer'],
+        [/^⚠️\s*Noch\s+(\d+)×\s+offen$/i, '⚠️ $1× left'],
+        [/^(\d+\/\d+)\s+diese Woche$/i, '$1 this week'],
+        [/^Wochenziel\s+\((\d+)\s+Rnd\)$/i, 'Weekly goal ($1 Rds)'],
+        [/^Ziel:\s*mind\.\s*(\d+)\s+Workout(s)?\s+pro Kalenderwoche\s*\(Mo–So\)\.$/i, 'Goal: at least $1 workout$2 per calendar week (Mon–Sun).'],
+        [/^⚠️\s*Diese Woche fehlen noch\s+(\d+)\s+Workout(s)?,\s*um deinen\s+(\d+)-Wochen-Streak zu halten\.$/i, '⚠️ $1 more workout$2 needed this week to keep your $3-week streak.'],
+        [/^⚠️\s*Heute trainieren!\s*Dein\s+(\d+)-Tage-Streak ist sonst morgen vorbei\.$/i, '⚠️ Train today! Otherwise your $1-day streak ends tomorrow.'],
+        [/^⚠️\s*Heute trainieren!\s*Dein letzter Trainingstag war vorgestern – sonst endet deine\s+(\d+)×-Serie\.$/i, '⚠️ Train today! Your last session was 2 days ago – keep your $1× streak alive.'],
+        [/^Verbunden:\s*(.+)$/i, 'Connected: $1'],
+        [/^(\d+)%\s*Max$/i, '$1% Max'],
+        [/^\(Erststart\)$/i, '(First launch)'],
+        [/^\(von v([\d.]+)\)$/i, '(from v$1)'],
+        [/^🎉\s*Auf v([\d.]+)\s+aktualisiert$/i, '🎉 Updated to v$1'],
+        [/^Workout gespeichert!\s*\+(\d+)\s+Fitness XP\s*⚡$/i, 'Workout saved! +$1 Fitness XP ⚡'],
+        [/^Netto = Gesamtzeit\s+(\d{2}:\d{2})\s*·\s*Ohne Pause\s*\(Leaderboard-gültig\s*✅\)$/i, 'Net = Total time $1 · No Pause (Leaderboard eligible ✅)']
+      ];
+
+      // ============================================================
+      // 3. VOICE-COACH ÜBERSETZUNG (DE -> EN)
+      // ============================================================
+      const VOICE_MAP_EN = {
+        'Stark bleiben, du machst das super!': 'Stay strong, you are doing great!',
+        'Kopf hoch, gleichmäßige Atmung, weiterziehen!': 'Head up, steady breathing, keep pulling!',
+        'Guter Rhythmus, nicht locker lassen!': 'Great rhythm, do not let up!',
+        'Du kontrollierst das Tempo, bleib fokussiert!': 'You control the pace, stay focused!',
+        'Jede Wiederholung zählt, zieh sauber durch!': 'Every rep counts, finish clean!',
+        'Brust raus, nächste Rep gehört dir!': 'Chest up, next rep is yours!',
+        'Genau so, halte deine Schultern locker!': 'Just like that, keep your shoulders relaxed!',
+        'Halbzeit in der Runde. Push-ups sauber halten, bei Bedarf kurz sechs plus vier splitten.': 'Halfway through the round. Keep push-ups clean, split six plus four if needed.',
+        'Körper gerade in der Planke, Ellenbogen voll strecken.': 'Keep your body straight in the plank, full elbow lockout.',
+        'Achtung auf deine Atmung. Ruhig bleiben und zügig in die Squats wechseln.': 'Watch your breathing. Stay calm and move swiftly into the squats.',
+        'Schöne Tiefe in den Squats. Hände beim Übergang kurz ausschütteln.': 'Nice depth on the squats. Shake out your hands during the transition.',
+        'Neue Runde. Direkt an die Stange, fünf saubere Pull-ups!': 'New round. Straight to the bar, five clean pull-ups!',
+        'Sauber starten, flüssige Übergänge.': 'Clean start, smooth transitions.',
+        'Griff fest, Hüfte aktiv, fünf schnelle Reps!': 'Firm grip, active hips, five fast reps!',
+        'Letzte Squats der Runde, Blick schon Richtung Stange!': 'Last squats of the round, eyes already on the bar!',
+        'Kein Stehenbleiben oben, sofort weiter in die nächste Runde!': 'No standing around at the top, straight into the next round!',
+        'Fast geschafft, sauber fertig machen und direkt wieder hoch!': 'Almost there, finish clean and get right back up!',
+        'Zieh leicht an, du liegst etwas über deiner Zielzeit.': 'Pick it up slightly, you are a bit over your target pace.',
+        'Kurze Pause halten, zwei tiefe Atemzüge und weiter!': 'Keep the break short, two deep breaths and go!',
+        'Los geht es! Erste Runde, fünf saubere Pull-ups. Du schaffst das!': 'Let’s go! Round one, five clean pull-ups. You got this!',
+        'Pause. Hinweis: Dieses Workout zählt nicht für das Leaderboard.': 'Paused. Note: this workout will not count for the leaderboard.',
+        'Weiter geht es! Zurück ins Tempo.': 'Back at it! Return to your pace.',
+        'Workout abgebrochen.': 'Workout discarded.',
+        'Halbzeit, noch zehn Minuten': 'Halfway, ten minutes remaining',
+        'Noch fünf Minuten': 'Five minutes remaining',
+        'Noch eine Minute, alles geben': 'One minute remaining, give it everything',
+        'Warm-up geschafft, jetzt Ziel-Tempo halten!': 'Warm-up done, now hold your target pace!',
+        'Halbzeit, zehn Runden!': 'Halfway, ten rounds!',
+        'Noch fünf Runden!': 'Five rounds to go!',
+        'Letzte Runde!': 'Final round!',
+        'Puls hoch, kontrolliere die Atmung!': 'Heart rate high, control your breathing!',
+        'Endspurt, Tempo hoch!': 'Final push, pick up the pace!'
       };
 
       const EN_TO_DE = {};
@@ -4828,8 +5135,44 @@
         if (!text) return text;
         const trimmed = text.trim();
         if (!trimmed) return text;
-        const map = targetLang === 'en' ? DE_TO_EN : EN_TO_DE;
-        return Object.prototype.hasOwnProperty.call(map, trimmed) ? text.replace(trimmed, map[trimmed]) : text;
+
+        if (targetLang === 'en') {
+          if (Object.prototype.hasOwnProperty.call(DE_TO_EN, trimmed)) {
+            return text.replace(trimmed, DE_TO_EN[trimmed]);
+          }
+          for (let i = 0; i < DYNAMIC_RULES_EN.length; i++) {
+            const [re, rep] = DYNAMIC_RULES_EN[i];
+            if (re.test(trimmed)) {
+              return text.replace(trimmed, trimmed.replace(re, rep));
+            }
+          }
+          return text;
+        } else {
+          if (Object.prototype.hasOwnProperty.call(EN_TO_DE, trimmed)) {
+            return text.replace(trimmed, EN_TO_DE[trimmed]);
+          }
+          return text;
+        }
+      }
+
+      function translateSpeech(text, targetLang) {
+        if (targetLang !== 'en' || !text) return text;
+        let out = text;
+        Object.keys(VOICE_MAP_EN).forEach((de) => {
+          if (out.includes(de)) out = out.replace(de, VOICE_MAP_EN[de]);
+        });
+        out = out
+          .replace(/Runde (\d+) fertig in (\d+) Sekunden\. Durchschnitt ([\d,]+) Sekunden\./g, 'Round $1 done in $2 seconds. Average $3 seconds.')
+          .replace(/Perfekt im Zieltempo\./g, 'Right on target pace.')
+          .replace(/([\d,]+) Sekunden schneller als Ziel, stark!/g, '$1 seconds faster than target, strong!')
+          .replace(/([\d,]+) Sekunden über Ziel, Übergänge straffen\./g, '$1 seconds over target, tighten your transitions.')
+          .replace(/Puls (\d+), sehr hoch, tief durchatmen\./g, 'Heart rate $1, very high, breathe deeply.')
+          .replace(/Puls (\d+), genau im Arbeitsbereich\./g, 'Heart rate $1, right in the work zone.')
+          .replace(/Puls (\d+), du hast noch Luft nach oben\./g, 'Heart rate $1, you have room to push.')
+          .replace(/Puls (\d+), atme tief durch\./g, 'Heart rate $1, take a deep breath.')
+          .replace(/Puls (\d+), alles im grünen Bereich\./g, 'Heart rate $1, all good.')
+          .replace(/Stark, (\d+) Runden!/g, 'Strong, $1 rounds!');
+        return out;
       }
 
       function walkAndTranslate(root, targetLang) {
@@ -4849,6 +5192,11 @@
           const next = translateText(node.nodeValue, targetLang);
           if (next !== node.nodeValue) node.nodeValue = next;
         }
+        // <option>-Elemente explizit übersetzen
+        root.querySelectorAll('option').forEach((opt) => {
+          const next = translateText(opt.textContent, targetLang);
+          if (next !== opt.textContent) opt.textContent = next;
+        });
         const attrs = ['placeholder', 'title', 'aria-label', 'alt'];
         root.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach((el) => {
           attrs.forEach((attr) => {
@@ -4895,8 +5243,24 @@
           if (typeof saveSettings === 'function') { try { saveSettings(); } catch (e) {} }
         }
         window.applyAppLanguage(target);
+        if (target === 'de' && typeof refreshAllViews === 'function') {
+          try { refreshAllViews(); } catch (e) {}
+        }
       };
 
+      // Voice-Coach & Dialoge wrappen
+      if (typeof window.speakCoach === 'function') {
+        const origSpeakCoach = window.speakCoach;
+        window.speakCoach = function (text, priority = true) {
+          return origSpeakCoach(translateSpeech(String(text || ''), getCurrentLang()), priority);
+        };
+      }
+      if (typeof window.showToast === 'function') {
+        const origShowToast = window.showToast;
+        window.showToast = function (msg) {
+          return origShowToast(translateText(String(msg || ''), getCurrentLang()));
+        };
+      }
       const origConfirm = window.confirm.bind(window);
       window.confirm = (msg) => origConfirm(translateText(String(msg || ''), getCurrentLang()));
       const origAlert = window.alert.bind(window);
@@ -4910,7 +5274,7 @@
         const obs = new MutationObserver(() => {
           if (applying) return;
           clearTimeout(observerTimer);
-          observerTimer = setTimeout(() => window.applyAppLanguage(getCurrentLang()), 80);
+          observerTimer = setTimeout(() => window.applyAppLanguage(getCurrentLang()), 60);
         });
         obs.observe(document.body, { childList: true, subtree: true });
       };
