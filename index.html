@@ -5168,32 +5168,53 @@
 
     function startVoiceCommands() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR || !settings.voiceCommandsEnabled || voiceCmd.active) return;
+      if (!SR) {
+        if (typeof showToast === 'function') showToast('Spracherkennung wird von diesem Browser nicht unterstützt.');
+        return;
+      }
+      if (!settings.voiceCommandsEnabled || voiceCmd.active) return;
 
-      const rec = new SR();
-      rec.lang = (localStorage.getItem('cindy_app_lang') === 'en') ? 'en-US' : 'de-DE';
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.maxAlternatives = 3;
+      try {
+        const rec = new SR();
+        rec.lang = (localStorage.getItem('cindy_app_lang') === 'en') ? 'en-US' : 'de-DE';
+        rec.continuous = true;
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
 
-      rec.onresult = (event) => {
-        if (window.speechSynthesis && window.speechSynthesis.speaking) return;
-        const res = event.results[event.results.length - 1];
-        const transcripts = Array.from(res).map(alt => alt.transcript).join(' ');
-        handleVoiceTranscript(transcripts);
-      };
+        rec.onstart = () => {
+          voiceCmd.active = true;
+          if (typeof showToast === 'function') showToast('🎤 Mikrofon aktiv (' + rec.lang + ')');
+        };
 
-      rec.onend = () => {
-        if (voiceCmd.active && wodTimer.status === 'running') {
-          try { rec.start(); } catch (e) {}
-        }
-      };
+        rec.onresult = (event) => {
+          const last = event.results[event.results.length - 1];
+          if (!last || !last[0]) return;
+          const transcript = last[0].transcript.trim();
+          console.log('Gehört:', transcript);
+          if (typeof showToast === 'function') showToast('Gehört: "' + transcript + '"');
+          handleVoiceTranscript(transcript);
+        };
 
-      rec.onerror = () => {};
+        rec.onerror = (e) => {
+          console.error('Voice error:', e.error);
+          if (e.error !== 'no-speech' && e.error !== 'aborted') {
+            if (typeof showToast === 'function') showToast('Mikrofon-Fehler: ' + e.error);
+          }
+        };
 
-      voiceCmd.recognition = rec;
-      voiceCmd.active = true;
-      try { rec.start(); } catch (e) {}
+        rec.onend = () => {
+          voiceCmd.active = false;
+          if (settings.voiceCommandsEnabled && wodTimer.status === 'running') {
+            setTimeout(() => startVoiceCommands(), 350);
+          }
+        };
+
+        voiceCmd.recognition = rec;
+        rec.start();
+      } catch (e) {
+        voiceCmd.active = false;
+        if (typeof showToast === 'function') showToast('Start-Fehler: ' + e.message);
+      }
     }
 
     function stopVoiceCommands() {
