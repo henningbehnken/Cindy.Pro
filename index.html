@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.35.0" />
-  <title>CINDY PRO v3.35.0</title>
+  <meta name="application-version" content="3.36.0" />
+  <title>CINDY PRO v3.36.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -1161,9 +1161,14 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.35.0';
+    const APP_VERSION = '3.36.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+  { v: '3.36.0', date: '2026-12-22', title: 'Vollständiges Backup: Meta, Checklisten & Export-Zeitstempel', items: [
+    ['Backup', 'exportBackup() sichert jetzt zusätzlich appMeta (Versionsverlauf & clearedByUser), Pre-WOD Checklisten (Ready & Mobility) sowie den letzten Export-Zeitstempel (lastBackupAt).'],
+    ['Import', 'importBackup() und applyPendingImport() lesen und übernehmen Versionsverlauf, clearedByUser-Flag und Checklisten-Status sicher beim Wiederherstellen.'],
+    ['UI', 'Hinweistext im Setup-Tab bei Backup & Wiederherstellung entsprechend aktualisiert.']
+  ]},
   { v: '3.35.0', date: '2026-12-21', title: 'Export-Fix: Fotos aus IndexedDB & Flags erhalten', items: [
     ['Fix', 'sanitizeWorkout() erhält jetzt hasBeforePhotoIdb / hasAfterPhotoIdb beim Neuladen'],
     ['Fix', 'exportBackup() und hydratePhotosFromIdb() prüfen IndexedDB auch ohne Flag als Fallback, damit Fotos nicht verloren gehen'],
@@ -3974,10 +3979,20 @@
           workouts: exportWorkouts,
           friendPrs,
           unlockedAchievements: Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : [],
+          appMeta: {
+            history: Array.isArray(appMeta.history) ? appMeta.history : [],
+            clearedByUser: Boolean(appMeta.clearedByUser)
+          },
+          checklists: {
+            ready: Array.isArray(checklistState) ? checklistState : [],
+            mobility: Array.isArray(mobilityState) ? mobilityState : []
+          },
           settings: safeSettings
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
         triggerFileDownload(blob, `cindy-pro-backup-${localDateStr()}.json`);
+        appMeta.lastBackupAt = payload.exportedAt;
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
         showToast(`Backup exportiert (${exportWorkouts.length} Sessions)`);
       } catch (e) {
         console.error('Backup-Export fehlgeschlagen:', e);
@@ -4008,6 +4023,8 @@
 
           const importedSettings = sanitizeImportedSettings(data && data.settings);
           const importedAch = Array.isArray(data && data.unlockedAchievements) ? data.unlockedAchievements.filter(x => typeof x === 'string') : [];
+          const importedMeta = (data && data.appMeta && typeof data.appMeta === 'object') ? data.appMeta : null;
+          const importedChecklists = (data && data.checklists && typeof data.checklists === 'object') ? data.checklists : null;
           if (importedAch.length) {
             const merged = new Set([...(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []), ...importedAch]);
             appMeta.unlockedAchievements = Array.from(merged);
@@ -4015,14 +4032,22 @@
           }
           const hasSettings = Boolean(importedSettings && Object.keys(importedSettings).length > 0);
 
-          if (!add.length && !friendsToAdd.length && !hasSettings) {
+          if (!add.length && !friendsToAdd.length && !hasSettings && !importedMeta && !importedChecklists) {
             showToast('Keine neuen Daten im Backup'); return;
           }
-          pendingImportPayload = { workouts: add, friends: friendsToAdd, settings: importedSettings };
+          pendingImportPayload = {
+            workouts: add,
+            friends: friendsToAdd,
+            settings: importedSettings,
+            appMeta: importedMeta,
+            checklists: importedChecklists
+          };
           const parts = [];
           if (add.length) parts.push(`${add.length} neue Session(s)`);
           if (friendsToAdd.length) parts.push(`${friendsToAdd.length} Freunde-PR(s)`);
           if (hasSettings) parts.push('Einstellungen & Profil (inkl. Webhook & E-Mail)');
+          if (importedMeta) parts.push('Versionsverlauf');
+          if (importedChecklists) parts.push('Checklisten');
           document.getElementById('import-confirm-text').textContent = `Aus Backup übernehmen: ${parts.join(', ')}. Bestehende Daten bleiben erhalten.`;
           document.getElementById('import-confirm-modal').classList.remove('hidden');
         } catch (e) { showToast('Backup konnte nicht gelesen werden'); }
@@ -4060,6 +4085,31 @@
         try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
         applyTheme();
         updateSettingsUI();
+        changed = true;
+      }
+      if (pendingImportPayload.appMeta) {
+        if (Array.isArray(pendingImportPayload.appMeta.history) && pendingImportPayload.appMeta.history.length) {
+          appMeta.history = pendingImportPayload.appMeta.history.slice(0, 20);
+        }
+        if (typeof pendingImportPayload.appMeta.clearedByUser === 'boolean') {
+          appMeta.clearedByUser = pendingImportPayload.appMeta.clearedByUser;
+        }
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
+        if (typeof renderVersionInfo === 'function') renderVersionInfo();
+        changed = true;
+      }
+      if (pendingImportPayload.checklists) {
+        if (Array.isArray(pendingImportPayload.checklists.ready)) {
+          checklistState = CHECKLIST_ITEMS.map((_, i) => Boolean(pendingImportPayload.checklists.ready[i]));
+          if (typeof saveChecklist === 'function') saveChecklist();
+          if (typeof renderChecklist === 'function') renderChecklist();
+        }
+        if (Array.isArray(pendingImportPayload.checklists.mobility)) {
+          mobilityState = MOBILITY_ITEMS.map((_, i) => Boolean(pendingImportPayload.checklists.mobility[i]));
+          if (typeof saveMobilityChecklist === 'function') saveMobilityChecklist();
+          if (typeof renderMobilityChecklist === 'function') renderMobilityChecklist();
+        }
+        if (typeof updateCombinedReadyProgress === 'function') updateCombinedReadyProgress();
         changed = true;
       }
       pendingImportPayload = null;
