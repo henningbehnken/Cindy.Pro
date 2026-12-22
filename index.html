@@ -758,6 +758,23 @@
 
     <!-- TAB 5: SETUP -->
     <section id="tab-setup" class="hidden space-y-4">
+      <!-- Sprachumschalter (EN / DE) -->
+      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-black uppercase tracking-wider text-volt" data-i18n-label="lang-heading">🌐 Language / Sprache</h2>
+          <span class="text-[10px] text-slate-400" id="lang-status-badge">English (Default)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-lang-en" type="button" onclick="setAppLanguage('en')"
+            class="px-3 py-2.5 rounded-2xl border text-xs font-black transition active:scale-95 bg-volt/15 border-volt text-volt">
+            🇬🇧 English
+          </button>
+          <button id="btn-lang-de" type="button" onclick="setAppLanguage('de')"
+            class="px-3 py-2.5 rounded-2xl border text-xs font-black transition active:scale-95 bg-boxBg border-slate-700 text-slate-300">
+            🇩🇪 Deutsch
+          </button>
+        </div>
+      </div>
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-black uppercase tracking-wider text-volt">🪪 Athleten-Profil</h2>
@@ -1905,7 +1922,7 @@
         if (!priority && window.speechSynthesis.speaking) return;
         if (priority) window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'de-DE';
+        u.lang = (typeof settings !== 'undefined' && settings.lang === 'de') ? 'de-DE' : 'en-US';
         u.rate = 1.06;
         window.speechSynthesis.speak(u);
       } catch (e) {}
@@ -3899,6 +3916,7 @@
     function sanitizeImportedSettings(s) {
       if (!s || typeof s !== 'object') return null;
       const out = {};
+      if (s.lang === 'en' || s.lang === 'de') out.lang = s.lang;
       if (s.theme === 'light' || s.theme === 'dark') out.theme = s.theme;
       if (typeof s.nickname === 'string') out.nickname = s.nickname.trim().slice(0, 24);
       if (s.avatarDataUrl === null) out.avatarDataUrl = null;
@@ -3955,6 +3973,7 @@
           exportWorkouts.push(copy);
         }
         const safeSettings = {
+          lang: settings.lang === 'de' ? 'de' : 'en',
           theme: settings.theme,
           nickname: settings.nickname,
           avatarDataUrl: settings.avatarDataUrl,
@@ -4692,6 +4711,212 @@
         }
       });
     });
+  </script>
+
+  <script id="cindy-i18n-engine">
+    (function () {
+      const STORAGE_LANG_KEY = 'cindy_app_lang';
+      const DE_TO_EN = {
+        // Navigation & Header
+        'Timer': 'Timer', 'Dashboard': 'Dashboard', 'Coach': 'Coach', 'Verlauf': 'History',
+        'Analyse': 'Analysis', 'Setup': 'Setup', 'Einstellungen': 'Settings',
+        '📊 Übersicht': '📊 Overview', '📈 WOD-Details': '📈 WOD Details',
+        '🏆 Ranking': '🏆 Ranking', '🎖️ Trophäen': '🎖️ Trophies',
+        '🧠 Plan': '🧠 Plan', '✅ Check': '✅ Check', '📋 Technik': '📋 Technique',
+        'Design umschalten': 'Toggle theme', 'Athleten-Profil': 'Athlete Profile',
+        '🪪 Athleten-Profil': '🪪 Athlete Profile', 'Für Leaderboard & Report': 'For Leaderboard & Report',
+        'Profilbild': 'Profile Picture', 'Foto wählen': 'Choose photo', '📷 Foto wählen': '📷 Choose photo',
+        '📷 Foto': '📷 Photo', 'Kein Foto': 'No photo', 'Entfernen': 'Remove',
+        'Dein Athleten-Nickname': 'Your Athlete Nickname', 'Körperparameter (Kalorien & BMR)': 'Body Parameters (Calories & BMR)',
+        'Nur lokal gespeichert': 'Stored locally only', 'Nur lokal speichern': 'Save locally only',
+        'Alter': 'Age', 'Gewicht (kg)': 'Weight (kg)', 'Größe (cm)': 'Height (cm)',
+        'Geschlecht': 'Sex', 'Männlich': 'Male', 'Weiblich': 'Female',
+        'Grundumsatz:': 'Basal Metabolic Rate:', 'Gespeicherte Ergebnisse': 'Saved Results',
+        'Alle löschen': 'Delete All', '🗑️ Alle löschen': '🗑️ Delete All',
+        'Ja, alle löschen': 'Yes, delete all', 'Löschen': 'Delete', 'Abbrechen': 'Cancel',
+        'Behalten': 'Keep', 'Speichern': 'Save', 'Gespeichert!': 'Saved!', 'Übernehmen': 'Apply',
+        'Reset': 'Reset', 'AN': 'ON', 'AUS': 'OFF',
+        '🎨 Erscheinungsbild': '🎨 Appearance', '☀️ Hell': '☀️ Light', '🌙 Dunkel': '🌙 Dark',
+        '🗣️ Voice-Coach Sprachansage': '🗣️ Voice Coach Announcements',
+        '🏁 Meilenstein-Ansagen': '🏁 Milestone Announcements',
+
+        // Timer & Controls
+        'Bereit': 'Ready', 'WOD STARTEN': 'START WOD', 'RUNDE': 'ROUND', 'Runde': 'Round', 'Runden': 'Rounds',
+        '↩️ Runde -1': '↩️ Round -1', '⏸️ Pause': '⏸️ Pause', '▶️ Weiter': '▶️ Resume', '🏁 Beenden': '🏁 Finish',
+        '🏁 WOD beenden': '🏁 Finish WOD', '🏁 Abschließen & speichern': '🏁 Finish & Save',
+        '🗑️ WOD abbrechen (nicht speichern)': '🗑️ Discard WOD (do not save)',
+        '↩️ Weiter trainieren': '↩️ Resume workout',
+        'PACING-KONSTANZ': 'PACING CONSISTENCY', 'Pacing-Konstanz': 'Pacing Consistency',
+        'BEST SPLIT': 'BEST SPLIT', 'Best Split': 'Best Split', 'HOCHRECHNUNG': 'PROJECTION',
+        'Tippen auf den Kreis / Leertaste für Start': 'Tap the circle / press Space to start',
+        'Ermüdungs-Index (1. vs 2. Hälfte)': 'Fatigue Index (1st vs 2nd half)',
+        'Netto / Gesamt (Ø)': 'Net / Total (Avg)', 'Ohne Pause': 'No Pause',
+        'Gesamt-Reps': 'Total Reps', 'Gesamt-Verbrauch': 'Total Calories',
+        'Letzte 30 Tage': 'Last 30 Days', 'Dieser Monat': 'This Month', 'Diese Woche (Mo–So)': 'This Week (Mon–Sun)',
+
+        // Achievements
+        'Erster Blutstropfen': 'First Drop of Blood', '1. Cindy-Workout abgeschlossen': '1st Cindy workout completed',
+        'Aller Anfang': 'First Steps', '3 Workouts geloggt': '3 workouts logged',
+        'Stammgast in der Box': 'Box Regular', '5 Workouts geloggt': '5 workouts logged',
+        'Zweistellig': 'Double Digits', '10 Workouts abgeschlossen': '10 workouts completed',
+        'Cindy-Veteran': 'Cindy Veteran', '25 Workouts abgeschlossen': '25 workouts completed',
+        'Legende der Stange': 'Bar Legend', '50 Workouts abgeschlossen': '50 workouts completed',
+        '20-Runden-Finisher': '20-Round Finisher', 'Ein RX-WOD mit 20+ Runden beendet': 'Finished an RX WOD with 20+ rounds',
+        '21+ Runden in einem RX-WOD': '21+ rounds in an RX WOD',
+        'Sub-20 Club': 'Sub-20 Club', '20 RX-Runden unter 20:00 Min': '20 RX rounds under 20:00 min',
+        'Sub-19 Express': 'Sub-19 Express', '20 RX-Runden unter 19:00 Min': '20 RX rounds under 19:00 min',
+        'Sub-18 Rakete': 'Sub-18 Rocket', '20 RX-Runden unter 18:00 Min': '20 RX rounds under 18:00 min',
+        'Sub-17 Überschall': 'Sub-17 Supersonic', '20 RX-Runden unter 17:00 Min': '20 RX rounds under 17:00 min',
+        'Games-Standard': 'Games Standard', '25+ Runden in einem RX-WOD': '25+ rounds in an RX WOD',
+        '30-Runden-Mythos': '30-Round Myth', '30+ Runden in einem RX-WOD': '30+ rounds in an RX WOD',
+        'Hattrick Sub-20': 'Sub-20 Hat Trick', '3× unter 20:00 Min gefinisht': '3× finished under 20:00 min',
+        'Sub-18 Serien-Täter': 'Sub-18 Streak', '3× unter 18:00 Min gefinisht': '3× finished under 18:00 min',
+        'Sub-55 Cruiser': 'Sub-55 Cruiser', 'Eine RX-Runde unter 55s': 'One RX round under 55s',
+        'Sub-50 Sprint': 'Sub-50 Sprint', 'Eine RX-Runde unter 50s': 'One RX round under 50s',
+        'Sub-45 Ninja': 'Sub-45 Ninja', 'Eine RX-Runde unter 45s': 'One RX round under 45s',
+        'Sub-40 Lichtgeschwindigkeit': 'Sub-40 Light Speed', 'Eine RX-Runde unter 40s': 'One RX round under 40s',
+        'Perfekter Start': 'Perfect Start', 'Runde 1 unter 48s abgeschlossen': 'Round 1 finished under 48s',
+        'Letzte-Runde-Zünder': 'Final Round Igniter', 'Letzte Runde mindestens 4s schneller als Ø': 'Last round at least 4s faster than avg',
+        'Negative-Split-Meister': 'Negative Split Master', 'Uhrwerk-Metronom': 'Clockwork Metronome',
+        '1.000er Club': '1,000 Club', '2.500er Fundament': '2,500 Foundation', '5.000+ Reps': '5,000+ Reps',
+        '10.000er Titan': '10,000 Titan', '25.000er Unsterblich': '25,000 Immortal',
+        '500 Klimmzüge': '500 Pull-ups', '1.000 Liegestütze': '1,000 Push-ups', '3.000 Air Squats': '3,000 Air Squats',
+        'Puls-Tracker': 'HR Tracker', 'Kardio-Analyst': 'Cardio Analyst',
+        'Herz aus Stahl': 'Heart of Steel', 'Eiskalter Killer': 'Ice Cold',
+        '100 Runden Gesamtsumme': '100 Total Rounds', '250 Runden Karussell': '250 Round Carousel', '500 Runden Orbit': '500 Round Orbit',
+        'Fortschritts-Kletterer': 'Progress Climber', 'Phönix aus der Asche': 'Phoenix Rising',
+        'Beweisfoto': 'Proof Photo', 'Schweiß-Galerie': 'Sweat Gallery',
+        'Wochenend-Krieger': 'Weekend Warrior', 'Nachteule': 'Night Owl', 'Saubere Technik': 'Clean Technique',
+        'Punktlandung 20': 'Spot-On 20', 'Sub-16 Mythos': 'Sub-16 Myth',
+        'Profil komplett': 'Profile Complete', 'Gesicht der Box': 'Face of the Box', 'Tageslicht-Athlet': 'Daylight Athlete',
+        'Durchgezogen': 'No-Stop Finisher', 'Kein Stopp (5×)': 'No Stop (5×)', 'Unbrechbar (10×)': 'Unbreakable (10×)',
+        '20 Runden nonstop': '20 Rounds Nonstop', 'Sub-20 ohne Pause': 'Sub-20 No Pause', 'Eisen-Disziplin (3×)': 'Iron Discipline (3×)',
+        'Warmgelaufen': 'Warmed Up', 'Ofen läuft': 'Furnace On', 'Nachbrenner': 'Afterburner',
+        'Erstes Tausend': 'First Thousand', 'Dauerbrenner': 'Long Burner', '10K-Maschine': '10K Machine', 'Legenden-Motor': 'Legend Engine',
+        '🕵️ Geheime Trophäe': '🕵️ Secret Trophy', '??? · Bedingung verborgen': '??? · Condition hidden',
+
+        // Streak, Leaderboard & Backup
+        '🔥 Streak & Konstanz': '🔥 Streak & Consistency', '🔥 Streak-Modus & Wochenziel': '🔥 Streak Mode & Weekly Goal',
+        'Aktueller Streak': 'Current Streak', 'Längster Streak': 'Longest Streak',
+        'Täglich': 'Daily', '🔥 Täglich': '🔥 Daily', 'Alle 2 Tage': 'Every 2 days', '⏱️ Alle 2 Tage': '⏱️ Every 2 days',
+        'Weekly': 'Weekly', '📅 Weekly': '📅 Weekly', 'Alltime': 'All-Time', 'Alle': 'All', 'Frei': 'Unlocked', 'Offen': 'Locked',
+        '🏆 Box-Leaderboard & Level': '🏆 Box Leaderboard & Level',
+        '🎖️ Achievements': '🎖️ Achievements', '🎖️ Neue Achievements freigeschaltet!': '🎖️ New Achievements Unlocked!',
+        '⚡ Fitness XP verdient': '⚡ Fitness XP earned', 'bis nächstes Level': 'to next level',
+        '💾 Backup & Wiederherstellung': '💾 Backup & Restore',
+        '⬇️ Backup exportieren': '⬇️ Export Backup', '⬆️ Backup importieren': '⬆️ Import Backup',
+        '⚡ Make.com Webhook': '⚡ Make.com Webhook', '🏷️ Version & Änderungen': '🏷️ Version & Changelog',
+        '⚖️ Haftungsausschluss & Datenschutz': '⚖️ Disclaimer & Privacy'
+      };
+
+      const EN_TO_DE = {};
+      Object.keys(DE_TO_EN).forEach((de) => {
+        const en = DE_TO_EN[de];
+        if (en && en !== de && !EN_TO_DE[en]) EN_TO_DE[en] = de;
+      });
+
+      function getCurrentLang() {
+        try {
+          if (typeof settings !== 'undefined' && (settings.lang === 'en' || settings.lang === 'de')) return settings.lang;
+          const saved = localStorage.getItem(STORAGE_LANG_KEY);
+          if (saved === 'en' || saved === 'de') return saved;
+        } catch (e) {}
+        return 'en';
+      }
+
+      function translateText(text, targetLang) {
+        if (!text) return text;
+        const trimmed = text.trim();
+        if (!trimmed) return text;
+        const map = targetLang === 'en' ? DE_TO_EN : EN_TO_DE;
+        return Object.prototype.hasOwnProperty.call(map, trimmed) ? text.replace(trimmed, map[trimmed]) : text;
+      }
+
+      function walkAndTranslate(root, targetLang) {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: (node) => {
+            const p = node.parentNode;
+            if (!p) return NodeFilter.FILTER_REJECT;
+            const tag = p.tagName ? p.tagName.toLowerCase() : '';
+            if (tag === 'script' || tag === 'style' || tag === 'textarea') return NodeFilter.FILTER_REJECT;
+            if (p.id === 'btn-lang-en' || p.id === 'btn-lang-de' || p.id === 'lang-status-badge') return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+          const next = translateText(node.nodeValue, targetLang);
+          if (next !== node.nodeValue) node.nodeValue = next;
+        }
+        const attrs = ['placeholder', 'title', 'aria-label', 'alt'];
+        root.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach((el) => {
+          attrs.forEach((attr) => {
+            const val = el.getAttribute(attr);
+            if (val) {
+              const next = translateText(val, targetLang);
+              if (next !== val) el.setAttribute(attr, next);
+            }
+          });
+        });
+      }
+
+      function updateLangButtons(lang) {
+        const enBtn = document.getElementById('btn-lang-en');
+        const deBtn = document.getElementById('btn-lang-de');
+        const badge = document.getElementById('lang-status-badge');
+        if (enBtn && deBtn) {
+          if (lang === 'en') {
+            enBtn.className = 'px-3 py-2.5 rounded-2xl border text-xs font-black transition active:scale-95 bg-volt/15 border-volt text-volt';
+            deBtn.className = 'px-3 py-2.5 rounded-2xl border text-xs font-black transition active:scale-95 bg-boxBg border-slate-700 text-slate-300';
+          } else {
+            deBtn.className = 'px-3 py-2.5 rounded-2xl border text-xs font-black transition active:scale-95 bg-volt/15 border-volt text-volt';
+            enBtn.className = 'px-3 py-2.5 rounded-2xl border text-xs font-black transition active:scale-95 bg-boxBg border-slate-700 text-slate-300';
+          }
+        }
+        if (badge) badge.textContent = lang === 'en' ? 'English (Active)' : 'Deutsch (Aktiv)';
+      }
+
+      let applying = false;
+      window.applyAppLanguage = function (lang) {
+        const target = lang === 'de' ? 'de' : 'en';
+        document.documentElement.setAttribute('lang', target);
+        updateLangButtons(target);
+        if (applying) return;
+        applying = true;
+        try { walkAndTranslate(document.body, target); } finally { applying = false; }
+      };
+
+      window.setAppLanguage = function (lang) {
+        const target = lang === 'de' ? 'de' : 'en';
+        try { localStorage.setItem(STORAGE_LANG_KEY, target); } catch (e) {}
+        if (typeof settings !== 'undefined') {
+          settings.lang = target;
+          if (typeof saveSettings === 'function') { try { saveSettings(); } catch (e) {} }
+        }
+        window.applyAppLanguage(target);
+      };
+
+      const origConfirm = window.confirm.bind(window);
+      window.confirm = (msg) => origConfirm(translateText(String(msg || ''), getCurrentLang()));
+      const origAlert = window.alert.bind(window);
+      window.alert = (msg) => origAlert(translateText(String(msg || ''), getCurrentLang()));
+
+      let observerTimer = null;
+      const startI18n = () => {
+        const initialLang = getCurrentLang();
+        if (typeof settings !== 'undefined' && !settings.lang) settings.lang = initialLang;
+        window.applyAppLanguage(initialLang);
+        const obs = new MutationObserver(() => {
+          if (applying) return;
+          clearTimeout(observerTimer);
+          observerTimer = setTimeout(() => window.applyAppLanguage(getCurrentLang()), 80);
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startI18n);
+      else startI18n();
+    })();
   </script>
 </body>
 </html>
