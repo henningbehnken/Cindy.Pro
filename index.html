@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.38.0" />
-  <title>CINDY PRO v3.38.0</title>
+  <meta name="application-version" content="3.39.0" />
+  <title>CINDY PRO v3.39.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -132,7 +132,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.38.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.39.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -1179,9 +1179,13 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.38.0';
+    const APP_VERSION = '3.39.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+  { v: '3.39.0', date: '2026-12-22', title: 'Make.com Webhook HTML-Report (bericht_komplett)', items: [
+    ['Neu', 'sendWorkoutToMake() generiert jetzt einen formatierten HTML-Bericht (bericht_komplett) inkl. Runden, Netto-/Gesamtzeit, Pausen, Ø Pace, Puls, RPE, Engpass, Leaderboard-Status, Notizen & Splits.'],
+    ['Update', 'Versionsnummer auf v3.39.0 aktualisiert.']
+  ]},
   { v: '3.38.0', date: '2026-12-22', title: 'Bugfix-Update: IndexedDB-Restore, i18n & Versionierung', items: [
     ['Fix', 'clearPhotoIdbAll() nutzt jetzt korrekt openPhotoDb() & PHOTO_STORE statt nicht definierter Bezeichner (inkl. Null-Check).'],
     ['Fix', 'Header-Version-Badge im HTML direkt auf v3.38.0 aktualisiert.'],
@@ -4399,20 +4403,53 @@
       if (!settings.webhookUrl) { showToast('Bitte Webhook-URL eintragen'); return; }
       const splits = w.splits || [];
       const avg = splits.length ? (splits.reduce((a, b) => a + b, 0) / splits.length).toFixed(1) : '0';
+      const netTime = formatClock(w.netSeconds ?? w.totalSeconds);
+      const grossTime = formatClock(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0)));
+      const pauseCount = Number(w.pauseCount) || 0;
+      const pausedSec = Number(w.pausedSeconds) || 0;
+      const leaderboardOk = isCleanWorkout(w);
+      const athleteName = settings.nickname || 'Athlet';
+      const avgHr = w.avgHr || 'n/a';
+      const maxHr = w.maxHr || 'n/a';
+      const totalReps = w.rounds * 30;
+      const splitsList = splits.length
+        ? splits.map((s, i) => `R${i + 1}: <strong>${s}s</strong>`).join(' &nbsp;|&nbsp; ')
+        : 'Keine Splits';
+
+      const berichtKomplett = `
+        <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;background:#0f172a;color:#f8fafc;padding:20px;border-radius:16px;">
+          <h2 style="margin:0 0 4px 0;color:#ccff00;">🔥 CINDY PRO ${escapeHtml(APP_VERSION)} ${isTest ? '(TEST)' : ''}</h2>
+          <p style="margin:0 0 16px 0;color:#94a3b8;font-size:13px;">${escapeHtml(athleteName)} · ${escapeHtml(w.date)} · ${escapeHtml(w.variant)}</p>
+          <table style="width:100%;border-collapse:collapse;background:#1e293b;border-radius:12px;overflow:hidden;font-size:14px;">
+            <tr><td style="padding:10px 12px;color:#94a3b8;">Runden</td><td style="padding:10px 12px;text-align:right;font-weight:bold;color:#ccff00;">${w.rounds} Runden (${totalReps} Reps)</td></tr>
+            <tr><td style="padding:10px 12px;color:#94a3b8;">Nettozeit</td><td style="padding:10px 12px;text-align:right;font-weight:bold;color:#00e5ff;">${netTime}</td></tr>
+            <tr><td style="padding:10px 12px;color:#94a3b8;">Gesamtzeit</td><td style="padding:10px 12px;text-align:right;">${grossTime}${pauseCount > 0 ? ` (${pauseCount}× Pause, ${formatClock(pausedSec)})` : ' (ohne Pause)'}</td></tr>
+            <tr><td style="padding:10px 12px;color:#94a3b8;">Ø Pace / Runde</td><td style="padding:10px 12px;text-align:right;font-weight:bold;">${avg}s</td></tr>
+            <tr><td style="padding:10px 12px;color:#94a3b8;">Puls (Ø / Max)</td><td style="padding:10px 12px;text-align:right;color:#ff3b5c;font-weight:bold;">${avgHr} / ${maxHr} BPM</td></tr>
+            <tr><td style="padding:10px 12px;color:#94a3b8;">RPE</td><td style="padding:10px 12px;text-align:right;">${w.rpe}/10</td></tr>
+            <tr><td style="padding:10px 12px;color:#94a3b8;">Engpass / Fokus</td><td style="padding:10px 12px;text-align:right;">${escapeHtml(w.bottleneck || '-')}</td></tr>
+            <tr><td style="padding:10px 12px;color:#94a3b8;">Leaderboard</td><td style="padding:10px 12px;text-align:right;">${leaderboardOk ? '✅ Gültig' : '⏸️ Nicht gewertet'}</td></tr>
+          </table>
+          ${w.notes ? `<p style="margin:14px 0 0 0;padding:10px 12px;background:#1e293b;border-radius:10px;font-size:13px;"><strong>Notizen:</strong> ${escapeHtml(w.notes)}</p>` : ''}
+          <p style="margin:14px 0 0 0;padding:10px 12px;background:#1e293b;border-radius:10px;font-size:12px;line-height:1.6;"><strong>Splits:</strong><br/>${splitsList}</p>
+        </div>
+      `.trim();
+
       const payload = {
         app: 'CINDY PRO', app_version: APP_VERSION, is_test: isTest,
-        athlete: settings.nickname || 'Athlet',
+        athlete: athleteName,
         to_email: settings.recipientEmail, date: w.date, variant: w.variant,
-        rounds: w.rounds, total_time: formatClock(w.netSeconds ?? w.totalSeconds),
-        net_time: formatClock(w.netSeconds ?? w.totalSeconds),
-        gross_time: formatClock(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0))),
-        pause_count: Number(w.pauseCount) || 0,
-        paused_seconds: Number(w.pausedSeconds) || 0,
-        leaderboard_eligible: isCleanWorkout(w),
+        rounds: w.rounds, total_time: netTime,
+        net_time: netTime,
+        gross_time: grossTime,
+        pause_count: pauseCount,
+        paused_seconds: pausedSec,
+        leaderboard_eligible: leaderboardOk,
         avg_pace: `${avg}s`,
-        total_reps: w.rounds * 30, avg_hr: w.avgHr || 'n/a', max_hr: w.maxHr || 'n/a',
+        total_reps: totalReps, avg_hr: avgHr, max_hr: maxHr,
         rpe: w.rpe, bottleneck: w.bottleneck || '', notes: w.notes || '', splits,
-        has_before_photo: Boolean(w.beforePhoto), has_after_photo: Boolean(w.afterPhoto)
+        has_before_photo: Boolean(w.beforePhoto), has_after_photo: Boolean(w.afterPhoto),
+        bericht_komplett: berichtKomplett
       };
       try {
         const res = await fetch(settings.webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
