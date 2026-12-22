@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.37.0" />
-  <title>CINDY PRO v3.37.0</title>
+  <meta name="application-version" content="3.38.0" />
+  <title>CINDY PRO v3.38.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -132,7 +132,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.35.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.38.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -1163,9 +1163,10 @@
     <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
       <h3 class="text-sm font-black uppercase tracking-wider text-amberBox">⬆️ Backup importieren</h3>
       <p id="import-confirm-text" class="text-xs text-slate-200"></p>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button onclick="cancelImportBackup()" class="py-2.5 rounded-xl bg-boxCard border border-slate-700 text-xs font-extrabold text-slate-300">Abbrechen</button>
-        <button onclick="applyPendingImport()" class="py-2.5 rounded-xl bg-volt text-boxBg text-xs font-black">Importieren</button>
+      <div class="space-y-2 pt-1">
+        <button onclick="applyPendingImport('restore')" class="w-full py-2.5 rounded-xl bg-volt text-boxBg text-xs font-black">Vollständig wiederherstellen (ersetzt lokal)</button>
+        <button onclick="applyPendingImport('merge')" class="w-full py-2.5 rounded-xl bg-boxCard border border-volt/50 text-volt text-xs font-extrabold">Zusammenführen (Merge)</button>
+        <button onclick="cancelImportBackup()" class="w-full py-2 rounded-xl bg-boxCard border border-slate-700 text-xs font-extrabold text-slate-300">Abbrechen</button>
       </div>
     </div>
   </div>
@@ -1178,9 +1179,16 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.37.0';
+    const APP_VERSION = '3.38.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+  { v: '3.38.0', date: '2026-12-22', title: 'Bugfix-Update: IndexedDB-Restore, i18n & Versionierung', items: [
+    ['Fix', 'clearPhotoIdbAll() nutzt jetzt korrekt openPhotoDb() & PHOTO_STORE statt nicht definierter Bezeichner (inkl. Null-Check).'],
+    ['Fix', 'Header-Version-Badge im HTML direkt auf v3.38.0 aktualisiert.'],
+    ['Fix', 'applyPendingImport() (Merge) erhält clearedByUser=false, wenn neue Workouts hinzugefügt wurden.'],
+    ['Neu', 'DEFAULT_SETTINGS enthält explizit lang: \'en\' als Standardwert.'],
+    ['Neu', 'Fehlende englische Übersetzungen für Backup-/Restore-Dialog im i18n-Wörterbuch ergänzt.']
+  ]},
   { v: '3.37.0', date: '2026-12-22', title: 'Vollständiges Backup: Meta, Checklisten & Export-Zeitstempel', items: [
     ['Backup', 'exportBackup() sichert jetzt zusätzlich appMeta (Versionsverlauf & clearedByUser), Pre-WOD Checklisten (Ready & Mobility) sowie den letzten Export-Zeitstempel (lastBackupAt).'],
     ['Import', 'importBackup() und applyPendingImport() lesen und übernehmen Versionsverlauf, clearedByUser-Flag und Checklisten-Status sicher beim Wiederherstellen.'],
@@ -1299,6 +1307,7 @@
     let appMeta = { version: null, schema: SCHEMA_VERSION, history: [], clearedByUser: false, unlockedAchievements: [] };
 
     const DEFAULT_SETTINGS = {
+      lang: 'en',
       theme: 'dark',
       nickname: '',
       avatarDataUrl: null,
@@ -3954,6 +3963,21 @@
       }, 5000);
     }
 
+    async function clearPhotoIdbAll() {
+      try {
+        const db = await openPhotoDb();
+        if (!db) return;
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE, 'readwrite');
+          tx.objectStore(PHOTO_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.error('Fehler beim Leeren der Foto-IndexedDB:', e);
+      }
+    }
+
     async function exportBackup() {
       try {
         // Ausgelagerte Fotos aus IndexedDB vor dem Export vollständig nachladen
@@ -3972,50 +3996,56 @@
           delete copy.hasAfterPhotoIdb;
           exportWorkouts.push(copy);
         }
+        const currentLang = (typeof localStorage !== 'undefined' && localStorage.getItem('cindy_app_lang')) || (settings.lang === 'de' ? 'de' : 'en');
         const safeSettings = {
-          lang: settings.lang === 'de' ? 'de' : 'en',
-          theme: settings.theme,
-          nickname: settings.nickname,
-          avatarDataUrl: settings.avatarDataUrl,
-          wodMode: settings.wodMode,
-          targetPaceSec: settings.targetPaceSec,
-          pacingStrategy: settings.pacingStrategy,
-          maxHr: settings.maxHr,
-          hrCoachingEnabled: settings.hrCoachingEnabled,
-          soundEnabled: settings.soundEnabled,
-          voiceCoachEnabled: settings.voiceCoachEnabled,
-          milestoneCoachEnabled: settings.milestoneCoachEnabled,
-          streakMode: settings.streakMode,
-          weeklyGoalWorkouts: settings.weeklyGoalWorkouts,
-          age: settings.age,
-          weightKg: settings.weightKg,
-          heightCm: settings.heightCm,
-          sex: settings.sex,
+          ...settings,
+          lang: currentLang === 'de' ? 'de' : 'en',
           webhookUrl: settings.webhookUrl || '',
           recipientEmail: settings.recipientEmail || '',
           autoSendEmail: Boolean(settings.autoSendEmail)
         };
+        const exportedAt = new Date().toISOString();
+        const storageKeys = [
+          STORAGE_KEY_WORKOUTS,
+          STORAGE_KEY_SETTINGS,
+          STORAGE_KEY_META,
+          STORAGE_KEY_CHECKLIST,
+          typeof STORAGE_KEY_MOBILITY !== 'undefined' ? STORAGE_KEY_MOBILITY : 'cindy_pro_mobility_v1',
+          typeof STORAGE_KEY_FRIENDS !== 'undefined' ? STORAGE_KEY_FRIENDS : 'cindy_pro_friends_v1',
+          'cindy_app_lang'
+        ];
+        const rawStorage = {};
+        for (const k of storageKeys) {
+          try {
+            const v = localStorage.getItem(k);
+            if (v !== null) rawStorage[k] = v;
+          } catch (e) {}
+        }
         const payload = {
           app: 'cindy-pro',
           version: APP_VERSION,
           schema: SCHEMA_VERSION,
-          exportedAt: new Date().toISOString(),
+          exportedAt,
+          lang: currentLang === 'de' ? 'de' : 'en',
           workouts: exportWorkouts,
           friendPrs,
           unlockedAchievements: Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : [],
           appMeta: {
             history: Array.isArray(appMeta.history) ? appMeta.history : [],
-            clearedByUser: Boolean(appMeta.clearedByUser)
+            clearedByUser: Boolean(appMeta.clearedByUser),
+            lastBackupAt: exportedAt,
+            unlockedAchievements: Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []
           },
           checklists: {
             ready: Array.isArray(checklistState) ? checklistState : [],
             mobility: Array.isArray(mobilityState) ? mobilityState : []
           },
-          settings: safeSettings
+          settings: safeSettings,
+          storage: rawStorage
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
         triggerFileDownload(blob, `cindy-pro-backup-${localDateStr()}.json`);
-        appMeta.lastBackupAt = payload.exportedAt;
+        appMeta.lastBackupAt = exportedAt;
         try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
         showToast(`Backup exportiert (${exportWorkouts.length} Sessions)`);
       } catch (e) {
@@ -4023,6 +4053,7 @@
         showToast('⚠️ Fehler beim Exportieren des Backups');
       }
     }
+
     function importBackup(event) {
       const file = event.target.files && event.target.files[0]; event.target.value = '';
       if (!file) return;
@@ -4032,9 +4063,9 @@
           const data = JSON.parse(reader.result);
           const list = Array.isArray(data) ? data : (Array.isArray(data && data.workouts) ? data.workouts : null);
           if (!list) { showToast('Kein gültiges Backup'); return; }
-          const clean = list.map(sanitizeWorkout).filter(Boolean);
+          const cleanAll = list.map(sanitizeWorkout).filter(Boolean);
           const existing = new Set(workouts.map(w => w.id));
-          const add = clean.filter(w => !existing.has(w.id));
+          const add = cleanAll.filter(w => !existing.has(w.id));
 
           const rawFriends = Array.isArray(data && data.friendPrs) ? data.friendPrs : [];
           const cleanFriends = rawFriends.map(sanitizeFriendPr).filter(Boolean);
@@ -4046,45 +4077,136 @@
           });
 
           const importedSettings = sanitizeImportedSettings(data && data.settings);
-          const importedAch = Array.isArray(data && data.unlockedAchievements) ? data.unlockedAchievements.filter(x => typeof x === 'string') : [];
+          const importedLang = (data && (data.lang === 'de' || data.lang === 'en'))
+            ? data.lang
+            : (importedSettings && (importedSettings.lang === 'de' || importedSettings.lang === 'en') ? importedSettings.lang : null);
+          const importedAch = Array.isArray(data && data.unlockedAchievements)
+            ? data.unlockedAchievements.filter(x => typeof x === 'string')
+            : (Array.isArray(data && data.appMeta && data.appMeta.unlockedAchievements)
+              ? data.appMeta.unlockedAchievements.filter(x => typeof x === 'string')
+              : []);
           const importedMeta = (data && data.appMeta && typeof data.appMeta === 'object') ? data.appMeta : null;
           const importedChecklists = (data && data.checklists && typeof data.checklists === 'object') ? data.checklists : null;
-          if (importedAch.length) {
-            const merged = new Set([...(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []), ...importedAch]);
-            appMeta.unlockedAchievements = Array.from(merged);
-            try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
-          }
           const hasSettings = Boolean(importedSettings && Object.keys(importedSettings).length > 0);
 
-          if (!add.length && !friendsToAdd.length && !hasSettings && !importedMeta && !importedChecklists) {
-            showToast('Keine neuen Daten im Backup'); return;
+          if (!cleanAll.length && !cleanFriends.length && !hasSettings && !importedMeta && !importedChecklists && !importedAch.length) {
+            showToast('Keine gültigen Daten im Backup'); return;
           }
           pendingImportPayload = {
+            raw: data,
+            allWorkouts: cleanAll,
             workouts: add,
+            allFriends: cleanFriends,
             friends: friendsToAdd,
             settings: importedSettings,
+            lang: importedLang,
+            unlockedAchievements: importedAch,
             appMeta: importedMeta,
             checklists: importedChecklists
           };
           const parts = [];
-          if (add.length) parts.push(`${add.length} neue Session(s)`);
-          if (friendsToAdd.length) parts.push(`${friendsToAdd.length} Freunde-PR(s)`);
+          if (cleanAll.length) parts.push(`${cleanAll.length} Session(s) (${add.length} neu)`);
+          if (cleanFriends.length) parts.push(`${cleanFriends.length} Freunde-PR(s)`);
           if (hasSettings) parts.push('Einstellungen & Profil (inkl. Webhook & E-Mail)');
+          if (importedLang) parts.push(`Sprache (${importedLang.toUpperCase()})`);
+          if (importedAch.length) parts.push(`${importedAch.length} Erfolge`);
           if (importedMeta) parts.push('Versionsverlauf');
           if (importedChecklists) parts.push('Checklisten');
-          document.getElementById('import-confirm-text').textContent = `Aus Backup übernehmen: ${parts.join(', ')}. Bestehende Daten bleiben erhalten.`;
+          document.getElementById('import-confirm-text').textContent = `Im Backup gefunden: ${parts.join(', ')}. Wähle „Vollständig wiederherstellen“ für einen sauberen Gerätewechsel oder „Zusammenführen“ zum Ergänzen.`;
           document.getElementById('import-confirm-modal').classList.remove('hidden');
         } catch (e) { showToast('Backup konnte nicht gelesen werden'); }
       };
       reader.readAsText(file);
     }
+
     function cancelImportBackup() {
       pendingImportPayload = null;
       document.getElementById('import-confirm-modal').classList.add('hidden');
     }
-    function applyPendingImport() {
+
+    async function applyPendingImport(mode = 'restore') {
       if (!pendingImportPayload) return;
-      const { workouts: addW, friends: addF, settings: impS } = pendingImportPayload;
+      const payload = pendingImportPayload;
+      pendingImportPayload = null;
+      document.getElementById('import-confirm-modal').classList.add('hidden');
+
+      if (mode === 'restore') {
+        try {
+          await clearPhotoIdbAll();
+          // 1:1 Wiederherstellung: alle bekannten Keys sauber ersetzen
+          const keysToClear = [
+            STORAGE_KEY_WORKOUTS,
+            STORAGE_KEY_SETTINGS,
+            STORAGE_KEY_META,
+            STORAGE_KEY_CHECKLIST,
+            typeof STORAGE_KEY_MOBILITY !== 'undefined' ? STORAGE_KEY_MOBILITY : 'cindy_pro_mobility_v1',
+            typeof STORAGE_KEY_FRIENDS !== 'undefined' ? STORAGE_KEY_FRIENDS : 'cindy_pro_friends_v1',
+            'cindy_app_lang'
+          ];
+          keysToClear.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+
+          // Workouts (inkl. Fotos sauber nach IndexedDB auslagern falls nötig)
+          workouts = Array.isArray(payload.allWorkouts) ? payload.allWorkouts : [];
+          sortWorkouts();
+          persistWorkouts();
+
+          // Freunde-PRs
+          friendPrs = Array.isArray(payload.allFriends) ? payload.allFriends : [];
+          saveFriendPrs();
+
+          // Einstellungen & Sprache
+          if (payload.settings && Object.keys(payload.settings).length) {
+            settings = { ...DEFAULT_SETTINGS, ...payload.settings };
+          }
+          if (payload.lang === 'de' || payload.lang === 'en') {
+            settings.lang = payload.lang;
+            try { localStorage.setItem('cindy_app_lang', payload.lang); } catch (e) {}
+          } else if (settings.lang === 'de' || settings.lang === 'en') {
+            try { localStorage.setItem('cindy_app_lang', settings.lang); } catch (e) {}
+          }
+          lastConfirmedNickname = settings.nickname || '';
+          try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+
+          // appMeta (inkl. lastBackupAt, clearedByUser, unlockedAchievements)
+          if (payload.appMeta) {
+            appMeta = {
+              ...appMeta,
+              ...payload.appMeta,
+              history: Array.isArray(payload.appMeta.history) ? payload.appMeta.history.slice(0, 20) : (appMeta.history || []),
+              clearedByUser: Boolean(payload.appMeta.clearedByUser),
+              lastBackupAt: payload.appMeta.lastBackupAt || (payload.raw && payload.raw.exportedAt) || appMeta.lastBackupAt,
+              unlockedAchievements: Array.isArray(payload.unlockedAchievements) ? payload.unlockedAchievements : []
+            };
+          } else {
+            appMeta.unlockedAchievements = Array.isArray(payload.unlockedAchievements) ? payload.unlockedAchievements : [];
+            if (payload.raw && payload.raw.exportedAt) appMeta.lastBackupAt = payload.raw.exportedAt;
+          }
+          try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
+
+          // Checklisten
+          if (payload.checklists) {
+            if (Array.isArray(payload.checklists.ready)) {
+              checklistState = CHECKLIST_ITEMS.map((_, i) => Boolean(payload.checklists.ready[i]));
+              if (typeof saveChecklist === 'function') saveChecklist();
+            }
+            if (Array.isArray(payload.checklists.mobility)) {
+              mobilityState = MOBILITY_ITEMS.map((_, i) => Boolean(payload.checklists.mobility[i]));
+              if (typeof saveMobilityChecklist === 'function') saveMobilityChecklist();
+            }
+          }
+
+          showToast('Backup vollständig wiederhergestellt! Seite lädt neu...');
+          setTimeout(() => { location.reload(); }, 450);
+          return;
+        } catch (e) {
+          console.error('Vollständige Wiederherstellung fehlgeschlagen:', e);
+          showToast('⚠️ Fehler bei der Wiederherstellung');
+          return;
+        }
+      }
+
+      // MERGE-Modus
+      const { workouts: addW, friends: addF, settings: impS, lang: impLang, unlockedAchievements: impAch } = payload;
       let changed = false;
       if (addW && addW.length) {
         workouts = [...addW, ...workouts];
@@ -4103,42 +4225,58 @@
         saveFriendPrs();
         changed = true;
       }
+      if (impAch && impAch.length) {
+        const merged = new Set([...(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []), ...impAch]);
+        appMeta.unlockedAchievements = Array.from(merged);
+        try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
+        changed = true;
+      }
       if (impS && Object.keys(impS).length) {
         settings = { ...settings, ...impS };
+        if (impLang === 'de' || impLang === 'en') {
+          settings.lang = impLang;
+          try { localStorage.setItem('cindy_app_lang', impLang); } catch (e) {}
+        }
         lastConfirmedNickname = settings.nickname || '';
         try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
         applyTheme();
         updateSettingsUI();
         changed = true;
+      } else if (impLang === 'de' || impLang === 'en') {
+        settings.lang = impLang;
+        try { localStorage.setItem('cindy_app_lang', impLang); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+        changed = true;
       }
-      if (pendingImportPayload.appMeta) {
-        if (Array.isArray(pendingImportPayload.appMeta.history) && pendingImportPayload.appMeta.history.length) {
-          appMeta.history = pendingImportPayload.appMeta.history.slice(0, 20);
+      if (payload.appMeta) {
+        if (Array.isArray(payload.appMeta.history) && payload.appMeta.history.length) {
+          appMeta.history = payload.appMeta.history.slice(0, 20);
         }
-        if (typeof pendingImportPayload.appMeta.clearedByUser === 'boolean') {
-          appMeta.clearedByUser = pendingImportPayload.appMeta.clearedByUser;
+        if (typeof payload.appMeta.clearedByUser === 'boolean' && !(addW && addW.length)) {
+          appMeta.clearedByUser = payload.appMeta.clearedByUser;
+        }
+        if (payload.appMeta.lastBackupAt) {
+          appMeta.lastBackupAt = payload.appMeta.lastBackupAt;
         }
         try { localStorage.setItem(STORAGE_KEY_META, JSON.stringify(appMeta)); } catch (e) {}
         if (typeof renderVersionInfo === 'function') renderVersionInfo();
         changed = true;
       }
-      if (pendingImportPayload.checklists) {
-        if (Array.isArray(pendingImportPayload.checklists.ready)) {
-          checklistState = CHECKLIST_ITEMS.map((_, i) => Boolean(pendingImportPayload.checklists.ready[i]));
+      if (payload.checklists) {
+        if (Array.isArray(payload.checklists.ready)) {
+          checklistState = CHECKLIST_ITEMS.map((_, i) => Boolean(payload.checklists.ready[i]));
           if (typeof saveChecklist === 'function') saveChecklist();
           if (typeof renderChecklist === 'function') renderChecklist();
         }
-        if (Array.isArray(pendingImportPayload.checklists.mobility)) {
-          mobilityState = MOBILITY_ITEMS.map((_, i) => Boolean(pendingImportPayload.checklists.mobility[i]));
+        if (Array.isArray(payload.checklists.mobility)) {
+          mobilityState = MOBILITY_ITEMS.map((_, i) => Boolean(payload.checklists.mobility[i]));
           if (typeof saveMobilityChecklist === 'function') saveMobilityChecklist();
           if (typeof renderMobilityChecklist === 'function') renderMobilityChecklist();
         }
         if (typeof updateCombinedReadyProgress === 'function') updateCombinedReadyProgress();
         changed = true;
       }
-      pendingImportPayload = null;
-      document.getElementById('import-confirm-modal').classList.add('hidden');
-      if (changed) { refreshAllViews(); showToast('Backup erfolgreich importiert!'); }
+      if (changed) { refreshAllViews(); showToast('Backup erfolgreich zusammengeführt!'); }
     }
 
     /* ---------- CSV Export ---------- */
@@ -5019,7 +5157,15 @@
         'Nickname gelöscht': 'Nickname removed',
         'Diese Session wirklich löschen?': 'Really delete this session?',
         'Diesen Freund aus dem Leaderboard entfernen?': 'Remove this friend from the leaderboard?',
-        'Ungespeichertes WOD wirklich verwerfen?': 'Really discard this unsaved WOD?'
+        'Ungespeichertes WOD wirklich verwerfen?': 'Really discard this unsaved WOD?',
+        'Vollständig wiederherstellen (ersetzt lokal)': 'Full restore (replaces local data)',
+        'Zusammenführen (Merge)': 'Merge with existing data',
+        'Versionsverlauf': 'Version history',
+        'Checklisten': 'Checklists',
+        'Einstellungen & Profil (inkl. Webhook & E-Mail)': 'Settings & profile (incl. webhook & email)',
+        'Backup erfolgreich zusammengeführt!': 'Backup merged successfully!',
+        'Backup vollständig wiederhergestellt! Seite lädt neu...': 'Backup fully restored! Reloading page...',
+        '⚠️ Fehler bei der Wiederherstellung': '⚠️ Error during restore'
       };
 
       // ============================================================
