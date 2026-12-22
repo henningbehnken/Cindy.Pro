@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.36.0" />
-  <title>CINDY PRO v3.36.0</title>
+  <meta name="application-version" content="3.37.0" />
+  <title>CINDY PRO v3.37.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -1161,10 +1161,10 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.36.0';
+    const APP_VERSION = '3.37.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
-  { v: '3.36.0', date: '2026-12-22', title: 'Vollständiges Backup: Meta, Checklisten & Export-Zeitstempel', items: [
+  { v: '3.37.0', date: '2026-12-22', title: 'Vollständiges Backup: Meta, Checklisten & Export-Zeitstempel', items: [
     ['Backup', 'exportBackup() sichert jetzt zusätzlich appMeta (Versionsverlauf & clearedByUser), Pre-WOD Checklisten (Ready & Mobility) sowie den letzten Export-Zeitstempel (lastBackupAt).'],
     ['Import', 'importBackup() und applyPendingImport() lesen und übernehmen Versionsverlauf, clearedByUser-Flag und Checklisten-Status sicher beim Wiederherstellen.'],
     ['UI', 'Hinweistext im Setup-Tab bei Backup & Wiederherstellung entsprechend aktualisiert.']
@@ -2439,10 +2439,15 @@
 
     function updatePrimaryBtn() {
       const done = wodTimer.splits.length;
-      const next = done + 1;
+      const current = done + 1;
+      const next = current + 1;
       const titleEl = document.getElementById('primary-btn-title');
       const subEl = document.getElementById('primary-btn-sub');
-      if (titleEl) titleEl.textContent = `RUNDE ${next} STARTEN`;
+      if (titleEl) {
+        titleEl.textContent = (wodTimer.mode === 'fortime' && current >= FOR_TIME_ROUNDS)
+          ? 'WOD BEENDEN'
+          : `RUNDE ${next} STARTEN`;
+      }
       if (subEl) {
         subEl.textContent = done > 0
           ? `Runde ${done} beendet · Kreis tippen / Leertaste`
