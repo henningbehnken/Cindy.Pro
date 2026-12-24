@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.45.0" />
-  <title>CINDY PRO v3.45.0</title>
+  <meta name="application-version" content="3.45.2" />
+  <title>CINDY PRO v3.45.2</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -141,7 +141,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.45.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.45.2</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -528,7 +528,7 @@
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2">
               <h2 class="text-xs font-black uppercase tracking-wider text-white">🎖️ Achievements</h2>
-              <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 81</span>
+              <span id="achievements-counter-badge" class="px-2 py-0.5 rounded-lg bg-volt/15 border border-volt/40 font-mono text-[10px] font-black text-volt">0 / 100</span>
             </div>
             <div class="flex bg-boxBg rounded-xl p-0.5 border border-slate-800 text-[10px] font-extrabold">
               <button id="ach-filter-all" onclick="setAchievementFilter('all')" class="px-2 py-0.5 rounded-lg bg-volt text-boxBg">Alle</button>
@@ -1257,7 +1257,7 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.45.0';
+    const APP_VERSION = '3.45.2';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
   { v: '3.44.0', date: '2026-12-24', title: 'Code-Cleanup & Bugfix-Refactor (Clean Edition)', items: [
@@ -3032,64 +3032,165 @@
         return std <= 2.0;
       });
 
+      // Zusätzliche Hilfswerte für 100 Achievements
+      const hasAnySplitUnder = (sec) => ctx.bestSplit !== null && ctx.bestSplit < sec;
+      const hasMaxRoundsAtLeast = (r) => ctx.maxRounds >= r;
+      const hasTotalWorkouts = (n) => ctx.list.length >= n;
+      const hasScaled = ctx.list.some(w => !isRx(w));
+      const hasAmrap = ctx.list.some(w => modeOf(w) === 'amrap');
+      const hasForTime = ctx.list.some(w => modeOf(w) === 'fortime');
+      const hasNote = ctx.list.some(w => (w.notes || '').trim().length > 0);
+      const hasBottleneck = ctx.list.some(w => Boolean(w.bottleneck));
+      const hasAllBottlenecks = ['pullups', 'pushups', 'squats', 'cardio'].every(bn => ctx.list.some(w => w.bottleneck === bn));
+      const hasMaxRpe = ctx.list.some(w => Number(w.rpe) === 10);
+      const hasLowRpe = ctx.list.some(w => Number(w.rpe) > 0 && Number(w.rpe) <= 6);
+      const hasWeekendWod = ctx.list.some(w => {
+        if (!w.date) return false;
+        const d = new Date(w.date + 'T12:00:00').getDay();
+        return d === 0 || d === 6;
+      });
+      const hasMondayWod = ctx.list.some(w => w.date && new Date(w.date + 'T12:00:00').getDay() === 1);
+      const hasFridayWod = ctx.list.some(w => w.date && new Date(w.date + 'T12:00:00').getDay() === 5);
+      const hasSundayWod = ctx.list.some(w => w.date && new Date(w.date + 'T12:00:00').getDay() === 0);
+      const hasExact20 = ctx.rx.some(w => w.rounds === 20);
+      const hasExcludedSplit = ctx.list.some(w => Array.isArray(w.excludedSplitIndices) && w.excludedSplitIndices.length > 0);
+      const hasSub16 = ctx.bestTime !== null && ctx.bestTime < 960;
+      const hasSub15 = ctx.bestTime !== null && ctx.bestTime < 900;
+      const hasFriends = Array.isArray(friendPrs) && friendPrs.length > 0;
+      const has3Friends = Array.isArray(friendPrs) && friendPrs.length >= 3;
+      const hasVoiceCommands = ctx.list.some(w => Array.isArray(w.roundExercises) && w.roundExercises.some(ex => ex && (ex.pull || ex.push || ex.squat)));
+      const hasHrPeak185 = ctx.list.some(w => Number.isFinite(w.maxHr) && w.maxHr >= 185);
+      const hasHrZoneChill = ctx.list.some(w => Number.isFinite(w.avgHr) && w.avgHr > 30 && w.avgHr <= 145);
+      const uniqueMonths = new Set(ctx.list.map(w => (w.date || '').slice(0, 7)).filter(Boolean)).size;
+      const streakCur = Math.max(ctx.streak.currentStreak || 0, ctx.streak.dailyCurrent || 0, ctx.streak.eodCurrent || 0);
+      const streakLong = Math.max(ctx.streak.longestStreak || 0, ctx.streak.dailyLongest || 0, ctx.streak.eodLongest || 0);
+      const weeklyCur = ctx.streak.weeklyCurrent || 0;
+      const weeklyLong = ctx.streak.weeklyLongest || 0;
+      const hasAllReadyChecks = (typeof checklistState !== 'undefined' && checklistState.length > 0 && checklistState.every(Boolean)) &&
+                                (typeof mobilityState !== 'undefined' && mobilityState.length > 0 && mobilityState.every(Boolean));
+
       return [
-        { id: 'a1',  icon: '🩸', title: 'Erster Blutstropfen', desc: '1. Cindy-Workout abgeschlossen', unlocked: ctx.list.length >= 1 },
-        { id: 'a2',  icon: '🌱', title: 'Aller Anfang', desc: '3 Workouts geloggt', unlocked: ctx.list.length >= 3 },
-        { id: 'a3',  icon: '🏋️', title: 'Stammgast in der Box', desc: '5 Workouts geloggt', unlocked: ctx.list.length >= 5 },
-        { id: 'a4',  icon: '🔟', title: 'Zweistellig', desc: '10 Workouts abgeschlossen', unlocked: ctx.list.length >= 10 },
-        { id: 'a5',  icon: '🎖️', title: 'Cindy-Veteran', desc: '25 Workouts abgeschlossen', unlocked: ctx.list.length >= 25 },
-        { id: 'a6',  icon: '👑', title: 'Legende der Stange', desc: '50 Workouts abgeschlossen', unlocked: ctx.list.length >= 50 },
-        { id: 'a7',  icon: '🏁', title: '20-Runden-Finisher', desc: 'Ein RX-WOD mit 20+ Runden beendet', unlocked: ctx.maxRounds >= 20 },
-        { id: 'a8',  icon: '🔥', title: 'Firebreather', desc: '21+ Runden in einem RX-WOD', unlocked: ctx.maxRounds >= 21 },
-        { id: 'a9',  icon: '🏅', title: 'Sub-20 Club', desc: '20 RX-Runden unter 20:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1200 },
-        { id: 'a10', icon: '⚡', title: 'Sub-19 Express', desc: '20 RX-Runden unter 19:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1140 },
-        { id: 'a11', icon: '🚀', title: 'Sub-18 Rakete', desc: '20 RX-Runden unter 18:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1080 },
-        { id: 'a12', icon: '💨', title: 'Sub-17 Überschall', desc: '20 RX-Runden unter 17:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1020 },
-        { id: 'a13', icon: '🌟', title: 'Games-Standard', desc: '25+ Runden in einem RX-WOD', unlocked: ctx.maxRounds >= 25 },
-        { id: 'a14', icon: '🦄', title: '30-Runden-Mythos', desc: '30+ Runden in einem RX-WOD', unlocked: ctx.maxRounds >= 30 },
-        { id: 'a15', icon: '🎩', title: 'Hattrick Sub-20', desc: '3× unter 20:00 Min gefinisht', unlocked: ctx.sub20Count >= 3 },
-        { id: 'a16', icon: '🔥', title: 'Sub-18 Serien-Täter', desc: '3× unter 18:00 Min gefinisht', unlocked: ctx.sub18Count >= 3 },
-        { id: 'a17', icon: '🛵', title: 'Sub-55 Cruiser', desc: 'Eine RX-Runde unter 55s', unlocked: ctx.bestSplit !== null && ctx.bestSplit < 55 },
-        { id: 'a18', icon: '🏎️', title: 'Sub-50 Sprint', desc: 'Eine RX-Runde unter 50s', unlocked: ctx.bestSplit !== null && ctx.bestSplit < 50 },
-        { id: 'a19', icon: '🥷', title: 'Sub-45 Ninja', desc: 'Eine RX-Runde unter 45s', unlocked: ctx.bestSplit !== null && ctx.bestSplit < 45 },
-        { id: 'a20', icon: '✨', title: 'Sub-40 Lichtgeschwindigkeit', desc: 'Eine RX-Runde unter 40s', unlocked: ctx.bestSplit !== null && ctx.bestSplit < 40, secret: true },
-        { id: 'a21', icon: '🚦', title: 'Perfekter Start', desc: 'Runde 1 unter 48s abgeschlossen', unlocked: hasFirstRoundUnder(48) },
-        { id: 'a22', icon: '🧨', title: 'Letzte-Runde-Zünder', desc: 'Letzte Runde mindestens 4s schneller als Ø', unlocked: hasFastLastRound() },
-        { id: 'a23', icon: '📈', title: 'Negative-Split-Meister', desc: '2. Hälfte schneller als 1. Hälfte', unlocked: hasNegativeSplit() },
-        { id: 'a24', icon: '⏱️', title: 'Uhrwerk-Metronom', desc: 'Standardabweichung ≤ 2,0s', unlocked: hasMetronome() },
-        { id: 'a25', icon: '💯', title: '1.000er Club', desc: '1.000 Gesamt-Reps', unlocked: ctx.totalReps >= 1000 },
-        { id: 'a26', icon: '🧱', title: '2.500er Fundament', desc: '2.500 Gesamt-Reps', unlocked: ctx.totalReps >= 2500 },
-        { id: 'a27', icon: '⚔️', title: '5.000+ Reps', desc: '5.000 Gesamt-Reps', unlocked: ctx.totalReps >= 5000 },
-        { id: 'a28', icon: '🏛️', title: '10.000er Titan', desc: '10.000 Gesamt-Reps', unlocked: ctx.totalReps >= 10000 },
-        { id: 'a29', icon: '♾️', title: '25.000er Unsterblich', desc: '25.000 Gesamt-Reps', unlocked: ctx.totalReps >= 25000, secret: true },
-        { id: 'a30', icon: '💪', title: '500 Klimmzüge', desc: '500 Pull-ups gesamt', unlocked: ctx.totalRounds * 5 >= 500 },
-        { id: 'a31', icon: '🔥', title: '1.000 Liegestütze', desc: '1.000 Push-ups gesamt', unlocked: ctx.totalRounds * 10 >= 1000 },
-        { id: 'a32', icon: '🦵', title: '3.000 Air Squats', desc: '3.000 Air Squats gesamt', unlocked: ctx.totalRounds * 15 >= 3000 },
-        { id: 'a33', icon: '❤️', title: 'Puls-Tracker', desc: '1. WOD mit Herzfrequenz-Gurt', unlocked: ctx.hrWorkouts.length >= 1 },
-        { id: 'a34', icon: '📊', title: 'Kardio-Analyst', desc: '5 WODs mit Herzfrequenz-Gurt', unlocked: ctx.hrWorkouts.length >= 5 },
-        { id: 'a35', icon: '🫀', title: 'Herz aus Stahl', desc: 'Ø Puls unter 160 BPM bei 20+ Rnd', unlocked: ctx.rx.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr < 160) },
-        { id: 'a36', icon: '🧊', title: 'Eiskalter Killer', desc: 'Sub-20 mit Ø Puls unter 165 BPM', unlocked: ctx.ftAsc.some(w => w.benchSec < 1200 && Number.isFinite(w.avgHr) && w.avgHr < 165), secret: true },
-        { id: 'a37', icon: '🔄', title: '100 Runden Gesamtsumme', desc: '100 Runden insgesamt', unlocked: ctx.totalRounds >= 100 },
-        { id: 'a38', icon: '🎠', title: '250 Runden Karussell', desc: '250 Runden insgesamt', unlocked: ctx.totalRounds >= 250 },
-        { id: 'a39', icon: '🪐', title: '500 Runden Orbit', desc: '500 Runden insgesamt', unlocked: ctx.totalRounds >= 500 },
-        { id: 'a40', icon: '🧗', title: 'Fortschritts-Kletterer', desc: '2× neue 20-Rnd-Bestzeit', unlocked: ctx.ftAsc.length >= 2 && ctx.ftAsc[ctx.ftAsc.length - 1].benchSec < ctx.ftAsc[0].benchSec },
-        { id: 'a41', icon: '📸', title: 'Beweisfoto', desc: '1 WOD mit Selfie gespeichert', unlocked: ctx.selfieCount >= 1 },
-        { id: 'a42', icon: '🖼️', title: 'Schweiß-Galerie', desc: 'Vorher & Nachher Selfie in einem WOD', unlocked: ctx.bothSelfiesCount >= 1 },
-        { id: 'a43', icon: '✅', title: 'Durchgezogen', desc: '1 WOD komplett ohne Pause', unlocked: ctx.cleanCount >= 1 },
-        { id: 'a44', icon: '🛡️', title: 'Kein Stopp (5×)', desc: '5 WODs ohne Pause', unlocked: ctx.cleanCount >= 5 },
-        { id: 'a45', icon: '💎', title: 'Unbrechbar (10×)', desc: '10 WODs ohne Pause', unlocked: ctx.cleanCount >= 10 },
-        { id: 'a46', icon: '🏃', title: '20 Runden nonstop', desc: '20+ RX-Runden ohne Pause', unlocked: ctx.maxCleanRounds >= 20 },
-        { id: 'a47', icon: '🥇', title: 'Sub-20 ohne Pause', desc: 'Sub-20 RX ohne Pause', unlocked: ctx.bestCleanTime !== null && ctx.bestCleanTime < 1200 },
-        { id: 'a48', icon: '⚔️', title: 'Eisen-Disziplin (3×)', desc: '3× Sub-20 ohne Pause', unlocked: ctx.sub20CleanCount >= 3 },
-        { id: 'a49', icon: '🔥', title: 'Warmgelaufen', desc: '150+ kcal in einem WOD', unlocked: ctx.maxWodKcal >= 150 },
-        { id: 'a50', icon: '🌋', title: 'Ofen läuft', desc: '250+ kcal in einem WOD', unlocked: ctx.maxWodKcal >= 250 },
-        { id: 'a51', icon: '🚀', title: 'Nachbrenner', desc: '350+ kcal in einem WOD', unlocked: ctx.maxWodKcal >= 350 },
-        { id: 'a52', icon: '🎯', title: 'Erstes Tausend', desc: '1.000 kcal gesamt verbrannt', unlocked: ctx.totalKcal >= 1000 },
-        { id: 'a53', icon: '🔥', title: 'Dauerbrenner', desc: '5.000 kcal gesamt verbrannt', unlocked: ctx.totalKcal >= 5000 },
-        { id: 'a54', icon: '⚙️', title: '10K-Maschine', desc: '10.000 kcal gesamt verbrannt', unlocked: ctx.totalKcal >= 10000 },
-        { id: 'a55', icon: '🪪', title: 'Profil komplett', desc: 'Nickname hinterlegt', unlocked: Boolean(settings.nickname && settings.nickname.trim()) },
-        { id: 'a56', icon: '🤳', title: 'Gesicht der Box', desc: 'Profilbild hochgeladen', unlocked: Boolean(settings.avatarDataUrl) },
-        { id: 'a57', icon: '☀️', title: 'Tageslicht-Athlet', desc: 'Hell-Design aktiviert', unlocked: settings.theme === 'light' }
+        // 1–10: Workouts & Konstanz (Basis)
+        { id: 'a1',  icon: '🩸', title: 'Erster Blutstropfen', desc: '1. Cindy-Workout abgeschlossen', unlocked: hasTotalWorkouts(1) },
+        { id: 'a2',  icon: '🌱', title: 'Aller Anfang', desc: '3 Workouts geloggt', unlocked: hasTotalWorkouts(3) },
+        { id: 'a3',  icon: '🏋️', title: 'Stammgast in der Box', desc: '5 Workouts geloggt', unlocked: hasTotalWorkouts(5) },
+        { id: 'a4',  icon: '🔟', title: 'Zweistellig', desc: '10 Workouts abgeschlossen', unlocked: hasTotalWorkouts(10) },
+        { id: 'a5',  icon: '🎖️', title: 'Cindy-Veteran', desc: '25 Workouts abgeschlossen', unlocked: hasTotalWorkouts(25) },
+        { id: 'a6',  icon: '👑', title: 'Legende der Stange', desc: '50 Workouts abgeschlossen', unlocked: hasTotalWorkouts(50) },
+        { id: 'a7',  icon: '💯', title: 'Centurion', desc: '100 Workouts abgeschlossen', unlocked: hasTotalWorkouts(100), secret: true },
+        { id: 'a8',  icon: '🗓️', title: 'Quartals-Athlet', desc: 'In 3 verschiedenen Monaten trainiert', unlocked: uniqueMonths >= 3 },
+        { id: 'a9',  icon: '📆', title: 'Halbjahres-Treue', desc: 'In 6 verschiedenen Monaten trainiert', unlocked: uniqueMonths >= 6 },
+        { id: 'a10', icon: '🎆', title: 'Ganzjahres-Tier', desc: 'In 12 verschiedenen Monaten trainiert', unlocked: uniqueMonths >= 12, secret: true },
+
+        // 11–20: Runden & Benchmarks
+        { id: 'a11', icon: '🥉', title: 'Erste 10 Runden', desc: '10+ RX-Runden in einem WOD', unlocked: hasMaxRoundsAtLeast(10) },
+        { id: 'a12', icon: '🥈', title: 'Halbe Miete', desc: '15+ RX-Runden in einem WOD', unlocked: hasMaxRoundsAtLeast(15) },
+        { id: 'a13', icon: '🏁', title: '20-Runden-Finisher', desc: 'Ein RX-WOD mit 20+ Runden beendet', unlocked: hasMaxRoundsAtLeast(20) },
+        { id: 'a14', icon: '🔥', title: 'Firebreather', desc: '21+ Runden in einem RX-WOD', unlocked: hasMaxRoundsAtLeast(21) },
+        { id: 'a15', icon: '💥', title: '23-Runden-Biest', desc: '23+ Runden in einem RX-WOD', unlocked: hasMaxRoundsAtLeast(23) },
+        { id: 'a16', icon: '🌟', title: 'Games-Standard', desc: '25+ Runden in einem RX-WOD', unlocked: hasMaxRoundsAtLeast(25) },
+        { id: 'a17', icon: '🚀', title: '27-Runden-Ziel', desc: '27+ Runden in einem RX-WOD', unlocked: hasMaxRoundsAtLeast(27) },
+        { id: 'a18', icon: '🦄', title: '30-Runden-Mythos', desc: '30+ Runden in einem RX-WOD', unlocked: hasMaxRoundsAtLeast(30), secret: true },
+        { id: 'a19', icon: '🎯', title: 'Punktlandung 20', desc: 'Exakt 20 Runden in einem RX-WOD', unlocked: hasExact20 },
+        { id: 'a20', icon: '⚖️', title: 'Beide Welten', desc: 'Sowohl AMRAP als auch For Time absolviert', unlocked: hasAmrap && hasForTime },
+
+        // 21–30: Zeiten (Sub-20 bis Sub-15)
+        { id: 'a21', icon: '🏅', title: 'Sub-20 Club', desc: '20 RX-Runden unter 20:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1200 },
+        { id: 'a22', icon: '⚡', title: 'Sub-19 Express', desc: '20 RX-Runden unter 19:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1140 },
+        { id: 'a23', icon: '🚀', title: 'Sub-18 Rakete', desc: '20 RX-Runden unter 18:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1080 },
+        { id: 'a24', icon: '💨', title: 'Sub-17 Überschall', desc: '20 RX-Runden unter 17:00 Min', unlocked: ctx.bestTime !== null && ctx.bestTime < 1020 },
+        { id: 'a25', icon: '☄️', title: 'Sub-16 Mythos', desc: '20 RX-Runden unter 16:00 Min', unlocked: hasSub16, secret: true },
+        { id: 'a26', icon: '👑', title: 'Sub-15 Gott-Modus', desc: '20 RX-Runden unter 15:00 Min', unlocked: hasSub15, secret: true },
+        { id: 'a27', icon: '🎩', title: 'Hattrick Sub-20', desc: '3× unter 20:00 Min gefinisht', unlocked: ctx.sub20Count >= 3 },
+        { id: 'a28', icon: '💎', title: 'Stammkunde Sub-20', desc: '10× unter 20:00 Min gefinisht', unlocked: ctx.sub20Count >= 10 },
+        { id: 'a29', icon: '🔥', title: 'Sub-18 Serien-Täter', desc: '3× unter 18:00 Min gefinisht', unlocked: ctx.sub18Count >= 3 },
+        { id: 'a30', icon: '🧗', title: 'Fortschritts-Kletterer', desc: 'Neue 20-Rnd-Bestzeit aufgestellt', unlocked: ctx.ftAsc.length >= 2 && ctx.ftAsc[ctx.ftAsc.length - 1].benchSec < ctx.ftAsc[0].benchSec },
+
+        // 31–40: Splits & Pacing
+        { id: 'a31', icon: '🛵', title: 'Sub-55 Cruiser', desc: 'Eine RX-Runde unter 55s', unlocked: hasAnySplitUnder(55) },
+        { id: 'a32', icon: '🏎️', title: 'Sub-50 Sprint', desc: 'Eine RX-Runde unter 50s', unlocked: hasAnySplitUnder(50) },
+        { id: 'a33', icon: '🥷', title: 'Sub-45 Ninja', desc: 'Eine RX-Runde unter 45s', unlocked: hasAnySplitUnder(45) },
+        { id: 'a34', icon: '✨', title: 'Sub-40 Lichtgeschwindigkeit', desc: 'Eine RX-Runde unter 40s', unlocked: hasAnySplitUnder(40), secret: true },
+        { id: 'a35', icon: '⚡', title: 'Sub-35 Warp-Antrieb', desc: 'Eine RX-Runde unter 35s', unlocked: hasAnySplitUnder(35), secret: true },
+        { id: 'a36', icon: '🚦', title: 'Perfekter Start', desc: 'Runde 1 unter 48s abgeschlossen', unlocked: hasFirstRoundUnder(48) },
+        { id: 'a37', icon: '🧨', title: 'Letzte-Runde-Zünder', desc: 'Letzte Runde mindestens 4s schneller als Ø', unlocked: hasFastLastRound() },
+        { id: 'a38', icon: '📈', title: 'Negative-Split-Meister', desc: '2. Hälfte schneller als 1. Hälfte', unlocked: hasNegativeSplit() },
+        { id: 'a39', icon: '⏱️', title: 'Uhrwerk-Metronom', desc: 'Standardabweichung ≤ 2,0s', unlocked: hasMetronome() },
+        { id: 'a40', icon: '🏷️', title: 'Daten-Perfektionist', desc: 'Einen Ausreißer-Split bereinigt', unlocked: hasExcludedSplit },
+
+        // 41–50: Gesamt-Reps & Übungen
+        { id: 'a41', icon: '💯', title: '1.000er Club', desc: '1.000 Gesamt-Reps', unlocked: ctx.totalReps >= 1000 },
+        { id: 'a42', icon: '🧱', title: '2.500er Fundament', desc: '2.500 Gesamt-Reps', unlocked: ctx.totalReps >= 2500 },
+        { id: 'a43', icon: '⚔️', title: '5.000+ Reps', desc: '5.000 Gesamt-Reps', unlocked: ctx.totalReps >= 5000 },
+        { id: 'a44', icon: '🏛️', title: '10.000er Titan', desc: '10.000 Gesamt-Reps', unlocked: ctx.totalReps >= 10000 },
+        { id: 'a45', icon: '♾️', title: '25.000er Unsterblich', desc: '25.000 Gesamt-Reps', unlocked: ctx.totalReps >= 25000, secret: true },
+        { id: 'a46', icon: '💪', title: '500 Klimmzüge', desc: '500 Pull-ups gesamt', unlocked: ctx.totalRounds * 5 >= 500 },
+        { id: 'a47', icon: '🦍', title: '1.500 Klimmzüge', desc: '1.500 Pull-ups gesamt', unlocked: ctx.totalRounds * 5 >= 1500 },
+        { id: 'a48', icon: '🔥', title: '1.000 Liegestütze', desc: '1.000 Push-ups gesamt', unlocked: ctx.totalRounds * 10 >= 1000 },
+        { id: 'a49', icon: '🦾', title: '3.000 Liegestütze', desc: '3.000 Push-ups gesamt', unlocked: ctx.totalRounds * 10 >= 3000 },
+        { id: 'a50', icon: '🦵', title: '3.000 Air Squats', desc: '3.000 Air Squats gesamt', unlocked: ctx.totalRounds * 15 >= 3000 },
+
+        // 51–58: Runden-Summe & Herzfrequenz
+        { id: 'a51', icon: '🔄', title: '100 Runden Gesamtsumme', desc: '100 Runden insgesamt', unlocked: ctx.totalRounds >= 100 },
+        { id: 'a52', icon: '🎠', title: '250 Runden Karussell', desc: '250 Runden insgesamt', unlocked: ctx.totalRounds >= 250 },
+        { id: 'a53', icon: '🪐', title: '500 Runden Orbit', desc: '500 Runden insgesamt', unlocked: ctx.totalRounds >= 500 },
+        { id: 'a54', icon: '🌌', title: '1.000 Runden Galaxie', desc: '1.000 Runden insgesamt', unlocked: ctx.totalRounds >= 1000, secret: true },
+        { id: 'a55', icon: '❤️', title: 'Puls-Tracker', desc: '1. WOD mit Herzfrequenz-Gurt', unlocked: ctx.hrWorkouts.length >= 1 },
+        { id: 'a56', icon: '📊', title: 'Kardio-Analyst', desc: '5 WODs mit Herzfrequenz-Gurt', unlocked: ctx.hrWorkouts.length >= 5 },
+        { id: 'a57', icon: '🫀', title: 'Herz aus Stahl', desc: 'Ø Puls unter 160 BPM bei 20+ Rnd', unlocked: ctx.rx.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr < 160) },
+        { id: 'a58', icon: '🧊', title: 'Eiskalter Killer', desc: 'Sub-20 mit Ø Puls unter 165 BPM', unlocked: ctx.ftAsc.some(w => w.benchSec < 1200 && Number.isFinite(w.avgHr) && w.avgHr < 165), secret: true },
+
+        // 59–66: Streaks (Täglich / Alle 2 Tage / Weekly)
+        { id: 'a59', icon: '🔥', title: 'Mini-Serie (3)', desc: '3er Streak (Täglich oder Alle 2 Tage)', unlocked: streakLong >= 3 || streakCur >= 3 },
+        { id: 'a60', icon: '🔥', title: 'Heiße Woche (7)', desc: '7er Streak (Täglich oder Alle 2 Tage)', unlocked: streakLong >= 7 || streakCur >= 7 },
+        { id: 'a61', icon: '⚡', title: 'Zwei-Wochen-Feuer (14)', desc: '14er Streak erreicht', unlocked: streakLong >= 14 || streakCur >= 14 },
+        { id: 'a62', icon: '🏆', title: 'Monats-Serie (30)', desc: '30er Streak erreicht', unlocked: streakLong >= 30 || streakCur >= 30, secret: true },
+        { id: 'a63', icon: '📅', title: 'Wochenziel-Starter', desc: '1 Woche im Weekly Streak erfüllt', unlocked: weeklyLong >= 1 || weeklyCur >= 1 },
+        { id: 'a64', icon: '📅', title: 'Dranbleiber (4w)', desc: '4 Wochen in Folge Wochenziel erfüllt', unlocked: weeklyLong >= 4 || weeklyCur >= 4 },
+        { id: 'a65', icon: '📅', title: 'Quartals-Maschine (12w)', desc: '12 Wochen in Folge Wochenziel erfüllt', unlocked: weeklyLong >= 12 || weeklyCur >= 12, secret: true },
+        { id: 'a66', icon: '🌅', title: 'Montags-Macher', desc: 'Ein WOD an einem Montag absolviert', unlocked: hasMondayWod },
+
+        // 67–74: Wochentage, RPE & Disziplin
+        { id: 'a67', icon: '🎉', title: 'Friday Night Lights', desc: 'Ein WOD an einem Freitag absolviert', unlocked: hasFridayWod },
+        { id: 'a68', icon: '🛋️', title: 'Wochenend-Krieger', desc: 'Ein WOD am Samstag oder Sonntag', unlocked: hasWeekendWod },
+        { id: 'a69', icon: '☀️', title: 'Sunday Grind', desc: 'Ein WOD an einem Sonntag absolviert', unlocked: hasSundayWod },
+        { id: 'a70', icon: '✅', title: 'Durchgezogen', desc: '1 WOD komplett ohne Pause', unlocked: ctx.cleanCount >= 1 },
+        { id: 'a71', icon: '🛡️', title: 'Kein Stopp (5×)', desc: '5 WODs ohne Pause', unlocked: ctx.cleanCount >= 5 },
+        { id: 'a72', icon: '💎', title: 'Unbrechbar (10×)', desc: '10 WODs ohne Pause', unlocked: ctx.cleanCount >= 10 },
+        { id: 'a73', icon: '🏃', title: '20 Runden nonstop', desc: '20+ RX-Runden ohne Pause', unlocked: ctx.maxCleanRounds >= 20 },
+        { id: 'a74', icon: '🥇', title: 'Sub-20 ohne Pause', desc: 'Sub-20 RX ohne Pause', unlocked: ctx.bestCleanTime !== null && ctx.bestCleanTime < 1200 },
+
+        // 75–82: Kalorien & Leistung
+        { id: 'a75', icon: '⚔️', title: 'Eisen-Disziplin (3×)', desc: '3× Sub-20 ohne Pause', unlocked: ctx.sub20CleanCount >= 3 },
+        { id: 'a76', icon: '🔥', title: 'Warmgelaufen', desc: '150+ kcal in einem WOD', unlocked: ctx.maxWodKcal >= 150 },
+        { id: 'a77', icon: '🌋', title: 'Ofen läuft', desc: '250+ kcal in einem WOD', unlocked: ctx.maxWodKcal >= 250 },
+        { id: 'a78', icon: '🚀', title: 'Nachbrenner', desc: '350+ kcal in einem WOD', unlocked: ctx.maxWodKcal >= 350 },
+        { id: 'a79', icon: '🎯', title: 'Erstes Tausend', desc: '1.000 kcal gesamt verbrannt', unlocked: ctx.totalKcal >= 1000 },
+        { id: 'a80', icon: '🔥', title: 'Dauerbrenner', desc: '5.000 kcal gesamt verbrannt', unlocked: ctx.totalKcal >= 5000 },
+        { id: 'a81', icon: '⚙️', title: '10K-Maschine', desc: '10.000 kcal gesamt verbrannt', unlocked: ctx.totalKcal >= 10000 },
+        { id: 'a82', icon: '☄️', title: 'Legenden-Motor', desc: '25.000 kcal gesamt verbrannt', unlocked: ctx.totalKcal >= 25000, secret: true },
+
+        // 83–90: Community, Selfies & App-Features
+        { id: 'a83', icon: '📸', title: 'Beweisfoto', desc: '1 WOD mit Selfie gespeichert', unlocked: ctx.selfieCount >= 1 },
+        { id: 'a84', icon: '🖼️', title: 'Schweiß-Galerie', desc: 'Vorher & Nachher Selfie in einem WOD', unlocked: ctx.bothSelfiesCount >= 1 },
+        { id: 'a85', icon: '🪪', title: 'Profil komplett', desc: 'Nickname hinterlegt', unlocked: Boolean(settings.nickname && settings.nickname.trim()) },
+        { id: 'a86', icon: '🤳', title: 'Gesicht der Box', desc: 'Profilbild hochgeladen', unlocked: Boolean(settings.avatarDataUrl) },
+        { id: 'a87', icon: '☀️', title: 'Tageslicht-Athlet', desc: 'Hell-Design aktiviert', unlocked: settings.theme === 'light' },
+        { id: 'a88', icon: '🤝', title: 'Erster Herausforderer', desc: '1 Freund im Leaderboard', unlocked: hasFriends },
+        { id: 'a89', icon: '🏟️', title: 'Box-Crew', desc: '3+ Freunde im Leaderboard', unlocked: has3Friends },
+        { id: 'a90', icon: '🎙️', title: 'Hands-Free Pro', desc: 'Sprachbefehle in einem WOD genutzt', unlocked: hasVoiceCommands },
+
+        // 91–100: Secret, Details & Mastery
+        { id: 'a91', icon: '📝', title: 'Tagebuch-Schreiber', desc: 'Notiz zu einem Workout gespeichert', unlocked: hasNote },
+        { id: 'a92', icon: '🔍', title: 'Schwachstellen-Scan', desc: 'Ersten Engpass (Bottleneck) getaggt', unlocked: hasBottleneck },
+        { id: 'a93', icon: '🧩', title: 'Komplett-Analyse', desc: 'Alle 4 Engpässe mindestens 1× getaggt', unlocked: hasAllBottlenecks, secret: true },
+        { id: 'a94', icon: '💀', title: 'All-Out (RPE 10)', desc: 'Ein WOD mit RPE 10 abgeschlossen', unlocked: hasMaxRpe },
+        { id: 'a95', icon: '😌', title: 'Technik-Tag', desc: 'Ein WOD locker mit RPE ≤ 6 geloggt', unlocked: hasLowRpe, secret: true },
+        { id: 'a96', icon: '🪜', title: 'Schlau skaliert', desc: 'Eine Scaled-Session sauber geloggt', unlocked: hasScaled },
+        { id: 'a97', icon: '✅', title: 'Voll vorbereitet', desc: 'Alle 7 Pre-WOD Checks abgehakt', unlocked: hasAllReadyChecks },
+        { id: 'a98', icon: '🌋', title: 'Redline (185+ BPM)', desc: 'Maximalpuls ≥ 185 BPM erreicht', unlocked: hasHrPeak185, secret: true },
+        { id: 'a99', icon: '🧘', title: 'Cool & Calm', desc: 'WOD mit Ø Puls ≤ 145 BPM absolviert', unlocked: hasHrZoneChill, secret: true },
+        { id: 'a100', icon: '🦾', title: 'Unaufhaltsam (25×)', desc: '25 WODs komplett ohne Pause', unlocked: ctx.cleanCount >= 25, secret: true }
       ];
     }
 
