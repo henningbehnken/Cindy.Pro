@@ -987,6 +987,28 @@
           </div>
           <input id="voice-commands-toggle" type="checkbox" checked onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
         </label>
+        <div class="bg-boxBg border border-slate-800 rounded-2xl p-3 space-y-2 mt-2">
+          <div class="text-xs font-extrabold text-white">🗣️ Eigene Sprachbefehle (kommagetrennt)</div>
+          <div class="text-[10px] text-slate-400">Ein oder mehrere Wörter pro Befehl eingeben (Groß-/Kleinschreibung egal).</div>
+          <div class="grid grid-cols-1 gap-2 pt-1">
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Pull-ups
+              <input id="vk-pull" type="text" onchange="saveSettings()" placeholder="z.B. pull, stange, ziehen"
+                class="mt-1 w-full bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-volt" />
+            </label>
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Push-ups
+              <input id="vk-push" type="text" onchange="saveSettings()" placeholder="z.B. push, boden, drücken"
+                class="mt-1 w-full bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-volt" />
+            </label>
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Squats
+              <input id="vk-squat" type="text" onchange="saveSettings()" placeholder="z.B. squat, squad, beine"
+                class="mt-1 w-full bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-volt" />
+            </label>
+            <label class="text-[10px] font-bold text-slate-400 uppercase">Nächste Runde
+              <input id="vk-round" type="text" onchange="saveSettings()" placeholder="z.B. runde, next, fertig"
+                class="mt-1 w-full bg-boxElevated border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-volt" />
+            </label>
+          </div>
+        </div>
       </div>
 
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
@@ -1422,6 +1444,12 @@
       voiceCoachEnabled: true,
       milestoneCoachEnabled: true,
       voiceCommandsEnabled: true,
+      voiceKeywords: {
+        pull: 'pull, pulls, klimmzug, ziehen',
+        push: 'push, liegestütz, drücken',
+        squat: 'squat, squats, squad, kniebeuge',
+        round: 'round, runde, weiter, fertig'
+      },
       streakMode: 'daily',
       weeklyGoalWorkouts: 3,
       age: 32,
@@ -4191,6 +4219,14 @@
       ['hrCoachingEnabled', 'soundEnabled', 'voiceCoachEnabled', 'milestoneCoachEnabled', 'autoSendEmail'].forEach(k => {
         if (typeof s[k] === 'boolean') out[k] = s[k];
       });
+      if (s.voiceKeywords && typeof s.voiceKeywords === 'object') {
+        out.voiceKeywords = {
+          pull: String(s.voiceKeywords.pull || '').slice(0, 120),
+          push: String(s.voiceKeywords.push || '').slice(0, 120),
+          squat: String(s.voiceKeywords.squat || '').slice(0, 120),
+          round: String(s.voiceKeywords.round || '').slice(0, 120)
+        };
+      }
       return out;
     }
 
@@ -4884,6 +4920,12 @@
       settings.milestoneCoachEnabled = document.getElementById('milestone-toggle').checked;
       const vcElSave = document.getElementById('voice-commands-toggle');
       if (vcElSave) settings.voiceCommandsEnabled = vcElSave.checked;
+      settings.voiceKeywords = {
+        pull: (document.getElementById('vk-pull')?.value || '').trim(),
+        push: (document.getElementById('vk-push')?.value || '').trim(),
+        squat: (document.getElementById('vk-squat')?.value || '').trim(),
+        round: (document.getElementById('vk-round')?.value || '').trim()
+      };
       settings.webhookUrl = document.getElementById('make-webhook-input').value.trim();
       settings.recipientEmail = document.getElementById('make-email-input').value.trim();
       settings.autoSendEmail = document.getElementById('make-autosend-toggle').checked;
@@ -4937,6 +4979,11 @@
       if (rstBtn) { rstBtn.disabled = workouts.length === 0; rstBtn.classList.toggle('opacity-40', workouts.length === 0); }
       updateAvatarUI();
       updateBodyMetricsUI();
+      const vk = settings.voiceKeywords || DEFAULT_SETTINGS.voiceKeywords;
+      ['pull', 'push', 'squat', 'round'].forEach(k => {
+        const el = document.getElementById(`vk-${k}`);
+        if (el && document.activeElement !== el) el.value = vk[k] || '';
+      });
     }
     function sortWorkouts() { workouts.sort((a, b) => b.date.localeCompare(a.date)); }
     const PHOTO_DB_NAME = 'cindy_pro_photos_v1';
@@ -5225,18 +5272,34 @@
       }
     }
 
+    function parseVoiceKeywords(raw) {
+      return String(raw || '')
+        .toLowerCase()
+        .split(/[,;\n]+/)
+        .map(w => w.trim())
+        .filter(w => w.length > 0);
+    }
+
+    function matchCustomVoiceCommand(transcript) {
+      const text = String(transcript || '').toLowerCase().trim();
+      if (!text) return null;
+      const vk = settings.voiceKeywords || DEFAULT_SETTINGS.voiceKeywords;
+      const order = ['round', 'pull', 'push', 'squat'];
+      for (const key of order) {
+        const words = parseVoiceKeywords(vk[key]);
+        if (words.some(word => text.includes(word))) {
+          return key;
+        }
+      }
+      return null;
+    }
+
     function handleVoiceTranscript(text) {
       if (wodTimer.status !== 'running') return;
       const now = Date.now();
-      let matched = null;
-
-      if (VOICE_CMD_PATTERNS.round.test(text)) matched = 'round';
-      else if (VOICE_CMD_PATTERNS.pull.test(text)) matched = 'pull';
-      else if (VOICE_CMD_PATTERNS.push.test(text)) matched = 'push';
-      else if (VOICE_CMD_PATTERNS.squat.test(text)) matched = 'squat';
-
+      const matched = matchCustomVoiceCommand(text);
       if (!matched) return;
-      if (matched === voiceCmd.lastCmd && (now - voiceCmd.lastCmdAt) < 1800) return;
+      if (matched === voiceCmd.lastCmd && (now - voiceCmd.lastCmdAt) < 1500) return;
 
       voiceCmd.lastCmd = matched;
       voiceCmd.lastCmdAt = now;
@@ -5255,6 +5318,9 @@
 
       const isEn = !(typeof settings !== 'undefined' && settings.lang === 'de');
       const label = matched === 'squat' ? 'Squats' : matched.charAt(0).toUpperCase() + matched.slice(1);
+      if (typeof showToast === 'function') {
+        showToast(`⏱️ ${label} gestartet${prevFeedback ? ' · ' + prevFeedback : ''}`);
+      }
       speakCoach(`${prevFeedback ? prevFeedback + ' ' : ''}${label} ${isEn ? 'started.' : 'gestartet.'}`, true);
     }
 
