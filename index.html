@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="application-version" content="3.43.0" />
-  <title>CINDY PRO v3.43.0</title>
+  <meta name="application-version" content="3.45.0" />
+  <title>CINDY PRO v3.45.0</title>
   <!-- DSGVO-Hinweis: Für Produktivbetrieb Tailwind lokal kompilieren & Schriften lokal hosten (.woff2) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -100,10 +100,19 @@
       background: #ffffff;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10), 0 0 24px rgba(163, 230, 53, 0.22);
     }
+
+    /* v3.45.0: Accessibility & Keyboard Focus */
+    :focus-visible { outline: 2px solid #ccff00; outline-offset: 2px; border-radius: 6px; }
+    html.light :focus-visible { outline-color: #4d7c0f; }
+    .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 100; background: #ccff00; color: #090c10; padding: 8px 14px; border-radius: 10px; font-weight: 800; font-size: 12px; }
+    .skip-link:focus { left: 12px; }
+    html.light .text-slate-400 { color: #334155 !important; }
+    html.light .text-slate-500, html.light .text-slate-600 { color: #475569 !important; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col bg-boxBg text-slate-100 select-none">
 
+  <a href="#main-content" class="skip-link">Zum Hauptinhalt springen</a>
   <div id="screen-flash-overlay" class="fixed inset-0 pointer-events-none z-50"></div>
 
   <!-- HEADER -->
@@ -132,7 +141,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="font-black tracking-tight text-sm text-white">CINDY PRO</span>
-            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.43.0</span>
+            <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-[10px] font-bold text-cyanBox">v3.45.0</span>
             <span id="header-streak-badge" class="px-1.5 py-0.5 rounded-md bg-amberBox/15 border border-amberBox/40 text-amberBox font-mono font-extrabold text-[10px]" title="Aktueller Streak">🔥 0d</span>
             <span id="header-nickname-badge" class="hidden px-2 py-0.5 rounded-md bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-[10px]"></span>
             <span id="header-level-badge" class="px-2 py-0.5 rounded-md bg-volt/15 border border-volt/40 text-volt font-extrabold text-[10px]">🌱 STARTER</span>
@@ -143,17 +152,17 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <!-- BL-01: Schnell-Button Hell-/Dunkel-Design -->
-        <button id="theme-quick-btn" onclick="toggleTheme()" title="Design umschalten" class="w-8 h-8 rounded-xl bg-boxCard border border-slate-700/80 text-sm flex items-center justify-center active:scale-95 transition">
+        <button id="theme-quick-btn" type="button" onclick="toggleTheme()" title="Design umschalten" aria-label="Farbdesign umschalten (Dunkel/Hell)" class="w-8 h-8 rounded-xl bg-boxCard border border-slate-700/80 text-sm flex items-center justify-center active:scale-95 transition">
           <span id="theme-quick-icon">🌙</span>
         </button>
-        <button id="sound-toggle-btn" onclick="toggleSound()" class="px-2.5 py-1.5 rounded-xl bg-boxCard border border-slate-700/80 text-[11px] font-extrabold text-volt flex items-center gap-1 active:scale-95 transition">
+        <button id="sound-toggle-btn" type="button" onclick="toggleSound()" aria-label="Ton und Sprachausgabe umschalten" class="px-2.5 py-1.5 rounded-xl bg-boxCard border border-slate-700/80 text-[11px] font-extrabold text-volt flex items-center gap-1 active:scale-95 transition">
           <span id="sound-icon">🔊</span><span id="sound-label">AN</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 w-full max-w-xl mx-auto px-3 pt-3 pb-24">
+  <main id="main-content" tabindex="-1" class="flex-1 w-full max-w-xl mx-auto px-3 pt-3 pb-24">
 
     <!-- TAB 1: TIMER -->
     <section id="tab-timer" class="space-y-3">
@@ -263,8 +272,6 @@
           <button onclick="finishWodEarly()" class="py-2.5 px-2 rounded-xl bg-dangerBox/15 border border-dangerBox/40 text-xs font-extrabold text-dangerBox active:scale-95">🏁 Beenden</button>
         </div>
 
-        <!-- LIVE-SPLITS BALKEN-DIAGRAMM -->
-        <div id="recent-splits-container" class="hidden" aria-hidden="true"></div>
 
         <div id="pre-selfie-bar" class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -279,7 +286,7 @@
               <span id="pre-selfie-btn-text">📷 Foto</span>
               <input type="file" accept="image/*" capture="user" onchange="handleSelfieUpload(event, 'before')" class="hidden" />
             </label>
-            <button id="pre-selfie-clear-btn" onclick="clearCurrentSelfie('before')" class="hidden px-2 py-1.5 rounded-xl bg-boxBg border border-slate-800 text-[11px] text-slate-400 hover:text-dangerBox">✕</button>
+            <button id="pre-selfie-clear-btn" type="button" onclick="clearCurrentSelfie('before')" aria-label="Vorher-Selfie entfernen" class="hidden px-2 py-1.5 rounded-xl bg-boxBg border border-slate-800 text-[11px] text-slate-400 hover:text-dangerBox">✕</button>
           </div>
         </div>
       </div>
@@ -661,9 +668,6 @@
               <div id="coach-kcal-method" class="text-[10px] text-slate-400">kcal (letztes)</div>
             </div>
           </div>
-          <div id="coach-hr-meta" class="hidden"></div>
-          <div id="coach-hr-empty" class="hidden"></div>
-          <div id="coach-hr-content" class="hidden"><span id="coach-hr-drift-val"></span></div>
 
           <div id="coach-debrief" class="space-y-1.5 text-[12px] text-slate-200"></div>
 
@@ -845,7 +849,7 @@
         </div>
 
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Dein Athleten-Nickname</label>
+          <label for="athlete-nickname-input" class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Dein Athleten-Nickname</label>
           <div class="flex gap-2">
             <input id="athlete-nickname-input" type="text" maxlength="24" placeholder="z.B. IronMike, BeastMode"
               oninput="handleNicknameInput()" onchange="handleNicknameCommit()"
@@ -1019,17 +1023,17 @@
       <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-3">
         <h2 class="text-xs font-black uppercase tracking-wider text-cyanBox">⚡ Make.com Webhook</h2>
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Webhook-URL</label>
+          <label for="make-webhook-input" class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Webhook-URL</label>
           <input id="make-webhook-input" type="url" placeholder="https://hook.eu1.make.com/…" onchange="saveSettings()"
             class="w-full bg-boxBg border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-volt" />
         </div>
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Empfänger E-Mail</label>
+          <label for="make-email-input" class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Empfänger E-Mail</label>
           <input id="make-email-input" type="email" placeholder="du@beispiel.de" onchange="saveSettings()"
             class="w-full bg-boxBg border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-volt" />
         </div>
         <label class="flex items-center justify-between bg-boxBg border border-slate-800 rounded-2xl p-3 cursor-pointer">
-          <span class="text-xs font-bold text-slate-200">Nach jedem WOD automatisch senden</span>
+          <span class="text-xs font-bold text-slate-200">Nach jedem WOD automatisch senden <span class="block text-[10px] font-normal text-slate-400">Mit Aktivierung stimmst du der Übertragung der Workout-Daten an die angegebene URL zu.</span></span>
           <input id="make-autosend-toggle" type="checkbox" onchange="saveSettings()" class="w-5 h-5 accent-[#ccff00]" />
         </label>
         <button onclick="sendTestWebhook()" class="w-full py-2.5 rounded-xl bg-cyanBox/15 border border-cyanBox/40 text-cyanBox font-extrabold text-xs hover:bg-cyanBox/25 active:scale-95">🧪 Test-Daten senden</button>
@@ -1062,9 +1066,9 @@
         </div>
       </div>
 
-      <div class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
-        <h2 class="text-xs font-black uppercase tracking-wider text-slate-300">⚖️ Haftungsausschluss &amp; Datenschutz</h2>
-        <div class="bg-boxBg border border-slate-800 rounded-2xl p-3 space-y-2 text-[11px] text-slate-400 leading-relaxed">
+      <div id="legal-section" class="bg-boxCard border border-slate-800 rounded-3xl p-4 space-y-2.5">
+        <h2 class="text-xs font-black uppercase tracking-wider text-slate-300">⚖️ Rechtliches, Datenschutz &amp; Impressum</h2>
+        <div class="bg-boxBg border border-slate-800 rounded-2xl p-3 space-y-2.5 text-[11px] text-slate-400 leading-relaxed">
           <p>
             <strong class="text-slate-200">Haftungsausschluss (Gesundheit &amp; Training):</strong>
             Die Nutzung von CINDY PRO erfolgt auf eigene Verantwortung. Alle Trainingszeiten, Pacing-Empfehlungen,
@@ -1072,18 +1076,42 @@
             keine medizinische Beratung oder ärztliche Freigabe. Breche das Training bei Schmerzen, Schwindel oder Unwohlsein sofort ab.
           </p>
           <p>
-            <strong class="text-slate-200">Datenschutz:</strong>
+            <strong class="text-slate-200">Datenschutz (DSGVO):</strong>
             Deine persönlichen Daten, Körperwerte, Workout-Ergebnisse und Fotos werden <strong>nicht auf externen Servern
             gespeichert, ausgewertet oder an Dritte verteilt</strong>. Alle Eingaben bleiben ausschließlich lokal in deinem
-            Browser auf deinem Gerät (sofern du nicht selbst aktiv einen Backup-Export, das Teilen per Code oder einen
-            eigenen Make.com-Webhook nutzt).
+            Browser auf deinem Gerät (<span class="font-mono">localStorage</span> &amp; <span class="font-mono">IndexedDB</span>).
+            Du kannst deine Daten jederzeit im Verlauf oder Setup exportieren (JSON/CSV) oder vollständig löschen.
+          </p>
+          <p>
+            <strong class="text-slate-200">Cookies &amp; Tracking:</strong>
+            CINDY PRO setzt <strong>keine Tracking- oder Marketing-Cookies</strong> und nutzt kein externes Analytics-Tracking.
+            Technisch notwendiger lokaler Browserspeicher wird ausschließlich zum Speichern deiner Workouts und Einstellungen verwendet (TDDDG/TTDSG).
+          </p>
+          <p>
+            <strong class="text-slate-200">Externe Ressourcen (Drittanbieter):</strong>
+            In dieser Datei werden optional Styles/Bibliotheken über CDNs geladen (Tailwind CSS, Chart.js, Google Fonts).
+            Für einen DSGVO-optimierten Produktivbetrieb wird empfohlen, diese Ressourcen lokal zu hosten.
+            Bei aktiver Nutzung des Make.com-Webhooks erfolgt die Übertragung erst nach deiner ausdrücklichen Eingabe/Zustimmung.
+          </p>
+          <p>
+            <strong class="text-slate-200">Nutzungsbedingungen &amp; Erstattungsrichtlinie:</strong>
+            Die App wird kostenlos für den privaten Trainingsgebrauch bereitgestellt. Es bestehen keine Abonnements oder kostenpflichtigen
+            Inhalte, daher entfällt eine Erstattungsrichtlinie. Für die Sicherung deiner lokalen Daten bist du selbst verantwortlich.
+          </p>
+          <p>
+            <strong class="text-slate-200">Urheberrecht (Bilder):</strong>
+            Es werden ausschließlich eigene inline SVG-Grafiken sowie deine selbst hochgeladenen Fotos (lokal gespeichert) verwendet.
+          </p>
+          <p>
+            <strong class="text-slate-200">Impressum / Betreiberangaben (Vorlage DDG):</strong>
+            Verantwortlich für den Inhalt: <em>[Dein Name / Firma]</em> · <em>[Anschrift]</em> · <em>[E-Mail]</em>.
           </p>
         </div>
       </div>
     </section>
   </main>
 
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-boxBg/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5">
+  <nav aria-label="Hauptnavigation" class="fixed bottom-0 inset-x-0 z-30 bg-boxBg/95 backdrop-blur-md border-t border-slate-800 px-2 py-1.5">
     <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
       <button onclick="switchTab('timer')" data-tab="timer" class="nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-volt bg-volt/10 font-extrabold text-[10px]"><span class="text-base leading-none mb-0.5">⏱️</span><span>WOD</span></button>
       <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn py-2 rounded-xl flex flex-col items-center justify-center text-slate-400 font-bold text-[10px]"><span class="text-base leading-none mb-0.5">📈</span><span>Analyse</span></button>
@@ -1094,7 +1122,7 @@
   </nav>
 
   <!-- SUMMARY MODAL -->
-  <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 overflow-y-auto">
+  <div id="summary-modal" role="dialog" aria-modal="true" aria-label="Workout-Zusammenfassung" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 overflow-y-auto">
     <div class="w-full max-w-md bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl my-auto">
       <div class="flex items-center justify-between">
         <div>
@@ -1103,7 +1131,7 @@
           <p id="summary-reps-metric" class="text-[11px] text-slate-300">100 Pull-ups · 200 Push-ups · 300 Air Squats</p>
           <p id="summary-time-breakdown" class="text-[10px] font-mono text-cyanBox mt-0.5"></p>
         </div>
-        <button onclick="discardPendingWod()" class="w-8 h-8 rounded-full bg-boxBg text-slate-400 hover:text-white font-bold">✕</button>
+        <button type="button" onclick="discardPendingWod()" aria-label="Zusammenfassung schließen" class="w-8 h-8 rounded-full bg-boxBg text-slate-400 hover:text-white font-bold">✕</button>
       </div>
 
       <!-- v3.30: Verdiente Fitness XP & neue Achievements -->
@@ -1124,7 +1152,7 @@
 
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Variante</label>
+          <label for="summary-variant" class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Variante</label>
           <select id="summary-variant" onchange="refreshPendingRewardsPreview()" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
             <option value="20 Min AMRAP (RX)">20 Min AMRAP (RX)</option>
             <option value="20 Runden For Time (RX)">20 Runden For Time (RX)</option>
@@ -1133,7 +1161,7 @@
           </select>
         </div>
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">RPE (1-10)</label>
+          <label for="summary-rpe" class="text-[10px] font-bold text-slate-400 uppercase block mb-1">RPE (1-10)</label>
           <input id="summary-rpe" type="number" min="1" max="10" value="9" oninput="refreshPendingRewardsPreview()" class="w-full bg-boxCard border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white" />
         </div>
       </div>
@@ -1149,7 +1177,7 @@
       </div>
 
       <div>
-        <label class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Notizen</label>
+        <label for="summary-notes" class="text-[10px] font-bold text-slate-400 uppercase block mb-1">Notizen</label>
         <textarea id="summary-notes" rows="2" class="w-full bg-boxCard border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-volt"></textarea>
       </div>
 
@@ -1184,7 +1212,7 @@
   </div>
 
   <!-- BEENDEN / ABBRECHEN AUSWAHL-MODAL -->
-  <div id="finish-choice-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="finish-choice-modal" role="dialog" aria-modal="true" aria-label="WOD beenden" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
       <h3 class="text-sm font-black uppercase tracking-wider text-white">🏁 WOD beenden</h3>
       <p id="finish-choice-text" class="text-xs text-slate-300 leading-relaxed">Möchtest du dieses Workout abschließen und speichern oder abbrechen (z. B. bei versehentlichem Start)?</p>
@@ -1197,7 +1225,7 @@
   </div>
 
   <!-- RESET / LÖSCHEN BESTÄTIGUNGS-MODAL -->
-  <div id="reset-results-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="reset-results-modal" role="dialog" aria-modal="true" aria-label="Ergebnisse löschen" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
       <h3 id="reset-results-title" class="text-sm font-black uppercase tracking-wider text-dangerBox">🗑️ Ergebnisse löschen</h3>
       <p id="reset-results-text" class="text-xs text-slate-200 leading-relaxed"></p>
@@ -1209,7 +1237,7 @@
   </div>
 
   <!-- IMPORT CONFIRMATION MODAL -->
-  <div id="import-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="import-confirm-modal" role="dialog" aria-modal="true" aria-label="Backup importieren" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-boxElevated border border-slate-700 rounded-3xl p-4 space-y-3 shadow-2xl">
       <h3 class="text-sm font-black uppercase tracking-wider text-amberBox">⬆️ Backup importieren</h3>
       <p id="import-confirm-text" class="text-xs text-slate-200"></p>
@@ -1221,7 +1249,7 @@
     </div>
   </div>
 
-  <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-volt text-boxBg font-black text-xs shadow-2xl">Gespeichert!</div>
+  <div id="toast-banner" role="status" aria-live="polite" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-volt text-boxBg font-black text-xs shadow-2xl">Gespeichert!</div>
 
   <script>
     const STORAGE_KEY_WORKOUTS = 'cindy_pro_workouts_v3';
@@ -1229,9 +1257,20 @@
     const STORAGE_KEY_META = 'cindy_pro_meta_v1';
     const STORAGE_KEY_CHECKLIST = 'cindy_pro_checklist_v1';
 
-    const APP_VERSION = '3.43.0';
+    const APP_VERSION = '3.45.0';
     const SCHEMA_VERSION = 2;
     const CHANGELOG = [
+  { v: '3.44.0', date: '2026-12-24', title: 'Code-Cleanup & Bugfix-Refactor (Clean Edition)', items: [
+    ['Fix', 'setTheme() Bedingung korrigiert (Analyse wird nur noch gerendert, wenn der Tab sichtbar ist).'],
+    ['Fix', 'DEFAULT_SETTINGS.lang auf „de“ gesetzt, passend zum nativen HTML-Markup (kein unnötiger Start-Übersetzungslauf).'],
+    ['Refactor', 'Doppelte Achievement-Berechnung in renderAnalytics() eliminiert – nutzt jetzt buildAchievementContext().'],
+    ['Refactor', 'computeDayStreakStats(sourceWorkouts) nimmt optional eine Workout-Liste entgegen; kein globales Überschreiben von workouts mehr.'],
+    ['Refactor', 'Totes HTML (#recent-splits-container, #coach-hr-meta/-empty/-content) entfernt und localStorage-Helper (store) eingeführt.']
+  ]},
+  { v: '3.43.0', date: '2026-12-22', title: 'Sprachsteuerung & Bugfixes', items: [
+    ['Neu', 'Sprachsteuerung für Übungswechsel (Pull-up / Push-up / Squat) und Runden-Splits integriert.'],
+    ['Fix', 'sendWorkoutToMake() nutzt jetzt getValidSplits(w).valid, goalRounds bleibt beim Backup-Import erhalten, Sprachquelle vereinheitlicht, Restart-Timer bei Pause sauber gestoppt und Roadmap-Übersetzung korrigiert.']
+  ]},
   { v: '3.42.0', date: '2026-12-22', title: 'Konfigurierbares Ziel-Runden-System (Roadmap)', items: [
     ['Neu', 'Coach-Roadmap: Ziel-Runden sind nicht mehr fest auf 27 kodiert – direkt in der Roadmap-Karte über + / − oder Zahleneingabe anpassbar (12–40 Runden, Standard: 27).'],
     ['Neu', 'Alle Pace-Ziele, Rep-Totals (Pull-ups / Push-ups / Squats), 5 Phasen-Meilensteine, Schnellwahl-Buttons und Fortschrittsbalken werden dynamisch aus settings.goalRounds berechnet.']
@@ -1369,7 +1408,7 @@
     let appMeta = { version: null, schema: SCHEMA_VERSION, history: [], clearedByUser: false, unlockedAchievements: [] };
 
     const DEFAULT_SETTINGS = {
-      lang: 'en',
+      lang: 'de',
       theme: 'dark',
       nickname: '',
       avatarDataUrl: null,
@@ -1426,6 +1465,14 @@
     let leaderboardTab = 'alltime';
 
     /* ---------- Helpers ---------- */
+    const store = {
+      get(key, fallback = null) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+      }
+    };
     function escapeHtml(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -1615,7 +1662,7 @@
       settings.theme = theme === 'light' ? 'light' : 'dark';
       try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
       applyTheme();
-      if (document.getElementById('tab-dashboard') && document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
+      if (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
       showToast(settings.theme === 'light' ? '☀️ Hell-Design aktiv' : '🌙 Dunkel-Design aktiv');
     }
     function toggleTheme() {
@@ -1732,7 +1779,7 @@
       updateStreakUI();
       if (document.getElementById('tab-dashboard') && !document.getElementById('tab-dashboard').classList.contains('hidden')) renderAnalytics();
     }
-    function computeDayStreakStats() {
+    function computeDayStreakStats(sourceWorkouts = workouts) {
       const todayDate = new Date();
       todayDate.setHours(12, 0, 0, 0);
       const today = localDateStr(todayDate);
@@ -1741,7 +1788,7 @@
       const d2Date = new Date(todayDate); d2Date.setDate(d2Date.getDate() - 2);
       const twoDaysAgo = localDateStr(d2Date);
 
-      const validWorkouts = workouts.filter(w => typeof w.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.date));
+      const validWorkouts = sourceWorkouts.filter(w => typeof w.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.date));
       const uniqueDates = [...new Set(validWorkouts.map(w => w.date))].sort();
       const dateSet = new Set(uniqueDates);
 
@@ -2268,7 +2315,6 @@
       document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-volt animate-pulse';
       document.getElementById('wod-secondary-bar').classList.remove('hidden');
       document.getElementById('wod-secondary-bar').classList.add('grid');
-      document.getElementById('recent-splits-container').classList.remove('hidden');
       renderRecentSplits();
       updatePrimaryBtn();
       wodTimer.intervalId = setInterval(tickWodClock, 100);
@@ -2557,6 +2603,7 @@
       if (typeof voiceCmd !== 'undefined' && voiceCmd.roundExercises.length) voiceCmd.roundExercises.pop();
       renderRecentSplits();
       updatePrimaryBtn();
+      tickWodClock();
     }
     function togglePauseWod() {
       const btn = document.getElementById('pause-resume-btn');
@@ -2566,6 +2613,7 @@
         wodTimer.pauseCount += 1;
         wodTimer.pauseStartedMs = Date.now();
         clearInterval(wodTimer.intervalId);
+        if (typeof stopVoiceCommands === 'function') stopVoiceCommands();
         btn.textContent = '▶️ Weiter';
         document.getElementById('primary-btn-title').textContent = '⏸️ PAUSIERT';
         document.getElementById('primary-btn-sub').textContent = 'Tippen zum Fortsetzen (zählt nicht fürs Leaderboard)';
@@ -2582,6 +2630,7 @@
         btn.textContent = '⏸️ Pause';
         document.getElementById('timer-status-dot').className = 'w-2.5 h-2.5 rounded-full bg-volt animate-pulse';
         updatePrimaryBtn();
+        if (typeof startVoiceCommands === 'function' && settings.voiceCommandsEnabled) startVoiceCommands();
         speakCoach('Weiter geht es! Zurück ins Tempo.', true);
       }
     }
@@ -2657,7 +2706,6 @@
       document.getElementById('primary-btn-sub').textContent = '3-2-1-GO Countdown · Kreis tippen / Leertaste';
       document.getElementById('wod-secondary-bar').classList.add('hidden');
       document.getElementById('wod-secondary-bar').classList.remove('grid');
-      document.getElementById('recent-splits-container').classList.add('hidden');
       renderRecentSplits();
     }
 
@@ -2714,8 +2762,8 @@
       }
       const bBox = document.getElementById('summary-before-box');
       const aBox = document.getElementById('summary-after-box');
-      bBox.innerHTML = currentSelfies.before ? `<img src="${currentSelfies.before}" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-slate-500">Kein Foto</span>`;
-      aBox.innerHTML = currentSelfies.after ? `<img src="${currentSelfies.after}" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-slate-500">Noch offen</span>`;
+      bBox.innerHTML = currentSelfies.before ? `<img src="${currentSelfies.before}" alt="Vorher-Selfie" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-slate-500">Kein Foto</span>`;
+      aBox.innerHTML = currentSelfies.after ? `<img src="${currentSelfies.after}" alt="Nachher-Selfie" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-slate-500">Noch offen</span>`;
     }
 
     /* ---------- Level (9 Stufen) ---------- */
@@ -2904,523 +2952,7 @@
       const totalKcal = kcalValues.reduce((sum, v) => sum + v, 0);
       const maxWodKcal = kcalValues.length ? Math.max(...kcalValues) : 0;
 
-      let hasNegativeSplit = false, hasMetronome = false, hasPhoenix = false, hasFastStarter = false, hasIronFinish = false;
-      let hasNightOwl = false, hasEarlyBird = false, hasWeekendWarrior = false, hasBackToBack = false;
-      const sortedDates = [...new Set(list.map(w => w.date))].sort();
-      for (let i = 1; i < sortedDates.length; i++) {
-        if (Math.round((new Date(sortedDates[i] + 'T12:00:00') - new Date(sortedDates[i - 1] + 'T12:00:00')) / 86400000) === 1) hasBackToBack = true;
-      }
-      list.forEach(w => {
-        const sp = getValidSplits(w).valid;
-        if (sp.length >= 10) {
-          const half = Math.floor(sp.length / 2);
-          const fAvg = sp.slice(0, half).reduce((a, b) => a + b, 0) / half;
-          const sAvg = sp.slice(half).reduce((a, b) => a + b, 0) / (sp.length - half);
-          if (sAvg < fAvg) hasNegativeSplit = true;
-          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
-          if (Math.sqrt(sp.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / sp.length) <= 1.8) hasMetronome = true;
-        }
-        if (sp.length >= 2) {
-          const slowIdx = sp.findIndex(s => s > 75);
-          if (slowIdx !== -1 && sp.slice(slowIdx + 1).some(s => s < 55)) hasPhoenix = true;
-          if (sp[0] < 48) hasFastStarter = true;
-          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
-          if (sp[sp.length - 1] <= avg - 4) hasIronFinish = true;
-        }
-        const day = new Date(w.date + 'T12:00:00').getDay();
-        if (day === 0 || day === 6) hasWeekendWarrior = true;
-        const tsMatch = String(w.id || '').match(/^w_(\d{13})$/);
-        if (tsMatch) {
-          const hr = new Date(Number(tsMatch[1])).getHours();
-          if (hr >= 21 || hr < 4) hasNightOwl = true;
-          if (hr >= 4 && hr < 8) hasEarlyBird = true;
-        }
-      });
-
-      const prevWorkoutsRef = workouts;
-      let streakStats;
-      if (list === workouts) {
-        streakStats = computeDayStreakStats();
-      } else {
-        workouts = list;
-        streakStats = computeDayStreakStats();
-        workouts = prevWorkoutsRef;
-      }
-
-      const hasAvatar = typeof settings.avatarDataUrl === 'string' && settings.avatarDataUrl.startsWith('data:image/');
-      return {
-        workouts: list, ftAsc, bestTime, maxRounds, bestSplit, totalReps,
-        totalPullups: totalRounds * 5, totalPushups: totalRounds * 10, totalSquats: totalRounds * 15, totalRounds,
-        sub20Count: ftAsc.filter(w => w.benchSec < 1200).length,
-        sub18Count: ftAsc.filter(w => w.benchSec < 1080).length,
-        sub16Count: ftAsc.filter(w => w.benchSec < 960).length,
-        hrWorkouts: list.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30),
-        selfiedWorkouts: list.filter(w => Boolean(w.beforePhoto && w.afterPhoto)).length,
-        hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
-        hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack,
-        hasRpe10Survivor: list.some(w => w.rpe >= 10),
-        hasHeartOfSteel: list.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr >= 170),
-        hasCoolHead: rx.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr > 30 && w.avgHr < 155),
-        maxSingleWorkoutRounds: list.some(w => w.rounds === 20),
-        scaledCount: list.filter(w => !isRx(w)).length,
-        streakStats,
-        hasAvatar,
-        hasNickname: Boolean((settings.nickname || '').trim()),
-        isLightTheme: settings.theme === 'light',
-        friendCount: friendPrs.length,
-        cleanWorkoutsCount: list.filter(isCleanWorkout).length,
-        maxCleanRxRounds: maxCleanRounds,
-        bestCleanRxTime: bestCleanTime,
-        cleanStreakMax: (() => {
-          let cur = 0, best = 0;
-          list.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(w => {
-            if (isCleanWorkout(w)) { cur++; if (cur > best) best = cur; }
-            else cur = 0;
-          });
-          return best;
-        })(),
-        totalKcal,
-        maxWodKcal
-      };
-    }
-    function computeFitnessXpSummary(badgesOpt) {
-      const badges = badgesOpt || evaluateAchievements(buildAchievementContext(workouts));
-      const unlockedSet = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
-      const unlockedBadges = badges.filter(b => b.unlocked || unlockedSet.has(b.id));
-      const workoutXp = workouts.reduce((sum, w) => sum + calcWorkoutXpDetails(w).total, 0);
-      const achievementXp = unlockedBadges.reduce((sum, b) => sum + getAchievementXp(b), 0);
-      const totalXp = workoutXp + achievementXp;
-      return { ...calcXpLevelInfo(totalXp), workoutXp, achievementXp, unlockedCount: unlockedBadges.length };
-    }
-    function updateFitnessXpUI(badgesOpt) {
-      const info = computeFitnessXpSummary(badgesOpt);
-      const hXp = document.getElementById('header-xp-badge');
-      if (hXp) {
-        hXp.textContent = `⚡ Lv.${info.level}`;
-        hXp.title = `Fitness XP: ${info.totalXp.toLocaleString('de-DE')} XP (${info.remainingXp} XP bis Level ${info.level + 1})`;
-      }
-      const pill = document.getElementById('xp-level-pill');
-      if (pill) pill.textContent = `⚡ LVL ${info.level}`;
-      const tot = document.getElementById('xp-total-label');
-      if (tot) tot.textContent = `${info.totalXp.toLocaleString('de-DE')} XP gesamt`;
-      const nxt = document.getElementById('xp-next-label');
-      if (nxt) nxt.textContent = `${info.remainingXp.toLocaleString('de-DE')} XP`;
-      const bar = document.getElementById('xp-progress-bar');
-      if (bar) bar.style.width = `${info.progressPct}%`;
-      const bw = document.getElementById('xp-breakdown-workouts');
-      if (bw) bw.textContent = `${info.workoutXp.toLocaleString('de-DE')} XP`;
-      const ba = document.getElementById('xp-breakdown-achievements');
-      if (ba) ba.textContent = `${info.achievementXp.toLocaleString('de-DE')} XP`;
-      return info;
-    }
-    function getPendingSessionPreview() {
-      if (!pendingSession) return null;
-      const vEl = document.getElementById('summary-variant');
-      const rEl = document.getElementById('summary-rpe');
-      const variant = vEl ? vEl.value : pendingSession.variant;
-      const rpe = rEl ? Math.max(1, Math.min(10, parseInt(rEl.value, 10) || 9)) : pendingSession.rpe;
-      return {
-        ...pendingSession,
-        variant,
-        mode: /amrap/i.test(variant) ? 'amrap' : 'fortime',
-        rpe,
-        beforePhoto: currentSelfies.before,
-        afterPhoto: currentSelfies.after
-      };
-    }
-    function refreshPendingRewardsPreview() {
-      const preview = getPendingSessionPreview();
-      const box = document.getElementById('summary-rewards-box');
-      if (!preview || !box) return;
-      const wXp = calcWorkoutXpDetails(preview);
-      const unlockedBefore = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
-      const existingBadges = evaluateAchievements(buildAchievementContext(workouts));
-      existingBadges.forEach(b => { if (b.unlocked) unlockedBefore.add(b.id); });
-
-      const afterBadges = evaluateAchievements(buildAchievementContext([preview, ...workouts]));
-      const newlyUnlocked = afterBadges.filter(b => b.unlocked && !unlockedBefore.has(b.id));
-      const achXp = newlyUnlocked.reduce((sum, b) => sum + getAchievementXp(b), 0);
-      const totalEarned = wXp.total + achXp;
-
-      const totEl = document.getElementById('summary-xp-total');
-      if (totEl) totEl.textContent = `+${totalEarned} XP`;
-
-      const brkEl = document.getElementById('summary-xp-breakdown');
-      if (brkEl) {
-        const chips = wXp.parts.map(p => `<span class="px-1.5 py-0.5 rounded bg-boxBg border border-slate-800">${escapeHtml(p.label)} +${p.xp}</span>`);
-        if (achXp > 0) chips.push(`<span class="px-1.5 py-0.5 rounded bg-amberBox/15 border border-amberBox/40 text-amberBox font-bold">${newlyUnlocked.length} Trophäe(n) +${achXp}</span>`);
-        brkEl.innerHTML = chips.join('');
-      }
-
-      const wrap = document.getElementById('summary-new-achievements-wrap');
-      const cnt = document.getElementById('summary-new-ach-count');
-      const listEl = document.getElementById('summary-new-achievements-list');
-      if (wrap && cnt && listEl) {
-        if (newlyUnlocked.length > 0) {
-          wrap.classList.remove('hidden');
-          cnt.textContent = `${newlyUnlocked.length} neu`;
-          listEl.innerHTML = newlyUnlocked.map(b => `
-            <div class="flex items-center justify-between gap-2 rounded-xl bg-amberBox/10 border border-amberBox/40 px-2.5 py-1.5">
-              <div class="min-w-0">
-                <div class="text-[11px] font-black text-white truncate">${b.icon} ${escapeHtml(b.title)}${b.secret ? ' <span class="text-[9px] text-amberBox">(Geheim)</span>' : ''}</div>
-                <div class="text-[9px] text-slate-300 truncate">${escapeHtml(b.desc)}</div>
-              </div>
-              <span class="font-mono text-[10px] font-black text-volt shrink-0">+${getAchievementXp(b)} XP</span>
-            </div>`).join('');
-        } else {
-          wrap.classList.add('hidden');
-          listEl.innerHTML = '';
-        }
-      }
-      return { totalEarned, newlyUnlocked };
-    }
-
-    /* ---------- BL-05: Leaderboard-Tabs ---------- */
-    function setLeaderboardTab(tab) {
-      leaderboardTab = tab;
-      ['alltime', 'weekly', 'streak'].forEach(k => {
-        const btn = document.getElementById(`lb-tab-${k}`);
-        if (!btn) return;
-        btn.className = k === tab ? 'px-2 py-0.5 rounded-lg bg-volt text-boxBg' : 'px-2 py-0.5 rounded-lg text-slate-400';
-      });
-      renderAnalytics();
-    }
-
-    /* ---------- Analytics & 74 Achievements ---------- */
-    let progChart = null, splitChart = null, analyseHrRoundChart = null, analyseHrWodChart = null;
-    let achievementFilter = 'all';
-    function setAchievementFilter(mode) {
-      achievementFilter = mode;
-      ['all', 'unlocked', 'locked'].forEach(k => {
-        const btn = document.getElementById(`ach-filter-${k}`);
-        if (!btn) return;
-        btn.className = k === mode ? 'px-2 py-0.5 rounded-lg bg-volt text-boxBg' : 'px-2 py-0.5 rounded-lg text-slate-400';
-      });
-      renderAnalytics();
-    }
-    function evaluateAchievements(ctx) {
-      const {
-        workouts, ftAsc, bestTime, maxRounds, bestSplit, totalReps,
-        totalPullups, totalPushups, totalSquats, totalRounds,
-        sub20Count, sub18Count, sub16Count, hrWorkouts, selfiedWorkouts,
-        hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
-        hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack, hasRpe10Survivor,
-        hasHeartOfSteel, hasCoolHead, maxSingleWorkoutRounds, scaledCount,
-        streakStats, hasAvatar, hasNickname, isLightTheme, friendCount,
-        cleanWorkoutsCount, maxCleanRxRounds, bestCleanRxTime, cleanStreakMax,
-        totalKcal, maxWodKcal
-      } = ctx;
-      return [
-        { id: 'a01', icon: '🌱', title: 'Erster Blutstropfen', desc: '1. Cindy-Workout abgeschlossen', secret: false, unlocked: workouts.length >= 1 },
-        { id: 'a02', icon: '🥉', title: 'Aller Anfang', desc: '3 Workouts geloggt', secret: false, unlocked: workouts.length >= 3 },
-        { id: 'a03', icon: '🥈', title: 'Stammgast in der Box', desc: '5 Workouts geloggt', secret: false, unlocked: workouts.length >= 5 },
-        { id: 'a04', icon: '🥇', title: 'Zweistellig', desc: '10 Workouts abgeschlossen', secret: false, unlocked: workouts.length >= 10 },
-        { id: 'a05', icon: '🏛️', title: 'Cindy-Veteran', desc: '25 Workouts abgeschlossen', secret: false, unlocked: workouts.length >= 25 },
-        { id: 'a06', icon: '👑', title: 'Legende der Stange', desc: '50 Workouts abgeschlossen', secret: false, unlocked: workouts.length >= 50 },
-        { id: 'a07', icon: '💪', title: '20-Runden-Finisher', desc: 'Ein RX-WOD mit 20+ Runden beendet', secret: false, unlocked: maxRounds >= 20 },
-        { id: 'a08', icon: '🔥', title: 'Firebreather', desc: '21+ Runden in einem RX-WOD', secret: false, unlocked: maxRounds >= 21 },
-        { id: 'a09', icon: '⏱️', title: 'Sub-20 Club', desc: '20 RX-Runden unter 20:00 Min', secret: false, unlocked: bestTime !== null && bestTime < 1200 },
-        { id: 'a10', icon: '⚡', title: 'Sub-19 Express', desc: '20 RX-Runden unter 19:00 Min', secret: false, unlocked: bestTime !== null && bestTime < 1140 },
-        { id: 'a11', icon: '🚀', title: 'Sub-18 Rakete', desc: '20 RX-Runden unter 18:00 Min', secret: false, unlocked: bestTime !== null && bestTime < 1080 },
-        { id: 'a12', icon: '🛸', title: 'Sub-17 Überschall', desc: '20 RX-Runden unter 17:00 Min', secret: true, unlocked: bestTime !== null && bestTime < 1020 },
-        { id: 'a13', icon: '👽', title: 'Games-Standard', desc: '25+ Runden in einem RX-WOD', secret: true, unlocked: maxRounds >= 25 },
-        { id: 'a14', icon: '🐉', title: '30-Runden-Mythos', desc: '30+ Runden in einem RX-WOD', secret: true, unlocked: maxRounds >= 30 },
-        { id: 'a15', icon: '🔁', title: 'Hattrick Sub-20', desc: '3× unter 20:00 Min gefinisht', secret: true, unlocked: sub20Count >= 3 },
-        { id: 'a16', icon: '💎', title: 'Sub-18 Serien-Täter', desc: '3× unter 18:00 Min gefinisht', secret: true, unlocked: sub18Count >= 3 },
-        { id: 'a17', icon: '🐆', title: 'Sub-55 Cruiser', desc: 'Eine RX-Runde unter 55s', secret: false, unlocked: bestSplit !== null && bestSplit < 55 },
-        { id: 'a18', icon: '🏎️', title: 'Sub-50 Sprint', desc: 'Eine RX-Runde unter 50s', secret: false, unlocked: bestSplit !== null && bestSplit < 50 },
-        { id: 'a19', icon: '⚔️', title: 'Sub-45 Ninja', desc: 'Eine RX-Runde unter 45s', secret: true, unlocked: bestSplit !== null && bestSplit < 45 },
-        { id: 'a20', icon: '🌩️', title: 'Sub-40 Lichtgeschwindigkeit', desc: 'Eine RX-Runde unter 40s', secret: true, unlocked: bestSplit !== null && bestSplit < 40 },
-        { id: 'a21', icon: '🏁', title: 'Perfekter Start', desc: 'Runde 1 unter 48s abgeschlossen', secret: true, unlocked: hasFastStarter },
-        { id: 'a22', icon: '🧨', title: 'Letzte-Runde-Zünder', desc: 'Letzte Runde mindestens 4s schneller als Ø', secret: true, unlocked: hasIronFinish },
-        { id: 'a23', icon: '🧭', title: 'Negative-Split-Meister', desc: '2. Hälfte im Schnitt schneller als 1. Hälfte (≥10 Rnd)', secret: true, unlocked: hasNegativeSplit },
-        { id: 'a24', icon: '🎼', title: 'Uhrwerk-Metronom', desc: '10+ Runden mit unter 1,8s Standardabweichung', secret: true, unlocked: hasMetronome },
-        { id: 'a25', icon: '🧱', title: '1.000er Club', desc: '1.000 Gesamt-Wiederholungen erreicht', secret: false, unlocked: totalReps >= 1000 },
-        { id: 'a26', icon: '🏗️', title: '2.500er Fundament', desc: '2.500 Gesamt-Wiederholungen erreicht', secret: false, unlocked: totalReps >= 2500 },
-        { id: 'a27', icon: '🏔️', title: '5.000+ Reps', desc: '5.000 Gesamt-Wiederholungen erreicht', secret: false, unlocked: totalReps >= 5000 },
-        { id: 'a28', icon: '🌋', title: '10.000er Titan', desc: '10.000 Gesamt-Wiederholungen erreicht', secret: true, unlocked: totalReps >= 10000 },
-        { id: 'a29', icon: '🌌', title: '25.000er Unsterblich', desc: '25.000 Gesamt-Wiederholungen erreicht', secret: true, unlocked: totalReps >= 25000 },
-        { id: 'a30', icon: '🦍', title: '500 Klimmzüge', desc: 'Insgesamt 500 Pull-ups absolviert', secret: false, unlocked: totalPullups >= 500 },
-        { id: 'a31', icon: '🦾', title: '1.000 Liegestütze', desc: 'Insgesamt 1.000 Push-ups absolviert', secret: false, unlocked: totalPushups >= 1000 },
-        { id: 'a32', icon: '🦵', title: '3.000 Air Squats', desc: 'Insgesamt 3.000 Air Squats absolviert', secret: true, unlocked: totalSquats >= 3000 },
-        { id: 'a33', icon: '❤️', title: 'Puls-Tracker', desc: '1. Workout mit Brustgurt aufgezeichnet', secret: false, unlocked: hrWorkouts.length >= 1 },
-        { id: 'a34', icon: '💓', title: 'Kardio-Analyst', desc: '5 Workouts mit Herzfrequenz aufgezeichnet', secret: true, unlocked: hrWorkouts.length >= 5 },
-        { id: 'a35', icon: '🫀', title: 'Herz aus Stahl', desc: '20+ Runden mit Ø ≥ 170 BPM durchgezogen', secret: true, unlocked: hasHeartOfSteel },
-        { id: 'a36', icon: '🧊', title: 'Eiskalter Killer', desc: '20+ RX-Runden mit Ø unter 155 BPM', secret: true, unlocked: hasCoolHead },
-        { id: 'a37', icon: '🔄', title: '100 Runden Gesamtsumme', desc: '100 Cindy-Runden insgesamt absolviert', secret: false, unlocked: totalRounds >= 100 },
-        { id: 'a38', icon: '🎡', title: '250 Runden Karussell', desc: '250 Cindy-Runden insgesamt absolviert', secret: true, unlocked: totalRounds >= 250 },
-        { id: 'a39', icon: '🪐', title: '500 Runden Orbit', desc: '500 Cindy-Runden insgesamt absolviert', secret: true, unlocked: totalRounds >= 500 },
-        { id: 'a40', icon: '🧗', title: 'Fortschritts-Kletterer', desc: 'Bestzeit um mindestens 60s verbessert', secret: false, unlocked: ftAsc.length >= 2 && (ftAsc[0].benchSec - bestTime) >= 60 },
-        { id: 'a41', icon: '🐦‍🔥', title: 'Phönix aus der Asche', desc: 'Nach einer Runde >75s noch eine Runde <55s geschafft', secret: true, unlocked: hasPhoenix },
-        { id: 'a42', icon: '📸', title: 'Beweisfoto', desc: 'Vorher- und Nachher-Selfie in einem WOD gespeichert', secret: false, unlocked: selfiedWorkouts >= 1 },
-        { id: 'a43', icon: '🤳', title: 'Schweiß-Galerie', desc: '5 Workouts mit WOD-Selfies dokumentiert', secret: true, unlocked: selfiedWorkouts >= 5 },
-        { id: 'a44', icon: '💀', title: 'Full Send (RPE 10)', desc: 'Ein Workout mit maximaler Anstrengung RPE 10 beendet', secret: true, unlocked: hasRpe10Survivor },
-        { id: 'a45', icon: '📅', title: 'Back-to-Back Grinder', desc: 'An zwei aufeinanderfolgenden Tagen Cindy trainiert', secret: true, unlocked: hasBackToBack },
-        { id: 'a46', icon: '🗓️', title: 'Wochenend-Krieger', desc: 'Ein Workout am Samstag oder Sonntag absolviert', secret: true, unlocked: hasWeekendWarrior },
-        { id: 'a47', icon: '🌅', title: 'Dawn Patrol', desc: 'Ein Workout vor 08:00 Uhr morgens gespeichert', secret: true, unlocked: hasEarlyBird },
-        { id: 'a48', icon: '🦉', title: 'Nachteule', desc: 'Ein Workout nach 21:00 Uhr gespeichert', secret: true, unlocked: hasNightOwl },
-        { id: 'a49', icon: '🪜', title: 'Saubere Technik', desc: 'Eine Scaled-Session sauber dokumentiert', secret: true, unlocked: scaledCount >= 1 },
-        { id: 'a50', icon: '🎯', title: 'Punktlandung 20', desc: 'Exakt 20 Runden in einem WOD abgeschlossen', secret: true, unlocked: maxSingleWorkoutRounds },
-        { id: 'a51', icon: '🏆', title: 'Sub-16 Mythos', desc: '20 RX-Runden unter 16:00 Min', secret: true, unlocked: sub16Count >= 1 },
-        { id: 'a52', icon: '👑', title: 'Unaufhaltsam (1.5k Pulls)', desc: '1.500 Klimmzüge insgesamt absolviert', secret: true, unlocked: totalPullups >= 1500 },
-        { id: 'a53', icon: '🪪', title: 'Profil komplett', desc: 'Nickname und Profilbild eingerichtet', secret: false, unlocked: hasNickname && hasAvatar },
-        { id: 'a54', icon: '🧑', title: 'Gesicht der Box', desc: 'Eigenes Profilbild hochgeladen', secret: false, unlocked: hasAvatar },
-        { id: 'a55', icon: '☀️', title: 'Tageslicht-Athlet', desc: 'Hell-Design aktiviert', secret: false, unlocked: isLightTheme },
-        { id: 'a56', icon: '5️⃣', title: '5 Runden', desc: 'Mindestens 5 RX-Runden in einem WOD', secret: false, unlocked: maxRounds >= 5 },
-        { id: 'a57', icon: '8️⃣', title: '8 Runden', desc: 'Mindestens 8 RX-Runden in einem WOD', secret: false, unlocked: maxRounds >= 8 },
-        { id: 'a58', icon: '🔟', title: '10 Runden', desc: 'Mindestens 10 RX-Runden in einem WOD', secret: false, unlocked: maxRounds >= 10 },
-        { id: 'a59', icon: '🔥', title: '12 Runden', desc: 'Mindestens 12 RX-Runden in einem WOD', secret: false, unlocked: maxRounds >= 12 },
-        { id: 'a60', icon: '💯', title: '100 Reps', desc: '100 Gesamt-Wiederholungen erreicht', secret: false, unlocked: totalReps >= 100 },
-        { id: 'a61', icon: '🥉', title: '300 Reps', desc: '300 Gesamt-Wiederholungen erreicht', secret: false, unlocked: totalReps >= 300 },
-        { id: 'a62', icon: '⏱️', title: 'Sub-90 Split', desc: 'Eine RX-Runde unter 90s geschafft', secret: false, unlocked: bestSplit !== null && bestSplit < 90 },
-        { id: 'a63', icon: '⚡', title: 'Sub-75 Split', desc: 'Eine RX-Runde unter 75s geschafft', secret: false, unlocked: bestSplit !== null && bestSplit < 75 },
-        { id: 'a64', icon: '🔥', title: '2-Tage-Streak', desc: 'An 2 Tagen in Folge trainiert', secret: false, unlocked: streakStats.dailyLongest >= 2 },
-        { id: 'a65', icon: '🔥', title: '3-Tage-Streak', desc: 'An 3 Tagen in Folge trainiert', secret: false, unlocked: streakStats.dailyLongest >= 3 },
-        { id: 'a66', icon: '🗓️', title: '7-Tage-Streak', desc: 'Eine ganze Woche täglich trainiert', secret: false, unlocked: streakStats.dailyLongest >= 7 },
-        { id: 'a67', icon: '🏆', title: '14-Tage-Streak', desc: 'Zwei Wochen am Stück durchgezogen', secret: false, unlocked: streakStats.dailyLongest >= 14 },
-        { id: 'a68', icon: '🤝', title: 'Box-Community', desc: 'Ersten Freund per PR-Code ins Leaderboard geholt', secret: false, unlocked: friendCount >= 1 },
-        { id: 'a69', icon: '🚫', title: 'Durchgezogen', desc: '1 Workout komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 1 },
-        { id: 'a70', icon: '🧱', title: 'Kein Stopp (5×)', desc: '5 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 5 },
-        { id: 'a71', icon: '🗿', title: 'Unbrechbar (10×)', desc: '10 Workouts komplett ohne Pause beendet', secret: false, unlocked: cleanWorkoutsCount >= 10 },
-        { id: 'a72', icon: '🔥', title: '20 Runden nonstop', desc: '20+ RX-Runden komplett ohne Pause', secret: false, unlocked: maxCleanRxRounds >= 20 },
-        { id: 'a73', icon: '⚡', title: 'Sub-20 ohne Pause', desc: '20 RX-Runden unter 20:00 Min ohne Pause', secret: false, unlocked: bestCleanRxTime !== null && bestCleanRxTime < 1200 },
-        { id: 'a74', icon: '🏆', title: 'Eisen-Disziplin (3×)', desc: '3 Workouts in Folge ohne Pause', secret: false, unlocked: cleanStreakMax >= 3 },
-        { id: 'a75', icon: '🔥', title: 'Warmgelaufen', desc: '250 kcal in einem einzigen WOD verbrannt', secret: false, unlocked: maxWodKcal >= 250 },
-        { id: 'a76', icon: '⚡', title: 'Ofen läuft', desc: '400 kcal in einem einzigen WOD verbrannt', secret: false, unlocked: maxWodKcal >= 400 },
-        { id: 'a77', icon: '🌋', title: 'Nachbrenner', desc: '550 kcal in einem einzigen WOD verbrannt', secret: false, unlocked: maxWodKcal >= 550 },
-        { id: 'a78', icon: '🥉', title: 'Erstes Tausend', desc: '1.000 kcal insgesamt in CINDY PRO verbrannt', secret: false, unlocked: totalKcal >= 1000 },
-        { id: 'a79', icon: '🥈', title: 'Dauerbrenner', desc: '5.000 kcal insgesamt verbrannt', secret: false, unlocked: totalKcal >= 5000 },
-        { id: 'a80', icon: '🥇', title: '10K-Maschine', desc: '10.000 kcal insgesamt verbrannt', secret: false, unlocked: totalKcal >= 10000 },
-        { id: 'a81', icon: '🏆', title: 'Legenden-Motor', desc: '25.000 kcal insgesamt verbrannt', secret: false, unlocked: totalKcal >= 25000 }
-      ];
-    }
-
-    function renderAnalytics() {
-      const cc = getChartColors();
-      const streakStats = computeDayStreakStats();
-      updateStreakUI();
-
-      const rx = workouts.filter(isRx);
-      const rxClean = rx.filter(isCleanWorkout);
-      const ftAsc = rx.map(w => ({ ...w, benchSec: getTwentyRoundBenchmarkSec(w) })).filter(w => w.benchSec !== null).sort((a, b) => a.date.localeCompare(b.date));
-      const ftCleanAsc = rxClean.map(w => ({ ...w, benchSec: getTwentyRoundBenchmarkSec(w) })).filter(w => w.benchSec !== null).sort((a, b) => a.date.localeCompare(b.date));
-      const bestTime = ftAsc.length ? Math.min(...ftAsc.map(w => w.benchSec)) : null;
-      const bestCleanTime = ftCleanAsc.length ? Math.min(...ftCleanAsc.map(w => w.benchSec)) : null;
-      const maxRounds = rx.length ? Math.max(...rx.map(w => w.rounds)) : 0;
-      const maxCleanRounds = rxClean.length ? Math.max(...rxClean.map(w => w.rounds)) : 0;
-      const splitsAll = rx.flatMap(w => (modeOf(w) === 'fortime' && w.rounds < 2) ? [] : getValidSplits(w).valid);
-      const bestSplit = splitsAll.length ? Math.min(...splitsAll) : null;
-
-      document.getElementById('pr-best-time').textContent = bestTime ? formatClock(bestTime) : '--';
-      document.getElementById('pr-best-time-sub').textContent = bestTime ? `${(bestTime / FOR_TIME_ROUNDS).toFixed(1).replace('.', ',')}s / Rnd` : 'Noch keine 20 Rnd';
-      document.getElementById('pr-max-rounds').textContent = maxRounds ? `${maxRounds} Rnd` : '--';
-      document.getElementById('pr-max-rounds-sub').textContent = maxRounds ? `${maxRounds * 30} Reps` : '--';
-      document.getElementById('pr-best-split').textContent = bestSplit ? `${bestSplit}s` : '--';
-
-      const delta = document.getElementById('progress-delta-label');
-      if (ftAsc.length >= 2) {
-        const diff = ftAsc[0].benchSec - bestTime;
-        delta.textContent = diff > 0 ? `-${formatClock(diff)} Min seit Start` : 'Gleiche Zeit wie Start';
-      } else delta.textContent = ftAsc.length === 1 ? '1× 20-Rnd Benchmark' : '';
-
-      const today = localDateStr();
-      const d30Date = new Date();
-      d30Date.setHours(12, 0, 0, 0);
-      d30Date.setDate(d30Date.getDate() - 30);
-      const d30 = localDateStr(d30Date);
-      const mPrefix = today.slice(0, 7);
-      const totalRounds = workouts.reduce((s, w) => s + w.rounds, 0);
-      const totalReps = totalRounds * 30;
-      document.getElementById('stat-last-30d').textContent = String(workouts.filter(w => w.date >= d30 && w.date <= today).length);
-      document.getElementById('stat-this-month').textContent = String(workouts.filter(w => w.date.startsWith(mPrefix)).length);
-      document.getElementById('stat-total-reps').textContent = totalReps.toLocaleString('de-DE');
-      const netGrossEl = document.getElementById('stat-net-vs-gross');
-      if (netGrossEl) {
-        if (workouts.length) {
-          const avgNet = Math.round(workouts.reduce((s, w) => s + (Number(w.netSeconds ?? w.totalSeconds) || 0), 0) / workouts.length);
-          const avgGross = Math.round(workouts.reduce((s, w) => s + (Number(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0))) || 0), 0) / workouts.length);
-          netGrossEl.textContent = `${formatClock(avgNet)} / ${formatClock(avgGross)}`;
-        } else netGrossEl.textContent = '--';
-      }
-      const cleanEl = document.getElementById('stat-clean-sessions');
-      if (cleanEl) {
-        const cleanCount = workouts.filter(isCleanWorkout).length;
-        cleanEl.textContent = `${cleanCount} / ${workouts.length}`;
-      }
-      const kcalValues = workouts.map(w => getWorkoutCalories(w).kcal);
-      const totalKcal = kcalValues.reduce((sum, v) => sum + v, 0);
-      const maxWodKcal = kcalValues.length ? Math.max(...kcalValues) : 0;
-      const kcalEl = document.getElementById('stat-total-kcal');
-      if (kcalEl) kcalEl.textContent = `${totalKcal.toLocaleString('de-DE')} kcal`;
-
-      if (progChart) progChart.destroy();
-      progChart = makeChart(document.getElementById('progressionChart').getContext('2d'), {
-        type: 'line',
-        data: {
-          labels: ftAsc.map(w => w.date.slice(5)),
-          datasets: [{ data: ftAsc.map(w => w.benchSec), borderColor: cc.line, backgroundColor: cc.lineFill, borderWidth: 3, pointRadius: 4, pointBackgroundColor: cc.line, tension: 0.3, fill: true }]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: cc.tick, font: { size: 10 } }, grid: { color: cc.grid } },
-            y: { ticks: { color: cc.tick, font: { size: 10 }, callback: v => formatClock(v) }, grid: { color: cc.grid } }
-          }
-        }
-      });
-
-      const sel = document.getElementById('split-session-select');
-      const prev = sel.value;
-      sel.innerHTML = workouts.length ? workouts.map((w, i) => `<option value="${i}">${escapeHtml(w.date)} (${w.rounds} Rnd)</option>`).join('') : `<option value="">Keine Sessions</option>`;
-      if (prev && workouts[parseInt(prev, 10)]) sel.value = prev;
-      renderSplitChart();
-      renderAnalyseHrCharts();
-
-      const nick = settings.nickname ? settings.nickname.toUpperCase() : 'DU';
-      const hasAvatar = typeof settings.avatarDataUrl === 'string' && settings.avatarDataUrl.startsWith('data:image/');
-      const userAvatarHtml = hasAvatar
-        ? `<img src="${settings.avatarDataUrl}" alt="" class="w-6 h-6 rounded-full object-cover border border-volt/60 shrink-0" />`
-        : `<span class="w-6 h-6 rounded-full bg-volt/20 border border-volt/50 text-volt text-[9px] font-black flex items-center justify-center shrink-0">${escapeHtml(getInitials(settings.nickname || 'DU'))}</span>`;
-
-      const friendRows = friendPrs.map(f => ({
-        id: f.id,
-        name: f.name,
-        rounds: Number(f.rounds) || 0,
-        bestTime: f.bestTime ?? null,
-        weeklyRounds: Number(f.weeklyRounds) || 0,
-        streak: Number(f.streak) || 0,
-        bestStreak: Number(f.bestStreak) || 0,
-        streakMode: f.streakMode || 'daily',
-        isFriend: true
-      }));
-
-      const streakUnit = u => u === 'weekly' ? 'w' : (u === 'eod' ? '×' : 'd');
-      let board = [];
-      if (leaderboardTab === 'alltime') {
-        board = [
-          { name: 'Games Elite', rounds: 31, bestTime: null, score: '31 Rnd' },
-          { name: 'Box Top-Athlet', rounds: 27, bestTime: null, score: '27 Rnd' },
-          { name: `${nick} — PR`, rounds: maxCleanRounds, bestTime: bestCleanTime, score: `${maxCleanRounds} Rnd${bestCleanTime ? ` (${formatClock(bestCleanTime)})` : ''}`, isUser: true },
-          { name: 'Box RX Schnitt', rounds: 18, bestTime: null, score: '18 Rnd' },
-          ...friendRows.map(f => ({ ...f, score: `${f.rounds} Rnd${f.bestTime ? ` (${formatClock(f.bestTime)})` : ''}` }))
-        ].sort((a, b) => (b.rounds !== a.rounds) ? (b.rounds - a.rounds) : ((a.bestTime ?? Infinity) - (b.bestTime ?? Infinity)));
-      } else if (leaderboardTab === 'weekly') {
-        board = [
-          { name: `${nick}`, weeklyRounds: streakStats.weeklyRounds, rounds: maxRounds, score: `${streakStats.weeklyRounds} Rnd (Woche)`, isUser: true },
-          ...friendRows.map(f => ({ ...f, score: `${f.weeklyRounds} Rnd (Woche)` }))
-        ].sort((a, b) => (b.weeklyRounds !== a.weeklyRounds) ? (b.weeklyRounds - a.weeklyRounds) : (b.rounds - a.rounds));
-      } else {
-        const myUnit = streakUnit(streakStats.mode);
-        board = [
-          { name: `${nick}`, streak: streakStats.currentStreak, bestStreak: streakStats.longestStreak, score: `🔥 ${streakStats.currentStreak}${myUnit} (Best ${streakStats.longestStreak}${myUnit})`, isUser: true },
-          ...friendRows.map(f => {
-            const fu = streakUnit(f.streakMode);
-            return { ...f, score: `🔥 ${f.streak}${fu} (Best ${f.bestStreak}${fu})` };
-          })
-        ].sort((a, b) => (b.streak !== a.streak) ? (b.streak - a.streak) : (b.bestStreak - a.bestStreak));
-      }
-
-      document.getElementById('box-leaderboard-list').innerHTML = board.map((r, i) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${r.isUser ? 'bg-volt/15 border border-volt/50 text-volt font-black text-xs' : (r.isFriend ? 'bg-cyanBox/10 border border-cyanBox/35 text-cyanBox font-extrabold text-xs' : 'bg-boxBg text-slate-300 text-xs')}">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="font-mono text-[11px] shrink-0">#${i + 1}</span>
-            ${r.isUser ? userAvatarHtml : ''}
-            <span class="truncate">${escapeHtml(r.name)}</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="font-mono text-xs">${escapeHtml(r.score)}</span>
-            ${r.isFriend ? `<button type="button" data-remove-friend-id="${escapeHtml(r.id)}" title="Entfernen" class="btn-remove-friend text-[11px] text-slate-400 hover:text-dangerBox font-bold px-1">✕</button>` : ''}
-          </div>
-        </div>`).join('');
-
-      const lvl = getLevelDetails();
-      const roadmapEl = document.getElementById('level-roadmap-box');
-      if (roadmapEl) {
-        const nextText = lvl.next ? `Nächstes Level: <strong class="text-cyanBox">${escapeHtml(lvl.next.badge)}</strong> (${escapeHtml(lvl.next.req)})` : '<strong class="text-volt">Maximales Elite-Level erreicht!</strong>';
-        const progressPct = lvl.next ? Math.min(100, Math.round((lvl.maxRounds / Math.max(1, lvl.next.minRounds)) * 100)) : 100;
-        roadmapEl.innerHTML = `
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-extrabold text-slate-300">Aktueller Rang: <span class="text-volt">${escapeHtml(lvl.current.badge)}</span></span>
-            <span class="font-mono text-[10px] text-slate-400">Stufe ${lvl.currentIdx + 1}/${LEVEL_TIERS.length}</span>
-          </div>
-          <div class="h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-volt transition-all duration-300" style="width: ${progressPct}%"></div></div>
-          <div class="text-[10px] text-slate-400">${nextText}</div>
-          <details class="bg-boxBg border border-slate-800 rounded-xl p-2.5">
-            <summary class="cursor-pointer text-[11px] font-extrabold text-slate-200">Alle 9 Level-Stufen anzeigen</summary>
-            <div class="mt-2 space-y-1">
-              ${LEVEL_TIERS.map((t, i) => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] ${i === lvl.currentIdx ? 'bg-volt/15 border border-volt/40 text-volt font-black' : (i <= lvl.currentIdx ? 'bg-boxCard text-slate-200 font-bold' : 'text-slate-500')}"><span>${i <= lvl.currentIdx ? '' : '🔒 '}${escapeHtml(t.badge)}</span><span class="font-mono text-[10px]">${escapeHtml(t.req)}</span></div>`).join('')}
-            </div>
-          </details>`;
-      }
-
-      let hasNegativeSplit = false, hasMetronome = false, hasPhoenix = false, hasFastStarter = false, hasIronFinish = false;
-      let hasNightOwl = false, hasEarlyBird = false, hasWeekendWarrior = false, hasBackToBack = false;
-      const sortedDates = [...new Set(workouts.map(w => w.date))].sort();
-      for (let i = 1; i < sortedDates.length; i++) {
-        if (Math.round((new Date(sortedDates[i] + 'T12:00:00') - new Date(sortedDates[i - 1] + 'T12:00:00')) / 86400000) === 1) hasBackToBack = true;
-      }
-      workouts.forEach(w => {
-        const sp = getValidSplits(w).valid;
-        if (sp.length >= 10) {
-          const half = Math.floor(sp.length / 2);
-          const fAvg = sp.slice(0, half).reduce((a, b) => a + b, 0) / half;
-          const sAvg = sp.slice(half).reduce((a, b) => a + b, 0) / (sp.length - half);
-          if (sAvg < fAvg) hasNegativeSplit = true;
-          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
-          if (Math.sqrt(sp.reduce((a, s) => a + Math.pow(s - avg, 2), 0) / sp.length) <= 1.8) hasMetronome = true;
-        }
-        if (sp.length >= 2) {
-          const slowIdx = sp.findIndex(s => s > 75);
-          if (slowIdx !== -1 && sp.slice(slowIdx + 1).some(s => s < 55)) hasPhoenix = true;
-          if (sp[0] < 48) hasFastStarter = true;
-          const avg = sp.reduce((a, b) => a + b, 0) / sp.length;
-          if (sp[sp.length - 1] <= avg - 4) hasIronFinish = true;
-        }
-        const day = new Date(w.date + 'T12:00:00').getDay();
-        if (day === 0 || day === 6) hasWeekendWarrior = true;
-        const tsMatch = String(w.id || '').match(/^w_(\d{13})$/);
-        if (tsMatch) {
-          const hr = new Date(Number(tsMatch[1])).getHours();
-          if (hr >= 21 || hr < 4) hasNightOwl = true;
-          if (hr >= 4 && hr < 8) hasEarlyBird = true;
-        }
-      });
-
-      const badges = evaluateAchievements({
-        workouts, ftAsc, bestTime, maxRounds, bestSplit, totalReps,
-        totalPullups: totalRounds * 5, totalPushups: totalRounds * 10, totalSquats: totalRounds * 15, totalRounds,
-        sub20Count: ftAsc.filter(w => w.benchSec < 1200).length,
-        sub18Count: ftAsc.filter(w => w.benchSec < 1080).length,
-        sub16Count: ftAsc.filter(w => w.benchSec < 960).length,
-        hrWorkouts: workouts.filter(w => Number.isFinite(w.avgHr) && w.avgHr > 30),
-        selfiedWorkouts: workouts.filter(w => Boolean(w.beforePhoto && w.afterPhoto)).length,
-        hasNegativeSplit, hasMetronome, hasPhoenix, hasFastStarter, hasIronFinish,
-        hasNightOwl, hasEarlyBird, hasWeekendWarrior, hasBackToBack,
-        hasRpe10Survivor: workouts.some(w => w.rpe >= 10),
-        hasHeartOfSteel: workouts.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr >= 170),
-        hasCoolHead: rx.some(w => w.rounds >= 20 && Number.isFinite(w.avgHr) && w.avgHr > 30 && w.avgHr < 155),
-        maxSingleWorkoutRounds: workouts.some(w => w.rounds === 20),
-        scaledCount: workouts.filter(w => !isRx(w)).length,
-        streakStats,
-        hasAvatar,
-        hasNickname: Boolean((settings.nickname || '').trim()),
-        isLightTheme: settings.theme === 'light',
-        friendCount: friendPrs.length,
-        cleanWorkoutsCount: workouts.filter(isCleanWorkout).length,
-        maxCleanRxRounds: maxCleanRounds,
-        bestCleanRxTime: bestCleanTime,
-        cleanStreakMax: (() => {
-          let cur = 0, best = 0;
-          workouts.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(w => {
-            if (isCleanWorkout(w)) { cur++; if (cur > best) best = cur; }
-            else cur = 0;
-          });
-          return best;
-        })(),
-        totalKcal,
-        maxWodKcal
-      });
+      const badges = evaluateAchievements(buildAchievementContext(workouts));
 
       const unlockedSet = new Set(Array.isArray(appMeta.unlockedAchievements) ? appMeta.unlockedAchievements : []);
       let newlyUnlocked = false;
@@ -3833,7 +3365,7 @@
       settings.goalRounds = clamped;
       saveSettings();
       renderGoal27Roadmap();
-      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      const isEn = (typeof settings !== 'undefined' && settings.lang === 'en');
       const sec = (AMRAP_LIMIT_SEC / clamped).toFixed(1);
       showToast(isEn
         ? `Goal updated: ${clamped} Rds (${sec}s/Rd)`
@@ -3855,7 +3387,7 @@
       const card = document.getElementById('coach-goal27-card');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       const sec = (AMRAP_LIMIT_SEC / target).toFixed(1);
-      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      const isEn = (typeof settings !== 'undefined' && settings.lang === 'en');
       showToast(isEn
         ? `Goal ${target} Rounds (${sec}s / Rd) loaded in calculator!`
         : `Ziel ${target} Runden (${sec.replace('.', ',')}s / Rnd) im Rechner geladen!`);
@@ -3870,7 +3402,7 @@
       settings.targetPaceSec = sec;
       saveSettings();
       switchTab('timer');
-      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      const isEn = (typeof settings !== 'undefined' && settings.lang === 'en');
       showToast(isEn
         ? `Milestone ${nextRnd} Rds (${sec.toFixed(1)}s/Rd) active in timer!`
         : `Meilenstein ${nextRnd} Rnd (${sec.toFixed(1).replace('.', ',')}s/Rnd) im Timer aktiv!`);
@@ -3891,7 +3423,7 @@
       const targetLblEl = document.getElementById('goal27-target-label');
       if (!phasesEl) return;
 
-      const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+      const isEn = (typeof settings !== 'undefined' && settings.lang === 'en');
       const fmtSec = s => isEn ? s.toFixed(1) : s.toFixed(1).replace('.', ',');
       const pr = getAthleteRxPr();
       const cur = pr.maxRounds || 0;
@@ -4186,6 +3718,7 @@
       if (Number.isFinite(Number(s.maxHr))) out.maxHr = Math.max(140, Math.min(220, Math.round(Number(s.maxHr))));
       if (['daily', 'eod', 'weekly'].includes(s.streakMode)) out.streakMode = s.streakMode;
       if (Number.isFinite(Number(s.weeklyGoalWorkouts))) out.weeklyGoalWorkouts = Math.max(1, Math.min(7, Math.round(Number(s.weeklyGoalWorkouts))));
+      if (Number.isFinite(Number(s.goalRounds))) out.goalRounds = Math.max(12, Math.min(40, Math.round(Number(s.goalRounds))));
       if (Number.isFinite(Number(s.age))) out.age = Math.max(12, Math.min(100, Math.round(Number(s.age))));
       if (Number.isFinite(Number(s.weightKg))) out.weightKg = Math.max(30, Math.min(250, Number(s.weightKg)));
       if (Number.isFinite(Number(s.heightCm))) out.heightCm = Math.max(120, Math.min(230, Math.round(Number(s.heightCm))));
@@ -4591,8 +4124,8 @@
         const suspected = getSuspectedFastIndices(w);
         const avg = vs.valid.length ? (vs.valid.reduce((a, b) => a + b, 0) / vs.valid.length).toFixed(1) : '0';
         const photos = (w.beforePhoto || w.afterPhoto) ? `<div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
-          ${w.beforePhoto ? `<div><div class="text-[9px] font-bold text-slate-400 uppercase mb-1">Vorher</div><img src="${w.beforePhoto}" class="w-full h-28 object-cover rounded-xl border border-slate-700" /></div>` : ''}
-          ${w.afterPhoto ? `<div><div class="text-[9px] font-bold text-amberBox uppercase mb-1">Nachher</div><img src="${w.afterPhoto}" class="w-full h-28 object-cover rounded-xl border border-amberBox/40" /></div>` : ''}
+          ${w.beforePhoto ? `<div><div class="text-[9px] font-bold text-slate-400 uppercase mb-1">Vorher</div><img src="${w.beforePhoto}" alt="Vorher-Selfie vom ${escapeHtml(w.date)}" class="w-full h-28 object-cover rounded-xl border border-slate-700" /></div>` : ''}
+          ${w.afterPhoto ? `<div><div class="text-[9px] font-bold text-amberBox uppercase mb-1">Nachher</div><img src="${w.afterPhoto}" alt="Nachher-Selfie vom ${escapeHtml(w.date)}" class="w-full h-28 object-cover rounded-xl border border-amberBox/40" /></div>` : ''}
         </div>` : '';
         const bnChip = (w.bottleneck && BN_LABELS[w.bottleneck]) ? `<span class="px-2 py-0.5 rounded bg-boxElevated border border-slate-700 text-slate-200 font-bold">Fokus: ${BN_LABELS[w.bottleneck]}</span>` : '';
         const pauseChip = pCount > 0
@@ -4648,7 +4181,7 @@
     async function sendWorkoutToMake(w, isTest) {
       if (!settings.webhookUrl) { showToast('Bitte Webhook-URL eintragen'); return; }
       const splits = w.splits || [];
-      const validSplits = typeof getValidSplits === 'function' ? getValidSplits(w) : splits;
+      const validSplits = typeof getValidSplits === 'function' ? getValidSplits(w).valid : splits;
       const avg = validSplits.length ? (validSplits.reduce((a, b) => a + b, 0) / validSplits.length).toFixed(1) : '0';
       const netTime = formatClock(w.netSeconds ?? w.totalSeconds);
       const grossTime = formatClock(w.grossSeconds ?? ((w.netSeconds ?? w.totalSeconds) + (w.pausedSeconds || 0)));
@@ -5149,6 +4682,7 @@
     const voiceCmd = {
       recognition: null,
       active: false,
+      restartTimeoutId: null,
       lastCmd: '',
       lastCmdAt: 0,
       currentEx: null,
@@ -5176,7 +4710,7 @@
 
       try {
         const rec = new SR();
-        rec.lang = (localStorage.getItem('cindy_app_lang') === 'en') ? 'en-US' : 'de-DE';
+        rec.lang = (typeof settings !== 'undefined' && settings.lang === 'de') ? 'de-DE' : 'en-US';
         rec.continuous = true;
         rec.interimResults = false;
         rec.maxAlternatives = 1;
@@ -5205,7 +4739,8 @@
         rec.onend = () => {
           voiceCmd.active = false;
           if (settings.voiceCommandsEnabled && wodTimer.status === 'running') {
-            setTimeout(() => startVoiceCommands(), 350);
+            clearTimeout(voiceCmd.restartTimeoutId);
+            voiceCmd.restartTimeoutId = setTimeout(() => startVoiceCommands(), 350);
           }
         };
 
@@ -5219,6 +4754,8 @@
 
     function stopVoiceCommands() {
       voiceCmd.active = false;
+      clearTimeout(voiceCmd.restartTimeoutId);
+      voiceCmd.restartTimeoutId = null;
       if (voiceCmd.recognition) {
         try { voiceCmd.recognition.stop(); } catch (e) {}
         voiceCmd.recognition = null;
@@ -5253,7 +4790,7 @@
       voiceCmd.currentEx = matched;
       voiceCmd.exStartMs = now;
 
-      const isEn = localStorage.getItem('cindy_app_lang') === 'en';
+      const isEn = !(typeof settings !== 'undefined' && settings.lang === 'de');
       const label = matched === 'squat' ? 'Squats' : matched.charAt(0).toUpperCase() + matched.slice(1);
       speakCoach(`${prevFeedback ? prevFeedback + ' ' : ''}${label} ${isEn ? 'started.' : 'gestartet.'}`, true);
     }
@@ -5266,7 +4803,7 @@
       voiceCmd.currentEx = null;
       voiceCmd.exStartMs = 0;
 
-      const isEn = localStorage.getItem('cindy_app_lang') === 'en';
+      const isEn = !(typeof settings !== 'undefined' && settings.lang === 'de');
       const label = ex === 'squat' ? 'Squats' : ex.charAt(0).toUpperCase() + ex.slice(1);
       return `${label} ${sec} ${isEn ? 'seconds.' : 'Sekunden.'}`;
     }
@@ -5850,6 +5387,33 @@
       };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startI18n);
       else startI18n();
+    })();
+  </script>
+
+  <!-- v3.45.0: Lokaler Speicher / Datenschutz-Hinweis -->
+  <div id="storage-consent-banner" role="region" aria-label="Datenschutz-Hinweis" class="hidden fixed bottom-16 inset-x-3 z-40 max-w-xl mx-auto bg-boxElevated border border-slate-700 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3">
+    <p class="text-[11px] text-slate-300 leading-snug">
+      <strong class="text-white">Datenschutz:</strong> Keine Tracking-Cookies. Deine Daten bleiben lokal im Browser.
+      <button type="button" onclick="switchTab('setup'); document.getElementById('legal-section')?.scrollIntoView({behavior:'smooth'});" class="underline text-cyanBox ml-1">Details</button>
+    </p>
+    <button type="button" onclick="acceptStorageNotice()" class="shrink-0 px-3 py-1.5 rounded-xl bg-volt text-boxBg font-black text-[11px]">OK</button>
+  </div>
+  <script>
+    (function () {
+      const KEY = 'cindy_pro_storage_notice_ok';
+      window.acceptStorageNotice = function () {
+        try { localStorage.setItem(KEY, '1'); } catch (e) {}
+        const el = document.getElementById('storage-consent-banner');
+        if (el) el.classList.add('hidden');
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          if (localStorage.getItem(KEY) !== '1') {
+            const el = document.getElementById('storage-consent-banner');
+            if (el) el.classList.remove('hidden');
+          }
+        } catch (e) {}
+      });
     })();
   </script>
 </body>
